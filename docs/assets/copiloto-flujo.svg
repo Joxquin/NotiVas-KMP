@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="ft fd">
+<title id="ft">Cómo responde el Copiloto</title>
+<desc id="fd">Tu pregunta va a Gemini, que llama a las herramientas de NotiVas para leer tus notas y responde con esas cifras.</desc>
+<style>
+.nodetitle { font: 800 22px 'Segoe UI', Helvetica, Arial, sans-serif; fill: #1C1C19; }
+.nodesub { font: 400 17px 'Segoe UI', Helvetica, Arial, sans-serif; fill: #534434; }
+.mono { font: 700 15px Consolas, 'Courier New', monospace; fill: #A23E18; }
+.cap { font: 700 15px 'Segoe UI', Helvetica, Arial, sans-serif; letter-spacing: 3px; fill: #A23E18; }
+.pop { opacity: 0; transform-box: fill-box; transform-origin: center; animation: pop .55s cubic-bezier(.3,1.5,.5,1) forwards; }
+.n0 { animation-delay: .1s } .n1 { animation-delay: .6s } .n2 { animation-delay: 1.1s } .n3 { animation-delay: 1.6s }
+@keyframes pop { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: scale(1); } }
+.fade { opacity: 0; animation: fade .4s forwards; }
+.a0 { animation-delay: .45s } .a1 { animation-delay: .95s } .a2 { animation-delay: 1.45s }
+@keyframes fade { to { opacity: 1; } }
+.flow { stroke-dasharray: 8 8; animation: dash 1s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -16; } }
+</style>
+<rect width="1280" height="300" rx="24" fill="#FCF9F4"/>
+<text class="cap" x="640" y="56" text-anchor="middle">CÓMO RESPONDE EL COPILOTO</text>
+<g class="pop n0"><rect x="35" y="92" width="250" height="140" rx="22" fill="#FFFFFF" stroke="#D8C3AD" stroke-width="2"/><text class="nodetitle" x="160" y="140" text-anchor="middle">Tu pregunta</text><text class="nodesub" x="160" y="176" text-anchor="middle">“¿Cuánto necesito</text><text class="nodesub" x="160" y="200" text-anchor="middle">para aprobar?”</text></g>
+<g class="fade a0"><line class="flow" x1="289" y1="162" x2="339" y2="162" stroke="#A23E18" stroke-width="3"/><path d="M337,153 L351,162 L337,171 Z" fill="#A23E18"/></g>
+<g class="pop n1"><rect x="355" y="92" width="250" height="140" rx="22" fill="#FFFFFF" stroke="#D8C3AD" stroke-width="2"/><text class="nodetitle" x="480" y="140" text-anchor="middle">Gemini</text><text class="nodesub" x="480" y="176" text-anchor="middle">IA incluida en la app,</text><text class="nodesub" x="480" y="200" text-anchor="middle">sin configurar nada</text></g>
+<g class="fade a1"><line class="flow" x1="609" y1="162" x2="659" y2="162" stroke="#A23E18" stroke-width="3"/><path d="M657,153 L671,162 L657,171 Z" fill="#A23E18"/></g>
+<g class="pop n2"><rect x="675" y="92" width="250" height="140" rx="22" fill="#FFFFFF" stroke="#D8C3AD" stroke-width="2"/><text class="nodetitle" x="800" y="140" text-anchor="middle">Herramientas</text><text class="nodesub mono" x="800" y="176" text-anchor="middle">get_grades_summary</text><text class="nodesub mono" x="800" y="200" text-anchor="middle">calculate_needed_grade</text></g>
+<g class="fade a2"><line class="flow" x1="929" y1="162" x2="979" y2="162" stroke="#A23E18" stroke-width="3"/><path d="M977,153 L991,162 L977,171 Z" fill="#A23E18"/></g>
+<g class="pop n3"><rect x="995" y="92" width="250" height="140" rx="22" fill="#D1ECAB" stroke="#4F6532" stroke-width="2"/><text class="nodetitle" x="1120" y="140" text-anchor="middle">Respuesta</text><text class="nodesub" x="1120" y="176" text-anchor="middle">con tus notas reales:</text><text class="nodesub" x="1120" y="200" text-anchor="middle">no inventa cifras</text></g>
+<text class="nodesub" x="640" y="276" text-anchor="middle">Si el servicio está saturado, reintenta solo y avisa con un mensaje claro.</text>
+</svg>
