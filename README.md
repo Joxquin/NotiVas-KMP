@@ -111,11 +111,13 @@ Las pruebas unitarias están en `shared/src/commonTest` y `shared/src/jvmTest`. 
 
 ## Equipo
 
-Proyecto final de aplicaciones móviles, Tecsup.
+Proyecto final del curso Programación en Móviles, Tecsup.
 
-- Joaquín Mateo ([@Joxquin](https://github.com/Joxquin))
-- Alejandro Alvarez Sayaverde
-- Mirly Carrillo
+- Aguilar Albarracin, Joaquin Mateo ([@Joxquin](https://github.com/Joxquin))
+- Alvarez Sayaverde, Alejandro Aaron
+- Carrillo López, Mirly Rudy
+- Quispe Turpo, David Daniel
+- Surco Alvarez, Ruth Anabel
 
 ## Licencia
 
