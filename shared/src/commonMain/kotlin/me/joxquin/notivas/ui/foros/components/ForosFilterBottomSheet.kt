@@ -56,9 +56,9 @@ import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Ok
-import top.yukonga.miuix.kmp.icon.glass.Close as GlassClose
-import top.yukonga.miuix.kmp.icon.glass.Ok as GlassOk
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Ok
+import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -111,7 +111,7 @@ fun ForosFilterBottomSheet(
                 val dismissState = LocalDismissState.current
                 GlassSheetHeaderAction(
                     onClick = { dismissState?.invoke() ?: onDismissRequest() },
-                    imageVector = MiuixIcons.Glass.GlassClose,
+                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                     contentDescription = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.close),
                 )
             },
@@ -119,7 +119,7 @@ fun ForosFilterBottomSheet(
                 val dismissState = LocalDismissState.current
                 GlassSheetHeaderAction(
                     onClick = { dismissState?.invoke() ?: onDismissRequest() },
-                    imageVector = MiuixIcons.Glass.GlassOk,
+                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
                     contentDescription = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foros_action_done),
                 )
             }
@@ -198,7 +198,7 @@ fun ForosFilterBottomSheet(
 
                                     if (isSelected) {
                                         top.yukonga.miuix.kmp.basic.Icon(
-                                            imageVector = MiuixIcons.Ok,
+                                            imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
                                             contentDescription = null,
                                             tint = MiuixTheme.colorScheme.primary,
                                             modifier = Modifier.size(18.dp)

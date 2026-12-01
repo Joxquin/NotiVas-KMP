@@ -88,8 +88,9 @@ import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.basic.Search
-import top.yukonga.miuix.kmp.icon.basic.SearchCleanup
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Search
+import top.yukonga.miuix.kmp.icon.symbol.SearchBoxClear
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.shared.resources.*
 
@@ -147,7 +148,7 @@ fun DashboardSearchBarAnchor(
                 label = placeholder,
                 leadingIcon = {
                     top.yukonga.miuix.kmp.basic.Icon(
-                        imageVector = MiuixIcons.Basic.Search,
+                        imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                         contentDescription = stringResource(Res.string.search),
                         modifier = Modifier
                             .size(44.dp)
@@ -417,7 +418,7 @@ fun DashboardAnimatedSearchOverlay(
                             label = placeholder,
                             leadingIcon = {
                                 top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Basic.Search,
+                                    imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                                     contentDescription = stringResource(Res.string.search),
                                     modifier = Modifier
                                         .size(44.dp)
@@ -428,7 +429,7 @@ fun DashboardAnimatedSearchOverlay(
                             trailingIcon = {
                                 if (query.isNotEmpty()) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Basic.SearchCleanup,
+                                        imageVector = MiuixIcons.Symbol.SearchBoxClear.toImageVector(),
                                         contentDescription = stringResource(Res.string.clear),
                                         tint = MiuixTheme.colorScheme.onSurface,
                                         modifier = Modifier

@@ -58,8 +58,9 @@ import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.Ok
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -237,14 +238,14 @@ fun CustomReminderBottomSheet(
                 val dismissState = LocalDismissState.current
                 GlassSheetHeaderAction(
                     onClick = { dismissState?.invoke() ?: onDismissRequest() },
-                    imageVector = MiuixIcons.Glass.Close,
+                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                     contentDescription = stringResource(Res.string.close),
                 )
             },
             endAction = {
                 GlassSheetHeaderAction(
                     onClick = onConfirm,
-                    imageVector = MiuixIcons.Glass.Ok,
+                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
                     contentDescription = stringResource(Res.string.custom_reminder_save),
                 )
             }

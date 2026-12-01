@@ -86,8 +86,9 @@ import me.joxquin.notivas.ui.copilot.components.CopilotWarningBanner
 import me.joxquin.notivas.ui.copilot.components.resolveModelLabel
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Create
-import top.yukonga.miuix.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Create
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 import me.joxquin.notivas.ui.components.miuix.MiuixBlurredBar
 import me.joxquin.notivas.ui.components.miuix.MiuixPageTopAppBar
 import androidx.compose.ui.geometry.Rect
@@ -276,7 +277,7 @@ fun CopilotScreen(
                                     modifier = Modifier.graphicsLayer { alpha = iconAlpha }
                                 ) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Create,
+                                        imageVector = MiuixIcons.Symbol.Create.toImageVector(),
                                         contentDescription = stringResource(Res.string.copilot_new_chat),
                                         tint = MiuixTheme.colorScheme.onBackground
                                     )
@@ -295,7 +296,7 @@ fun CopilotScreen(
                                         )
                                 ) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Tune,
+                                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                                         contentDescription = stringResource(Res.string.copilot_quick_settings_title),
                                         modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
                                         tint = MiuixTheme.colorScheme.onBackground
@@ -430,7 +431,7 @@ fun CopilotScreen(
                 onMeasured = { menuWidth = with(density) { it.width.toDp() } },
                 anchorContent = {
                     top.yukonga.miuix.kmp.basic.Icon(
-                        imageVector = MiuixIcons.Tune,
+                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                         contentDescription = null,
                         modifier = Modifier.size(28.dp),
                         tint = MiuixTheme.colorScheme.onBackground,

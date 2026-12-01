@@ -79,7 +79,8 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.More
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
@@ -202,7 +203,7 @@ fun ForoDetailScreen(
                                         ),
                                     ) {
                                         top.yukonga.miuix.kmp.basic.Icon(
-                                            imageVector = MiuixIcons.Glass.More,
+                                            imageVector = MiuixIcons.Symbol.More.toImageVector(),
                                             contentDescription = stringResource(Res.string.assignment_detail_tab_options),
                                             modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
                                             tint = MiuixTheme.colorScheme.onSurface
@@ -339,7 +340,7 @@ fun ForoDetailScreen(
                     backdrop = backdrop,
                     anchorContent = {
                         top.yukonga.miuix.kmp.basic.Icon(
-                            imageVector = MiuixIcons.Glass.More,
+                            imageVector = MiuixIcons.Symbol.More.toImageVector(),
                             contentDescription = null,
                             modifier = Modifier.size(28.dp),
                             tint = MiuixTheme.colorScheme.onSurface,

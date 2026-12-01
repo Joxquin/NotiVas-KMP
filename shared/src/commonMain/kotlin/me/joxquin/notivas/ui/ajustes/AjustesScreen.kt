@@ -110,7 +110,8 @@ import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -245,7 +246,7 @@ fun AjustesScreen(
                                 backdrop = backdrop
                             ) {
                                 top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Refresh,
+                                    imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                     contentDescription = stringResource(Res.string.sync),
                                     modifier = Modifier.size(28.dp),
                                     tint = MiuixTheme.colorScheme.onSurface,

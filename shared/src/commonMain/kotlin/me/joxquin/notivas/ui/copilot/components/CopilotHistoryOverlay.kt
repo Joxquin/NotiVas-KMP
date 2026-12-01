@@ -122,9 +122,10 @@ import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.BookOutline
-import top.yukonga.miuix.kmp.icon.glass.Close as GlassClose
-import top.yukonga.miuix.kmp.icon.glass.Search as GlassSearch
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.BookCourseSchedule
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -413,7 +414,7 @@ fun CopilotHistoryOverlay(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 MiuixIcon(
-                                    imageVector = MiuixIcons.Glass.GlassSearch,
+                                    imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                                     contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                     tint = colors.onSurfaceVariantSummary
@@ -437,7 +438,7 @@ fun CopilotHistoryOverlay(
                                         modifier = Modifier.size(24.dp)
                                     ) {
                                         MiuixIcon(
-                                            imageVector = MiuixIcons.Glass.GlassClose,
+                                            imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                                             contentDescription = cancelDesc,
                                             modifier = Modifier.size(18.dp),
                                             tint = colors.onSurfaceVariantSummary
@@ -470,7 +471,7 @@ fun CopilotHistoryOverlay(
                                 .background(colors.surfaceContainerHigh, CircleShape)
                         ) {
                             MiuixIcon(
-                                imageVector = MiuixIcons.Glass.GlassClose,
+                                imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                                 contentDescription = cancelDesc,
                                 modifier = Modifier.size(24.dp),
                                 tint = colors.onSurface
@@ -544,7 +545,7 @@ fun CopilotHistoryOverlay(
                                         horizontalAlignment = Alignment.CenterHorizontally
                                     ) {
                                         MiuixIcon(
-                                            imageVector = MiuixIcons.Glass.BookOutline,
+                                            imageVector = MiuixIcons.Symbol.BookCourseSchedule.toImageVector(),
                                             contentDescription = null,
                                             tint = colors.onSurfaceVariantSummary,
                                             modifier = Modifier.size(64.dp)

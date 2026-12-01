@@ -40,8 +40,9 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationBar
 import top.yukonga.miuix.kmp.glass.GlassNavigationBarDefaults
 import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.BookOutline
-import top.yukonga.miuix.kmp.icon.glass.Search
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.BookCourseSchedule
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -184,7 +185,7 @@ fun FloatingNavigationBar(
                             shadow = GlassShadows.Float,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.Search,
+                                imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                                 contentDescription = stringResource(Res.string.dashboard_search_hint),
                                 modifier = Modifier.size(28.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,
@@ -201,7 +202,7 @@ fun FloatingNavigationBar(
                             shadow = GlassShadows.Float,
                         ) {
                             Icon(
-                                imageVector = MiuixIcons.Glass.BookOutline,
+                                imageVector = MiuixIcons.Symbol.BookCourseSchedule.toImageVector(),
                                 contentDescription = stringResource(Res.string.copilot_history_title),
                                 modifier = Modifier.size(28.dp),
                                 tint = MiuixTheme.colorScheme.onSurface,

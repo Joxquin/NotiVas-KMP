@@ -93,10 +93,11 @@ import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Tune
-import top.yukonga.miuix.kmp.icon.extended.GridView
-import top.yukonga.miuix.kmp.icon.extended.ListView
-import top.yukonga.miuix.kmp.icon.extended.Sort
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Tune
+import top.yukonga.miuix.kmp.icon.symbol.GridView
+import top.yukonga.miuix.kmp.icon.symbol.ListView
+import top.yukonga.miuix.kmp.icon.symbol.Sort1
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -152,7 +153,7 @@ fun ForosScreen(
                                 backdrop = backdrop
                             ) {
                                 top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = if (isGroupedByWeek) MiuixIcons.ListView else MiuixIcons.GridView,
+                                    imageVector = if (isGroupedByWeek) MiuixIcons.Symbol.ListView.toImageVector() else MiuixIcons.Symbol.GridView.toImageVector(),
                                     contentDescription = if (isGroupedByWeek) stringResource(Res.string.foros_view_mode_flat) else stringResource(Res.string.foros_view_mode_grouped),
                                     tint = if (isGroupedByWeek) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onBackground
                                 )
@@ -163,7 +164,7 @@ fun ForosScreen(
                                     backdrop = backdrop
                                 ) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Sort,
+                                        imageVector = MiuixIcons.Symbol.Sort1.toImageVector(),
                                         contentDescription = stringResource(Res.string.foros_action_invert_weeks),
                                         tint = if (!uiState.isWeeksReversed) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onBackground
                                     )
@@ -174,7 +175,7 @@ fun ForosScreen(
                                 backdrop = backdrop
                             ) {
                                 top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Tune,
+                                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                                     contentDescription = stringResource(Res.string.foros_filter_sheet_title),
                                     tint = MiuixTheme.colorScheme.onBackground
                                 )
