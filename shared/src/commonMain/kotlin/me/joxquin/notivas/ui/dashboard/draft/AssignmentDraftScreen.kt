@@ -58,7 +58,6 @@ import me.joxquin.notivas.ui.components.BackHandler
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentBottomActionBar
 import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentConsignaCard
 import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentDetailHeroCard
 import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentRubricCard
@@ -355,13 +354,6 @@ fun AssignmentDraftScreen(
                         }
                     }
 
-                    // Botones de Acción (Guardar para después)
-                    item(key = "task_actions") {
-                        AssignmentBottomActionBar(
-                            onSaveForLater = onBack,
-                            themeStyle = themeStyle
-                        )
-                    }
 
                     item {
                         Spacer(Modifier.height(8.dp))
@@ -617,13 +609,6 @@ fun AssignmentDraftScreen(
                     }
                 }
 
-                // Botones de Acción (Guardar para después)
-                item(key = "task_actions_material") {
-                    AssignmentBottomActionBar(
-                        onSaveForLater = onBack,
-                        themeStyle = themeStyle
-                    )
-                }
 
                 item {
                     Spacer(Modifier.height(8.dp))
