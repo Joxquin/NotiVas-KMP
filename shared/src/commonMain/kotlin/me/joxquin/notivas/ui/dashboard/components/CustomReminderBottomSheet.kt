@@ -19,7 +19,6 @@ import androidx.compose.material3.CardDefaults as M3CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton as M3TextButton
@@ -63,6 +62,7 @@ import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.icon.symbol.Ok
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import androidx.compose.foundation.layout.navigationBarsPadding
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -422,14 +422,25 @@ fun CustomReminderBottomSheet(
                 }
             }
         }
-    } else if (show) {
+    } else {
         val mDividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest
+        WindowBottomSheet(
+            show = show,
+            onDismissRequest = onDismissRequest,
+            onDismissFinished = {
+                if (pendingSave) {
+                    pendingSave = false
+                    onReminderSet()
+                }
+            },
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 20.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)

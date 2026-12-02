@@ -60,14 +60,12 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -118,6 +116,7 @@ import top.yukonga.miuix.kmp.glass.glassBottomSheetSurface
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
+import top.yukonga.miuix.kmp.window.WindowBottomSheet
 
 private enum class ForoCopilotProgressStep {
     READING_PROMPT,
@@ -244,9 +243,6 @@ fun ForoCopilotAssistantSheet(
             }
         )
     } else {
-        if (!show) return
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        val sheetBackgroundColor = if (isAuraActive) Color.Transparent else MaterialTheme.colorScheme.surface
         val sheetModifier = if (isAuraActive) {
             Modifier
                 .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
@@ -258,10 +254,12 @@ fun ForoCopilotAssistantSheet(
             Modifier
         }
 
-        ModalBottomSheet(
+        WindowBottomSheet(
+            show = show,
             onDismissRequest = onDismiss,
-            sheetState = sheetState,
-            containerColor = sheetBackgroundColor,
+            backgroundColor = if (isAuraActive) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
             modifier = sheetModifier
         ) {
             ForoCopilotContentMaterial(
