@@ -44,8 +44,8 @@ android {
         applicationId = "me.joxquin.notivas"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 8
-        versionName = "1.6.0"
+        versionCode = 9
+        versionName = "1.7.0"
 
         // IA incluida: la key llega al compilar desde el secreto NOTIVAS_AI_KEY (CI) o
         // notivas.aiKey en local.properties. Nunca va en el repositorio; vacía = cada
