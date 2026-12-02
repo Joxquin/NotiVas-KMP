@@ -231,24 +231,12 @@ fun AssignmentPreReviewSheet(
             }
         )
     } else {
-        val sheetModifier = if (isAuraActive) {
-            Modifier
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .monetAuraBackground(
-                    alpha = auraAlpha,
-                    surfaceColor = MaterialTheme.colorScheme.surface
-                )
-        } else {
-            Modifier
-        }
-
         WindowBottomSheet(
             show = show,
             onDismissRequest = onDismissRequest,
-            backgroundColor = if (isAuraActive) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerLow,
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
             dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp),
-            modifier = sheetModifier
+            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp)
         ) {
             PreReviewSheetContentMaterial(
                 options = uiState.options,
