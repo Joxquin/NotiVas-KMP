@@ -61,7 +61,7 @@ El Copiloto usa la API de chat de Gemini (Google AI Studio) u OpenRouter con lla
 - `calculate_needed_grade`: cuánto necesitas en lo que falta para aprobar o llegar a una meta.
 - Herramientas de Canvas para tareas, módulos, detalles y comentarios del docente.
 
-La IA viene incluida: al compilar, la app toma una key de Gemini del secreto `NOTIVAS_AI_KEY` de GitHub Actions, así el Copiloto y la pre-revisión de tareas funcionan sin configurar nada. Cada estudiante puede poner su propia key en Ajustes; la suya tiene prioridad y se queda en su celular. Si el proveedor está saturado (503) o limita las peticiones (429), la app reintenta y muestra un mensaje claro en lugar del error crudo.
+La IA viene incluida: al compilar, la app (Android y web) toma una key de Gemini del secreto `NOTIVAS_AI_KEY` de GitHub Actions, así el Copiloto y la pre-revisión de tareas funcionan sin configurar nada. En la web la key va ofuscada dentro de los archivos publicados. Cada estudiante puede poner su propia key en Ajustes; la suya tiene prioridad y se queda en su dispositivo. Si el proveedor está saturado (503) o limita las peticiones (429), la app reintenta y muestra un mensaje claro en lugar del error crudo.
 
 ## Arquitectura
 
