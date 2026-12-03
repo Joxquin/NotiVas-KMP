@@ -4,6 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>NotiVas</title>
+    <script>
+      // Idioma de la app: Compose lo lee de navigator.languages. Se usa el que eligió el estudiante en
+      // Ajustes (LocalizationUtil.wasmJs.kt lo guarda) o español, aunque el navegador esté en otro idioma.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('notivas.webLocale'); } catch (e) {}
+        window.__notivasLocale = saved || 'es';
+        function useAppLocale(property, asList) {
+          var original = Object.getOwnPropertyDescriptor(Navigator.prototype, property);
+          if (!original || !original.get) return;
+          Object.defineProperty(Navigator.prototype, property, {
+            configurable: true,
+            enumerable: original.enumerable,
+            get: function () {
+              var locale = window.__notivasLocale;
+              if (!locale) return original.get.call(this);
+              return asList ? [locale] : locale;
+            }
+          });
+        }
+        useAppLocale('languages', true);
+        useAppLocale('language', false);
+      })();
+    </script>
     <script src="coi-serviceworker.js"></script>
     <script>
       window.NotiVasPairing = {
