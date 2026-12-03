@@ -58,7 +58,6 @@ import me.joxquin.notivas.ui.components.BackHandler
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentBottomActionBar
 import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentConsignaCard
 import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentDetailHeroCard
 import me.joxquin.notivas.ui.dashboard.draft.components.AssignmentRubricCard
@@ -85,7 +84,8 @@ import top.yukonga.miuix.kmp.glass.glassPopupAnchor
 import top.yukonga.miuix.kmp.glass.glassPopupAnchorContent
 import top.yukonga.miuix.kmp.glass.rememberGlassPopupAnchor
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Tune
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -253,7 +253,7 @@ fun AssignmentDraftScreen(
                                     ),
                                 ) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Tune,
+                                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                                         contentDescription = stringResource(Res.string.assignment_detail_tab_options),
                                         modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
                                         tint = MiuixTheme.colorScheme.onSurface
@@ -361,14 +361,6 @@ fun AssignmentDraftScreen(
                         }
                     }
 
-                    // Botones de Acción (Guardar para después)
-                    item(key = "task_actions") {
-                        AssignmentBottomActionBar(
-                            onSaveForLater = onBack,
-                            themeStyle = themeStyle
-                        )
-                    }
-
                     item {
                         Spacer(Modifier.height(8.dp))
                     }
@@ -389,7 +381,7 @@ fun AssignmentDraftScreen(
             backdrop = backdrop,
             anchorContent = {
                 top.yukonga.miuix.kmp.basic.Icon(
-                    imageVector = MiuixIcons.Tune,
+                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                     contentDescription = null,
                     modifier = Modifier.size(28.dp),
                     tint = MiuixTheme.colorScheme.onSurface,
@@ -627,14 +619,6 @@ fun AssignmentDraftScreen(
                     item(key = "team_checklist") {
                         TeamChecklistCard(assignment, consignaSections, baseUrl, themeStyle)
                     }
-                }
-
-                // Botones de Acción (Guardar para después)
-                item(key = "task_actions_material") {
-                    AssignmentBottomActionBar(
-                        onSaveForLater = onBack,
-                        themeStyle = themeStyle
-                    )
                 }
 
                 item {

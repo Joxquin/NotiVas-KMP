@@ -1,8 +1,8 @@
 {
-  "version": "1.6.0",
-  "versionCode": 8,
-  "title": "NotiVas v1.6.0",
-  "notes": "• Push Notifications & Links: Link push notifications directly to task and forum detail views.\n• Quiz Support: Add native support and detection for Canvas new quizzes.\n• Assignment Management: Show drive options only when linked, hide submission cards for unavailable assignments, allow late submissions, and format assignment consigna with rich text, lists, and inline links.\n• Web File Import: Add file import picker and drag-and-drop support for assignment submissions on the web platform.\n• Submission Receipts: Show submitted receipts with view and download options, quiz-style scores, and conditional reattempts.",
+  "version": "1.7.0",
+  "versionCode": 10,
+  "title": "NotiVas v1.7.0",
+  "notes": "• AI Copilot Integration: Ship a built-in Gemini key and advanced assistant features to analyze grades, answer course questions, and pre-review assignments.\n• Miuix Glass UI Migration: Redesign components, bottom sheets, dialogs, and navigation with native HyperOS glass effects and modernized layouts.\n• Dashboard & Progress Redesign: Add dynamic time-based greetings, staggered entrance animations, custom date pickers, and comprehensive progress analysis views.\n• Token & Settings Management: Implement a dedicated Canvas token management view with auto-renewal, cloud backup sync, and restructured category subviews.\n• UI Layout & Rendering Fixes: Resolve overlapping elements, fixed hex color usages, and smooth out continuous subtitle collapse behavior in top app bars.",
   "downloadUrl": "https://github.com/Joxquin/NotiVas-KMP/releases/latest",
   "mandatory": false
 }

@@ -40,8 +40,9 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Alarm
-import top.yukonga.miuix.kmp.icon.extended.Weeks
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Alarm
+import top.yukonga.miuix.kmp.icon.symbol.Weeks
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import me.joxquin.notivas.ui.animation.staggeredEntrance
@@ -216,7 +217,7 @@ fun InicioMiuixContent(
                                     onClick = onNavigateToSchedule
                                 ) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Weeks,
+                                        imageVector = MiuixIcons.Symbol.Weeks.toImageVector(),
                                         contentDescription = stringResource(Res.string.schedule_screen_title),
                                         modifier = Modifier.size(28.dp),
                                         tint = MiuixTheme.colorScheme.onSurface,
@@ -226,7 +227,7 @@ fun InicioMiuixContent(
                                     onClick = onNavigateToRecentActivity
                                 ) {
                                     top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Alarm,
+                                        imageVector = MiuixIcons.Symbol.Alarm.toImageVector(),
                                         contentDescription = stringResource(Res.string.recent_activity_title),
                                         modifier = Modifier.size(28.dp),
                                         tint = MiuixTheme.colorScheme.onSurface,

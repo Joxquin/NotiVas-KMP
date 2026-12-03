@@ -591,7 +591,6 @@
     <string name="onboarding_skip_dialog_btn_cancel">Volver y conectar</string>
     <string name="task_rubric_header">Criterios de Rúbrica Canvas</string>
     <string name="task_rubric_criteria_count">%1$d criterios</string>
-    <string name="task_action_save_later">Guardar para después</string>
     <string name="draft_drive_sync_subtitle">Sincronización con Google Drive</string>
     <string name="draft_official_template_subtitle">Plantilla oficial Canvas LMS</string>
     <string name="task_menu_open_canvas">Abrir en Canvas LMS</string>

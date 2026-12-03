@@ -13,7 +13,8 @@ import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.glass.GlassIconButton
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -32,7 +33,7 @@ fun BackNavigationIcon(
                 .graphicsLayer {
                     if (layoutDirection == LayoutDirection.Rtl) scaleX = -1f
                 },
-            imageVector = MiuixIcons.Glass.ChevronBackward,
+            imageVector = MiuixIcons.Symbol.ChevronBackward.toImageVector(),
             contentDescription = stringResource(Res.string.back),
             tint = MiuixTheme.colorScheme.onSurface,
         )

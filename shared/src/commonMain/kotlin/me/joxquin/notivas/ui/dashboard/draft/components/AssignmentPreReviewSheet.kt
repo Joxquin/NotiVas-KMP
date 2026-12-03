@@ -59,7 +59,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
@@ -67,7 +66,6 @@ import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -124,6 +122,7 @@ import top.yukonga.miuix.kmp.glass.glassBottomSheetSurface
 import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
+import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -232,25 +231,12 @@ fun AssignmentPreReviewSheet(
             }
         )
     } else {
-        if (!show) return
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-        val sheetBackgroundColor = if (isAuraActive) Color.Transparent else MaterialTheme.colorScheme.surface
-        val sheetModifier = if (isAuraActive) {
-            Modifier
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                .monetAuraBackground(
-                    alpha = auraAlpha,
-                    surfaceColor = MaterialTheme.colorScheme.surface
-                )
-        } else {
-            Modifier
-        }
-
-        ModalBottomSheet(
+        WindowBottomSheet(
+            show = show,
             onDismissRequest = onDismissRequest,
-            sheetState = sheetState,
-            containerColor = sheetBackgroundColor,
-            modifier = sheetModifier
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp)
         ) {
             PreReviewSheetContentMaterial(
                 options = uiState.options,
@@ -1412,21 +1398,25 @@ private fun PreReviewSheetContentMaterial(
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        Text(
+                                            text = criterion.title,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                        Surface(
+                                            modifier = Modifier.align(Alignment.End),
+                                            shape = RoundedCornerShape(8.dp),
+                                            color = MaterialTheme.colorScheme.primaryContainer
                                         ) {
-                                            Text(
-                                                text = criterion.title,
-                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.onSurface
-                                            )
                                             Text(
                                                 text = "${criterion.pointsEarned} / ${criterion.maxPoints} pts",
                                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.primary
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                maxLines = 1,
+                                                softWrap = false,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                                             )
                                         }
                                         if (criterion.feedback.isNotBlank()) {

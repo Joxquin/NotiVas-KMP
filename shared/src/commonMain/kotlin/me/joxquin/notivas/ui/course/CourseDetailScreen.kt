@@ -55,7 +55,8 @@ import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Refresh
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,7 +103,7 @@ fun CourseDetailScreen(
                                 backdrop = blurBackdrop
                             ) {
                                 top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Refresh,
+                                    imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                     contentDescription = stringResource(Res.string.cd_refresh),
                                     tint = MiuixTheme.colorScheme.onBackground
                                 )

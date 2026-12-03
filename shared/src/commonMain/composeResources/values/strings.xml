@@ -591,7 +591,6 @@
     <string name="onboarding_skip_dialog_btn_cancel">Go back and link</string>
     <string name="task_rubric_header">Canvas Rubric Criteria</string>
     <string name="task_rubric_criteria_count">%1$d criteria</string>
-    <string name="task_action_save_later">Save for later</string>
     <string name="draft_drive_sync_subtitle">Sync with Google Drive</string>
     <string name="draft_official_template_subtitle">Canvas LMS official template</string>
     <string name="task_menu_open_canvas">Open in Canvas LMS</string>

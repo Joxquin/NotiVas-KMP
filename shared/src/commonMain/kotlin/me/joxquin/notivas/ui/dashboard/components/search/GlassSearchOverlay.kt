@@ -39,8 +39,9 @@ import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlay as MiuixGlassSearchOverlay
 import top.yukonga.miuix.kmp.glass.GlassSearchOverlayDefaults
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.glass.Close
-import top.yukonga.miuix.kmp.icon.glass.Search
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Close1
+import top.yukonga.miuix.kmp.icon.symbol.Search
 
 /**
  * Overlay de búsqueda nativo de HyperOS (GlassSearchOverlay oficial de miuix-glass),
@@ -99,8 +100,8 @@ fun GlassSearchOverlay(
             },
             topInsets = pageInsets.safeInsets.only(WindowInsetsSides.Top),
             searchTopPadding = pageInsets.searchTop,
-            searchIcon = MiuixIcons.Glass.Search,
-            closeIcon = MiuixIcons.Glass.Close,
+            searchIcon = MiuixIcons.Symbol.Search.toImageVector(),
+            closeIcon = MiuixIcons.Symbol.Close1.toImageVector(),
         ) { overlayQuery ->
             val effectiveQuery = overlayQuery.ifEmpty { selectedHistoryQuery }
             LaunchedEffect(overlayQuery) {
