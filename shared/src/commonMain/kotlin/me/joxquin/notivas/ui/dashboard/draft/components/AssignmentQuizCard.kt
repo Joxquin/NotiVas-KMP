@@ -35,7 +35,6 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -52,7 +51,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun AssignmentQuizCard(
     assignment: Assignment,
-    themeStyle: AppThemeStyle,
     onOpenCanvas: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -88,413 +86,219 @@ fun AssignmentQuizCard(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .squircleSurface(
-                    color = MiuixTheme.colorScheme.surfaceContainer,
-                    cornerRadius = 20.dp
-                )
-                .squircleBorder(
-                    width = 1.dp,
-                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
-                    cornerRadius = 20.dp
-                )
-                .padding(18.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                // Encabezado: Icono, Titulo y Badge de Estado
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .squircleSurface(
+                color = MiuixTheme.colorScheme.surfaceContainer,
+                cornerRadius = 20.dp
+            )
+            .squircleBorder(
+                width = 1.dp,
+                color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
+                cornerRadius = 20.dp
+            )
+            .padding(18.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Encabezado: Icono, Titulo y Badge de Estado
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .padding(end = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .padding(end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FactCheck,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        MiuixText(
-                            text = stringResource(Res.string.assignment_quiz_card_title),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MiuixTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(9999.dp),
-                        color = if (isAlreadyCompleted) {
-                            MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
-                        } else {
-                            MiuixTheme.colorScheme.surfaceContainerHigh
-                        },
-                        modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else Icons.Default.Schedule,
-                                contentDescription = null,
-                                tint = if (isAlreadyCompleted) {
-                                    MiuixTheme.colorScheme.primary
-                                } else {
-                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                },
-                                modifier = Modifier.size(13.dp)
-                            )
-                            MiuixText(
-                                text = stringResource(
-                                    if (isAlreadyCompleted) {
-                                        Res.string.assignment_quiz_badge_completed
-                                    } else {
-                                        Res.string.assignment_quiz_badge_pending
-                                    }
-                                ),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (isAlreadyCompleted) {
-                                    MiuixTheme.colorScheme.primary
-                                } else {
-                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                },
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = Icons.Default.FactCheck,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    MiuixText(
+                        text = stringResource(Res.string.assignment_quiz_card_title),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MiuixTheme.colorScheme.onSurface
+                    )
                 }
 
-                // Puntaje obtenido (si esta disponible)
-                if (scorePair != null) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                cornerRadius = 14.dp
-                            )
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            MiuixText(
-                                text = stringResource(Res.string.assignment_quiz_score_label),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                            MiuixText(
-                                text = stringResource(
-                                    Res.string.assignment_quiz_score_format,
-                                    scorePair.first,
-                                    scorePair.second
-                                ),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MiuixTheme.colorScheme.primary
-                            )
-                        }
-                        if (formattedSubmittedAt != null) {
-                            MiuixText(
-                                text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                                fontSize = 11.sp,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
-                    }
-                } else if (formattedSubmittedAt != null) {
+                Surface(
+                    shape = RoundedCornerShape(9999.dp),
+                    color = if (isAlreadyCompleted) {
+                        MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
+                    } else {
+                        MiuixTheme.colorScheme.surfaceContainerHigh
+                    },
+                    modifier = Modifier.clip(RoundedCornerShape(9999.dp))
+                ) {
                     Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                cornerRadius = 14.dp
-                            )
-                            .padding(14.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else Icons.Default.Schedule,
+                            contentDescription = null,
+                            tint = if (isAlreadyCompleted) {
+                                MiuixTheme.colorScheme.primary
+                            } else {
+                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            },
+                            modifier = Modifier.size(13.dp)
+                        )
+                        MiuixText(
+                            text = stringResource(
+                                if (isAlreadyCompleted) {
+                                    Res.string.assignment_quiz_badge_completed
+                                } else {
+                                    Res.string.assignment_quiz_badge_pending
+                                }
+                            ),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isAlreadyCompleted) {
+                                MiuixTheme.colorScheme.primary
+                            } else {
+                                MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            },
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
+            }
+
+            // Puntaje obtenido (si esta disponible)
+            if (scorePair != null) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .squircleSurface(
+                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                            cornerRadius = 14.dp
+                        )
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         MiuixText(
+                            text = stringResource(Res.string.assignment_quiz_score_label),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
+                        MiuixText(
+                            text = stringResource(
+                                Res.string.assignment_quiz_score_format,
+                                scorePair.first,
+                                scorePair.second
+                            ),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MiuixTheme.colorScheme.primary
+                        )
+                    }
+                    if (formattedSubmittedAt != null) {
+                        MiuixText(
                             text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                            fontSize = 12.sp,
+                            fontSize = 11.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
                 }
-
-                // Banner explicativo de auditoria forense y sesion oficial
+            } else if (formattedSubmittedAt != null) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .squircleSurface(
-                            color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
                             cornerRadius = 14.dp
                         )
-                        .padding(12.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.Info,
-                        contentDescription = null,
-                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        modifier = Modifier
-                            .size(16.dp)
-                            .padding(top = 2.dp)
-                    )
                     MiuixText(
-                        text = stringResource(Res.string.assignment_quiz_info_notice),
+                        text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                         fontSize = 12.sp,
-                        lineHeight = 16.sp,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
-
-                // Boton de Accion Principal para abrir en Canvas LMS
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .squircleSurface(
-                            color = MiuixTheme.colorScheme.primary,
-                            cornerRadius = 14.dp
-                        )
-                        .clickable {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onOpenCanvas()
-                        }
-                        .padding(vertical = 13.dp, horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.OpenInBrowser,
-                        contentDescription = null,
-                        tint = MiuixTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    MiuixText(
-                        text = stringResource(
-                            if (isAlreadyCompleted) {
-                                Res.string.assignment_quiz_action_view
-                            } else {
-                                Res.string.assignment_quiz_action_take
-                            }
-                        ),
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MiuixTheme.colorScheme.onPrimary
-                    )
-                }
             }
-        }
-    } else {
-        // Material Design 3
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            shape = RoundedCornerShape(20.dp)
-        ) {
-            Column(
-                modifier = Modifier.padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
+
+            // Banner explicativo de auditoria forense y sesion oficial
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                        cornerRadius = 14.dp
+                    )
+                    .padding(12.dp),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // Encabezado
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .padding(end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FactCheck,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.assignment_quiz_card_title),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                Icon(
+                    imageVector = Icons.Default.Info,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    modifier = Modifier
+                        .size(16.dp)
+                        .padding(top = 2.dp)
+                )
+                MiuixText(
+                    text = stringResource(Res.string.assignment_quiz_info_notice),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                )
+            }
 
-                    Surface(
-                        shape = RoundedCornerShape(9999.dp),
-                        color = if (isAlreadyCompleted) {
-                            MaterialTheme.colorScheme.primaryContainer
+            // Boton de Accion Principal para abrir en Canvas LMS
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.primary,
+                        cornerRadius = 14.dp
+                    )
+                    .clickable {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onOpenCanvas()
+                    }
+                    .padding(vertical = 13.dp, horizontal = 16.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Default.OpenInBrowser,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.onPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(Modifier.width(8.dp))
+                MiuixText(
+                    text = stringResource(
+                        if (isAlreadyCompleted) {
+                            Res.string.assignment_quiz_action_view
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
+                            Res.string.assignment_quiz_action_take
                         }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else Icons.Default.Schedule,
-                                contentDescription = null,
-                                tint = if (isAlreadyCompleted) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = stringResource(
-                                    if (isAlreadyCompleted) {
-                                        Res.string.assignment_quiz_badge_completed
-                                    } else {
-                                        Res.string.assignment_quiz_badge_pending
-                                    }
-                                ),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                color = if (isAlreadyCompleted) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-                }
-
-                // Puntaje si esta calificado
-                if (scorePair != null) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.assignment_quiz_score_label),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = stringResource(
-                                        Res.string.assignment_quiz_score_format,
-                                        scorePair.first,
-                                        scorePair.second
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                            if (formattedSubmittedAt != null) {
-                                Text(
-                                    text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                } else if (formattedSubmittedAt != null) {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(14.dp)
-                        )
-                    }
-                }
-
-                // Aviso explicativo
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(12.dp),
-                        verticalAlignment = Alignment.Top,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Info,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier
-                                .size(16.dp)
-                                .padding(top = 2.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.assignment_quiz_info_notice),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                // Boton de accion
-                Button(
-                    onClick = onOpenCanvas,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.OpenInBrowser,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(
-                            if (isAlreadyCompleted) {
-                                Res.string.assignment_quiz_action_view
-                            } else {
-                                Res.string.assignment_quiz_action_take
-                            }
-                        ),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-                    )
-                }
+                    ),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MiuixTheme.colorScheme.onPrimary
+                )
             }
         }
     }

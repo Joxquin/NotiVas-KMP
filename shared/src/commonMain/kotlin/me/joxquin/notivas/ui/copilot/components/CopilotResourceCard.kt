@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.util.CanvasDeepLinkHandler
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
@@ -64,65 +63,28 @@ enum class ResourceCardType {
 @Composable
 fun CopilotResourceCard(
     card: CopilotContentBlock.ResourceCardBlock,
-    themeStyle: AppThemeStyle,
     onOpenAssignmentDraft: ((Long, String) -> Unit)? = null,
     onOpenForoDetail: ((Long) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     // ─── RESOLUCIÓN DINÁMICA DE COLORES DE LA APP (MONET / MIUIX) ───
-    val primaryColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    val primaryColor: Color = MiuixTheme.colorScheme.primary
 
-    val onPrimaryColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onPrimary
-    }
+    val onPrimaryColor: Color = MiuixTheme.colorScheme.onPrimary
 
-    val containerColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.surfaceContainer
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
+    val containerColor: Color = MiuixTheme.colorScheme.surfaceContainer
 
-    val surfaceHighColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    }
+    val surfaceHighColor: Color = MiuixTheme.colorScheme.surfaceContainerHigh
 
-    val onSurfaceColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val onSurfaceColor: Color = MiuixTheme.colorScheme.onSurface
 
-    val onSurfaceSecondaryColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurfaceSecondary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val onSurfaceSecondaryColor: Color = MiuixTheme.colorScheme.onSurfaceSecondary
 
-    val iconBoxBg: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
-    } else {
-        MaterialTheme.colorScheme.primaryContainer
-    }
+    val iconBoxBg: Color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
 
-    val iconTint: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.onPrimaryContainer
-    }
+    val iconTint: Color = MiuixTheme.colorScheme.primary
 
-    val borderColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.outline.copy(alpha = 0.15f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
-    }
+    val borderColor: Color = MiuixTheme.colorScheme.outline.copy(alpha = 0.15f)
 
     val (typeIcon: ImageVector, actionText: String) = when (card.type) {
         ResourceCardType.ASSIGNMENT -> Pair(Icons.Default.AssignmentTurnedIn, "Ver consigna")
@@ -158,71 +120,40 @@ fun CopilotResourceCard(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
-                .squircleSurface(
-                    color = containerColor,
-                    cornerRadius = 16.dp
-                )
-                .squircleBorder(
-                    width = 1.dp,
-                    color = borderColor,
-                    cornerRadius = 16.dp
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onPrimaryClick
-                )
-                .padding(12.dp)
-        ) {
-            ResourceCardBody(
-                card = card,
-                primaryColor = primaryColor,
-                onPrimaryColor = onPrimaryColor,
-                surfaceHighColor = surfaceHighColor,
-                onSurfaceColor = onSurfaceColor,
-                onSurfaceSecondaryColor = onSurfaceSecondaryColor,
-                iconBoxBg = iconBoxBg,
-                iconTint = iconTint,
-                typeIcon = typeIcon,
-                actionText = actionText,
-                themeStyle = themeStyle,
-                onPrimaryClick = onPrimaryClick
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .squircleSurface(
+                color = containerColor,
+                cornerRadius = 16.dp
             )
-        }
-    } else {
-        Card(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 4.dp)
-                .clickable(onClick = onPrimaryClick),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = containerColor
-            ),
-            border = BorderStroke(1.dp, borderColor)
-        ) {
-            Box(modifier = Modifier.padding(12.dp)) {
-                ResourceCardBody(
-                    card = card,
-                    primaryColor = primaryColor,
-                    onPrimaryColor = onPrimaryColor,
-                    surfaceHighColor = surfaceHighColor,
-                    onSurfaceColor = onSurfaceColor,
-                    onSurfaceSecondaryColor = onSurfaceSecondaryColor,
-                    iconBoxBg = iconBoxBg,
-                    iconTint = iconTint,
-                    typeIcon = typeIcon,
-                    actionText = actionText,
-                    themeStyle = themeStyle,
-                    onPrimaryClick = onPrimaryClick
-                )
-            }
-        }
+            .squircleBorder(
+                width = 1.dp,
+                color = borderColor,
+                cornerRadius = 16.dp
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onPrimaryClick
+            )
+            .padding(12.dp)
+    ) {
+        ResourceCardBody(
+            card = card,
+            primaryColor = primaryColor,
+            onPrimaryColor = onPrimaryColor,
+            surfaceHighColor = surfaceHighColor,
+            onSurfaceColor = onSurfaceColor,
+            onSurfaceSecondaryColor = onSurfaceSecondaryColor,
+            iconBoxBg = iconBoxBg,
+            iconTint = iconTint,
+            typeIcon = typeIcon,
+            actionText = actionText,
+
+            onPrimaryClick = onPrimaryClick
+        )
     }
 }
 
@@ -238,7 +169,6 @@ private fun ResourceCardBody(
     iconTint: Color,
     typeIcon: ImageVector,
     actionText: String,
-    themeStyle: AppThemeStyle,
     onPrimaryClick: () -> Unit
 ) {
     Column(
@@ -269,11 +199,7 @@ private fun ResourceCardBody(
                         ) {
                             Text(
                                 text = card.courseName.orEmpty(),
-                                style = if (themeStyle == AppThemeStyle.MIUIX) {
-                                    MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                } else {
-                                    MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                                },
+                                style = MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
                                 color = primaryColor,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
@@ -285,11 +211,7 @@ private fun ResourceCardBody(
                     if (hasPoints) {
                         Text(
                             text = "• ${card.pointsPossible?.toInt()} pts",
-                            style = if (themeStyle == AppThemeStyle.MIUIX) {
-                                MiuixTheme.textStyles.footnote2.copy(fontSize = 10.5.sp)
-                            } else {
-                                MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp)
-                            },
+                            style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.5.sp),
                             color = onSurfaceSecondaryColor,
                             maxLines = 1
                         )
@@ -342,11 +264,7 @@ private fun ResourceCardBody(
             ) {
                 Text(
                     text = card.title,
-                    style = if (themeStyle == AppThemeStyle.MIUIX) {
-                        MiuixTheme.textStyles.body1.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    } else {
-                        MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                    },
+                    style = MiuixTheme.textStyles.body1.copy(fontSize = 14.sp, fontWeight = FontWeight.Bold),
                     color = onSurfaceColor,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
@@ -365,11 +283,7 @@ private fun ResourceCardBody(
                         )
                         Text(
                             text = card.dueDate,
-                            style = if (themeStyle == AppThemeStyle.MIUIX) {
-                                MiuixTheme.textStyles.footnote2.copy(fontSize = 11.5.sp)
-                            } else {
-                                MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp)
-                            },
+                            style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.5.sp),
                             color = onSurfaceSecondaryColor,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -393,11 +307,7 @@ private fun ResourceCardBody(
                 ) {
                     Text(
                         text = actionText,
-                        style = if (themeStyle == AppThemeStyle.MIUIX) {
-                            MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        } else {
-                            MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        }
+                        style = MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     )
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,

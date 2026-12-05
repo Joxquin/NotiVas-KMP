@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.group_create_assessments_label
 import me.joxquin.notivas.shared.resources.group_create_drop_lowest_desc
@@ -65,7 +64,6 @@ fun CreateGroupBottomSheet(
     currentTotalWeight: Float,
     onDismiss: () -> Unit,
     onSave: (name: String, weight: Float, targetAssessments: Int, dropLowest: Boolean, minToDrop: Int) -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null
 ) {
     var name by remember { mutableStateOf("") }
@@ -85,42 +83,17 @@ fun CreateGroupBottomSheet(
     val isWeightValid = parsedWeight > 0f && !isExceeded
     val isFormValid = name.isNotBlank() && isWeightValid && (assessmentsCountInput.toIntOrNull() ?: 0) > 0
 
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val backgroundColor = if (isMiuix) {
-        MiuixTheme.colorScheme.surface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val dragHandleColor = if (isMiuix) {
-        MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.2f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    }
+    val backgroundColor = MiuixTheme.colorScheme.surface
+    val dragHandleColor = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.2f)
 
-    val fieldColors = if (isMiuix) {
-        TextFieldDefaults.textFieldColors()
-    } else {
-        TextFieldDefaults.textFieldColors(
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            borderColor = MaterialTheme.colorScheme.primary
-        )
-    }
+    val fieldColors = TextFieldDefaults.textFieldColors()
 
     val weightFieldColors = if (isExceeded) {
-        if (isMiuix) {
-            TextFieldDefaults.textFieldColors(
-                backgroundColor = MiuixTheme.colorScheme.errorContainer,
-                labelColor = MiuixTheme.colorScheme.onErrorContainer,
-                borderColor = MiuixTheme.colorScheme.error
-            )
-        } else {
-            TextFieldDefaults.textFieldColors(
-                backgroundColor = MaterialTheme.colorScheme.errorContainer,
-                labelColor = MaterialTheme.colorScheme.onErrorContainer,
-                borderColor = MaterialTheme.colorScheme.error
-            )
-        }
+        TextFieldDefaults.textFieldColors(
+            backgroundColor = MiuixTheme.colorScheme.errorContainer,
+            labelColor = MiuixTheme.colorScheme.onErrorContainer,
+            borderColor = MiuixTheme.colorScheme.error
+        )
     } else {
         fieldColors
     }
@@ -179,7 +152,7 @@ fun CreateGroupBottomSheet(
                         (currentTotalWeight + parsedWeight).toInt()
                     ),
                     fontSize = 12.sp,
-                    color = if (isMiuix) MiuixTheme.colorScheme.error else MaterialTheme.colorScheme.error,
+                    color = MiuixTheme.colorScheme.error,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
@@ -191,9 +164,9 @@ fun CreateGroupBottomSheet(
                     ),
                     fontSize = 12.sp,
                     color = if (remainingWeight == 0f) {
-                        if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+                        MiuixTheme.colorScheme.primary
                     } else {
-                        if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                        MiuixTheme.colorScheme.onSurfaceVariantSummary
                     },
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.padding(horizontal = 4.dp)
@@ -204,7 +177,7 @@ fun CreateGroupBottomSheet(
             MiuixCard(
                 modifier = Modifier.fillMaxWidth(),
                 colors = MiuixCardDefaults.defaultColors(
-                    color = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainer
+                    color = MiuixTheme.colorScheme.surfaceContainer
                 ),
                 insideMargin = PaddingValues(0.dp)
             ) {
@@ -248,13 +221,8 @@ fun CreateGroupBottomSheet(
                         val saveAction = {
                             onSave(name.trim(), parsedWeight, assessmentsCount, dropLowest, minToDrop)
                         }
-                        if (isMiuix) {
-                            pendingSave = saveAction
-                            onDismiss()
-                        } else {
-                            saveAction()
-                            onDismiss()
-                        }
+                        pendingSave = saveAction
+                        onDismiss()
                     },
                     enabled = isFormValid,
                     modifier = Modifier.weight(1f),
@@ -264,48 +232,30 @@ fun CreateGroupBottomSheet(
         }
     }
 
-    if (isMiuix) {
-        GlassBottomSheet(
-            title = stringResource(Res.string.group_create_sheet_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            backdrop = backdrop,
-            progressiveBlur = true,
-            scrollOffset = { headerScrollOffset.value },
-            onDismissFinished = {
-                val action = pendingSave
-                pendingSave = null
-                action?.invoke()
-            },
-            startAction = {
-                val dismissState = LocalDismissState.current
-                GlassSheetHeaderAction(
-                    onClick = { dismissState?.invoke() ?: onDismiss() },
-                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-                    contentDescription = stringResource(Res.string.close),
-                )
-            },
-            content = { innerPadding ->
-                Box(Modifier.padding(innerPadding)) {
-                    formContent()
-                }
+    GlassBottomSheet(
+        title = stringResource(Res.string.group_create_sheet_title),
+        show = show,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop,
+        progressiveBlur = true,
+        scrollOffset = { headerScrollOffset.value },
+        onDismissFinished = {
+            val action = pendingSave
+            pendingSave = null
+            action?.invoke()
+        },
+        startAction = {
+            val dismissState = LocalDismissState.current
+            GlassSheetHeaderAction(
+                onClick = { dismissState?.invoke() ?: onDismiss() },
+                imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                contentDescription = stringResource(Res.string.close),
+            )
+        },
+        content = { innerPadding ->
+            Box(Modifier.padding(innerPadding)) {
+                formContent()
             }
-        )
-    } else {
-        val backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow
-        val dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-        WindowBottomSheet(
-            title = stringResource(Res.string.group_create_sheet_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            onDismissFinished = {
-                val action = pendingSave
-                pendingSave = null
-                action?.invoke()
-            },
-            backgroundColor = backgroundColor,
-            dragHandleColor = dragHandleColor,
-            content = formContent
-        )
-    }
+        }
+    )
 }

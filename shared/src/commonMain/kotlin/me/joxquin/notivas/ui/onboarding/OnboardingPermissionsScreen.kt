@@ -64,7 +64,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.onboarding_alarms_desc
 import me.joxquin.notivas.shared.resources.onboarding_alarms_title
@@ -101,7 +100,6 @@ import me.joxquin.notivas.shared.resources.*
 fun OnboardingPermissionsScreen(
     onContinue: () -> Unit,
     modifier: Modifier = Modifier,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null
 ) {
     val permissionManager = rememberBackgroundPermissionManager()
@@ -303,127 +301,64 @@ fun OnboardingPermissionsScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = showXiaomiDialog,
-            backdrop = backdrop,
-            title = stringResource(Res.string.onboarding_miui_title),
-            summary = stringResource(Res.string.onboarding_miui_desc),
-            onDismissRequest = { showXiaomiDialog = false },
-        ) {
-            GlassDialogActions {
-                GlassDialogButton(
-                    onClick = {
-                        if (showXiaomiDialog) {
-                            permissionManager.openMiuiAutostartSettings()
-                            showXiaomiDialog = false
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Primary,
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.onboarding_miui_autostart_btn),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
-                GlassDialogButton(
-                    onClick = {
-                        if (showXiaomiDialog) {
-                            permissionManager.openMiuiBatterySaverSettings()
-                            showXiaomiDialog = false
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.onboarding_miui_battery_btn),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
+    GlassDialog(
+        show = showXiaomiDialog,
+        backdrop = backdrop,
+        title = stringResource(Res.string.onboarding_miui_title),
+        summary = stringResource(Res.string.onboarding_miui_desc),
+        onDismissRequest = { showXiaomiDialog = false },
+    ) {
+        GlassDialogActions {
+            GlassDialogButton(
+                onClick = {
+                    if (showXiaomiDialog) {
+                        permissionManager.openMiuiAutostartSettings()
+                        showXiaomiDialog = false
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.onboarding_miui_autostart_btn),
+                    style = MiuixTheme.textStyles.button,
+                )
+            }
+            GlassDialogButton(
+                onClick = {
+                    if (showXiaomiDialog) {
+                        permissionManager.openMiuiBatterySaverSettings()
+                        showXiaomiDialog = false
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.onboarding_miui_battery_btn),
+                    style = MiuixTheme.textStyles.button,
+                )
             }
         }
+    }
 
-        GlassDialog(
-            show = showHelpDialog,
-            backdrop = backdrop,
-            title = stringResource(Res.string.onboarding_permissions_help_title),
-            summary = stringResource(Res.string.onboarding_permissions_help_desc),
-            onDismissRequest = { showHelpDialog = false },
-        ) {
-            GlassDialogActions {
-                GlassDialogButton(
-                    onClick = { showHelpDialog = false },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Primary,
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.onboarding_permissions_help_btn),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
+    GlassDialog(
+        show = showHelpDialog,
+        backdrop = backdrop,
+        title = stringResource(Res.string.onboarding_permissions_help_title),
+        summary = stringResource(Res.string.onboarding_permissions_help_desc),
+        onDismissRequest = { showHelpDialog = false },
+    ) {
+        GlassDialogActions {
+            GlassDialogButton(
+                onClick = { showHelpDialog = false },
+                modifier = Modifier.weight(1f),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.onboarding_permissions_help_btn),
+                    style = MiuixTheme.textStyles.button,
+                )
             }
-        }
-    } else {
-        if (showXiaomiDialog) {
-            AlertDialog(
-                onDismissRequest = { showXiaomiDialog = false },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_miui_title),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_miui_desc),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            permissionManager.openMiuiAutostartSettings()
-                            showXiaomiDialog = false
-                        }
-                    ) {
-                        Text(stringResource(Res.string.onboarding_miui_autostart_btn))
-                    }
-                },
-                dismissButton = {
-                    OutlinedButton(
-                        onClick = {
-                            permissionManager.openMiuiBatterySaverSettings()
-                            showXiaomiDialog = false
-                        }
-                    ) {
-                        Text(stringResource(Res.string.onboarding_miui_battery_btn))
-                    }
-                }
-            )
-        }
-
-        if (showHelpDialog) {
-            AlertDialog(
-                onDismissRequest = { showHelpDialog = false },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_permissions_help_title),
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_permissions_help_desc),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = { showHelpDialog = false }) {
-                        Text(stringResource(Res.string.onboarding_permissions_help_btn))
-                    }
-                }
-            )
         }
     }
 }

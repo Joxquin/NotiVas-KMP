@@ -76,7 +76,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.dashboard.DashboardViewModel
@@ -136,7 +135,6 @@ internal fun resolveAvailableSubmissionTabs(
 fun AssignmentSubmissionCard(
     assignment: Assignment,
     courseName: String,
-    themeStyle: AppThemeStyle,
     viewModel: DashboardViewModel?,
     draftInfo: DraftSyncInfo? = null,
     backdrop: Backdrop? = null,
@@ -341,402 +339,786 @@ fun AssignmentSubmissionCard(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        if (!isAlreadySubmitted && !canSubmit) {
-            Box(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .squircleSurface(
-                        color = MiuixTheme.colorScheme.surfaceContainer,
-                        cornerRadius = 20.dp
+    if (!isAlreadySubmitted && !canSubmit) {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .squircleSurface(
+                    color = MiuixTheme.colorScheme.surfaceContainer,
+                    cornerRadius = 20.dp
+                )
+                .squircleBorder(
+                    width = 1.dp,
+                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
+                    cornerRadius = 20.dp
+                )
+                .padding(18.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        modifier = Modifier.size(20.dp)
                     )
-                    .squircleBorder(
-                        width = 1.dp,
-                        color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
-                        cornerRadius = 20.dp
+                    MiuixText(
+                        text = stringResource(Res.string.assignment_submission_locked_title),
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MiuixTheme.colorScheme.onSurface
                     )
-                    .padding(18.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                }
+                val lockedMessage = when {
+                    formattedLockDate != null && isHardLocked -> {
+                        stringResource(Res.string.assignment_submission_locked_by_date, formattedLockDate)
+                    }
+                    !assignment.supportsDirectSubmission -> {
+                        stringResource(Res.string.assignment_submission_no_online_submissions)
+                    }
+                    else -> {
+                        stringResource(Res.string.assignment_submission_locked_generic)
+                    }
+                }
+                MiuixText(
+                    text = lockedMessage,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                )
+            }
+        }
+    } else {
+        Box(
+            modifier = modifier
+                .fillMaxWidth()
+                .squircleSurface(
+                    color = MiuixTheme.colorScheme.surfaceContainer,
+                    cornerRadius = 20.dp
+                )
+                .squircleBorder(
+                    width = 1.dp,
+                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
+                    cornerRadius = 20.dp
+                )
+                .padding(18.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                // Encabezado con estado de entrega
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Lock,
+                            imageVector = Icons.Default.UploadFile,
                             contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
                         MiuixText(
-                            text = stringResource(Res.string.assignment_submission_locked_title),
+                            text = stringResource(Res.string.assignment_submission_card_title),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             color = MiuixTheme.colorScheme.onSurface
                         )
                     }
-                    val lockedMessage = when {
-                        formattedLockDate != null && isHardLocked -> {
-                            stringResource(Res.string.assignment_submission_locked_by_date, formattedLockDate)
+
+                    if (isAlreadySubmitted) {
+                        Surface(
+                            shape = RoundedCornerShape(9999.dp),
+                            color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                            modifier = Modifier.clip(RoundedCornerShape(9999.dp))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.CheckCircle,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                MiuixText(
+                                    text = stringResource(Res.string.assignment_submission_status_submitted),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MiuixTheme.colorScheme.primary
+                                )
+                            }
                         }
-                        !assignment.supportsDirectSubmission -> {
-                            stringResource(Res.string.assignment_submission_no_online_submissions)
-                        }
-                        else -> {
-                            stringResource(Res.string.assignment_submission_locked_generic)
+                    } else if (isPastDue) {
+                        Surface(
+                            shape = RoundedCornerShape(9999.dp),
+                            color = MiuixTheme.colorScheme.errorContainer,
+                            modifier = Modifier.clip(RoundedCornerShape(9999.dp))
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Schedule,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(13.dp)
+                                )
+                                MiuixText(
+                                    text = stringResource(Res.string.assignment_submission_late_allowed_badge),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MiuixTheme.colorScheme.onErrorContainer
+                                )
+                            }
                         }
                     }
-                    MiuixText(
-                        text = lockedMessage,
-                        fontSize = 13.sp,
-                        lineHeight = 18.sp,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                    )
                 }
-            }
-        } else {
-            Box(
-                modifier = modifier
-                    .fillMaxWidth()
-                    .squircleSurface(
-                        color = MiuixTheme.colorScheme.surfaceContainer,
-                        cornerRadius = 20.dp
-                    )
-                    .squircleBorder(
-                        width = 1.dp,
-                        color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
-                        cornerRadius = 20.dp
-                    )
-                    .padding(18.dp)
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    // Encabezado con estado de entrega
+
+            if (isAlreadySubmitted) {
+                if (scorePair != null) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 14.dp
+                            )
+                            .padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.UploadFile,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            MiuixText(
-                                text = stringResource(Res.string.assignment_submission_card_title),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MiuixTheme.colorScheme.onSurface
-                            )
-                        }
-
-                        if (isAlreadySubmitted) {
-                            Surface(
-                                shape = RoundedCornerShape(9999.dp),
-                                color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.primary,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    MiuixText(
-                                        text = stringResource(Res.string.assignment_submission_status_submitted),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MiuixTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        } else if (isPastDue) {
-                            Surface(
-                                shape = RoundedCornerShape(9999.dp),
-                                color = MiuixTheme.colorScheme.errorContainer,
-                                modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Schedule,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.onErrorContainer,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    MiuixText(
-                                        text = stringResource(Res.string.assignment_submission_late_allowed_badge),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = MiuixTheme.colorScheme.onErrorContainer
-                                    )
-                                }
-                            }
-                        }
+                        MiuixText(
+                            text = stringResource(Res.string.assignment_submission_score_label),
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
+                        MiuixText(
+                            text = stringResource(
+                                Res.string.assignment_quiz_score_format,
+                                scorePair.first,
+                                scorePair.second
+                            ),
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MiuixTheme.colorScheme.primary
+                        )
                     }
-
-                if (isAlreadySubmitted) {
-                    if (scorePair != null) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                    cornerRadius = 14.dp
-                                )
-                                .padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            MiuixText(
-                                text = stringResource(Res.string.assignment_submission_score_label),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 14.dp
                             )
-                            MiuixText(
-                                text = stringResource(
-                                    Res.string.assignment_quiz_score_format,
-                                    scorePair.first,
-                                    scorePair.second
-                                ),
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MiuixTheme.colorScheme.primary
-                            )
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                    cornerRadius = 14.dp
-                                )
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Schedule,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            MiuixText(
-                                text = stringResource(Res.string.assignment_submission_pending_grade),
-                                fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Schedule,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        MiuixText(
+                            text = stringResource(Res.string.assignment_submission_pending_grade),
+                            fontSize = 12.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
                     }
+                }
 
-                    if (submittedAttachments.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            submittedAttachments.forEach { attachment ->
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 14.dp
-                                        )
-                                        .squircleBorder(
-                                            width = 1.dp,
-                                            color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
-                                            cornerRadius = 14.dp
-                                        )
-                                        .padding(12.dp)
-                                ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                if (submittedAttachments.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        submittedAttachments.forEach { attachment ->
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .squircleSurface(
+                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                        cornerRadius = 14.dp
+                                    )
+                                    .squircleBorder(
+                                        width = 1.dp,
+                                        color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                        cornerRadius = 14.dp
+                                    )
+                                    .padding(12.dp)
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(38.dp)
+                                                .squircleSurface(
+                                                    color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                                    cornerRadius = 10.dp
+                                                ),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(38.dp)
-                                                    .squircleSurface(
-                                                        color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                                        cornerRadius = 10.dp
-                                                    ),
-                                                contentAlignment = Alignment.Center
+                                            Icon(
+                                                imageVector = Icons.Default.InsertDriveFile,
+                                                contentDescription = null,
+                                                tint = MiuixTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
+                                            )
+                                        }
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            MiuixText(
+                                                text = attachment.displayName ?: attachment.filename ?: stringResource(Res.string.assignment_submission_submitted_file_title),
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MiuixTheme.colorScheme.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.InsertDriveFile,
-                                                    contentDescription = null,
-                                                    tint = MiuixTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                MiuixText(
-                                                    text = attachment.displayName ?: attachment.filename ?: stringResource(Res.string.assignment_submission_submitted_file_title),
-                                                    fontSize = 13.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MiuixTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    if (attachment.size != null && attachment.size > 0L) {
-                                                        MiuixText(
-                                                            text = formatFileSize(attachment.size),
-                                                            fontSize = 11.sp,
-                                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                                        )
-                                                    }
-                                                    if (formattedSubmittedAt != null) {
-                                                        MiuixText(
-                                                            text = "• " + stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                                                            fontSize = 11.sp,
-                                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                                        )
-                                                    }
+                                                if (attachment.size != null && attachment.size > 0L) {
+                                                    MiuixText(
+                                                        text = formatFileSize(attachment.size),
+                                                        fontSize = 11.sp,
+                                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                                    )
+                                                }
+                                                if (formattedSubmittedAt != null) {
+                                                    MiuixText(
+                                                        text = "• " + stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
+                                                        fontSize = 11.sp,
+                                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                                    )
                                                 }
                                             }
                                         }
+                                    }
 
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .squircleSurface(
+                                                    color = MiuixTheme.colorScheme.surfaceContainer,
+                                                    cornerRadius = 10.dp
+                                                )
+                                                .clickable {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    val targetUrl = resolveViewableUrl(attachment, assignment.htmlUrl)
+                                                    targetUrl?.let { openUrlSafely(it, uriHandler) }
+                                                }
+                                                .padding(vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
                                         ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .squircleSurface(
-                                                        color = MiuixTheme.colorScheme.surfaceContainer,
-                                                        cornerRadius = 10.dp
-                                                    )
-                                                    .clickable {
-                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                        val targetUrl = resolveViewableUrl(attachment, assignment.htmlUrl)
-                                                        targetUrl?.let { openUrlSafely(it, uriHandler) }
-                                                    }
-                                                    .padding(vertical = 8.dp),
-                                                contentAlignment = Alignment.Center
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Visibility,
-                                                        contentDescription = null,
-                                                        tint = MiuixTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(15.dp)
-                                                    )
-                                                    MiuixText(
-                                                        text = stringResource(Res.string.assignment_submission_view_file),
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MiuixTheme.colorScheme.primary
-                                                    )
-                                                }
+                                                Icon(
+                                                    imageVector = Icons.Default.Visibility,
+                                                    contentDescription = null,
+                                                    tint = MiuixTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                MiuixText(
+                                                    text = stringResource(Res.string.assignment_submission_view_file),
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MiuixTheme.colorScheme.primary
+                                                )
                                             }
+                                        }
 
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .squircleSurface(
-                                                        color = MiuixTheme.colorScheme.surfaceContainer,
-                                                        cornerRadius = 10.dp
-                                                    )
-                                                    .clickable {
-                                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                        attachment.url?.let { openUrlSafely(it, uriHandler) }
-                                                    }
-                                                    .padding(vertical = 8.dp),
-                                                contentAlignment = Alignment.Center
-                                            ) {
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Download,
-                                                        contentDescription = null,
-                                                        tint = MiuixTheme.colorScheme.onSurface,
-                                                        modifier = Modifier.size(15.dp)
-                                                    )
-                                                    MiuixText(
-                                                        text = stringResource(Res.string.assignment_submission_download_file),
-                                                        fontSize = 12.sp,
-                                                        fontWeight = FontWeight.SemiBold,
-                                                        color = MiuixTheme.colorScheme.onSurface
-                                                    )
+                                        Box(
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .squircleSurface(
+                                                    color = MiuixTheme.colorScheme.surfaceContainer,
+                                                    cornerRadius = 10.dp
+                                                )
+                                                .clickable {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                                    attachment.url?.let { openUrlSafely(it, uriHandler) }
                                                 }
+                                                .padding(vertical = 8.dp),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Row(
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = Icons.Default.Download,
+                                                    contentDescription = null,
+                                                    tint = MiuixTheme.colorScheme.onSurface,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                                MiuixText(
+                                                    text = stringResource(Res.string.assignment_submission_download_file),
+                                                    fontSize = 12.sp,
+                                                    fontWeight = FontWeight.SemiBold,
+                                                    color = MiuixTheme.colorScheme.onSurface
+                                                )
                                             }
                                         }
                                     }
                                 }
                             }
                         }
-                    } else if (!submittedTextBody.isNullOrBlank()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                    cornerRadius = 14.dp
+                    }
+                } else if (!submittedTextBody.isNullOrBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 14.dp
+                            )
+                            .squircleBorder(
+                                width = 1.dp,
+                                color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                cornerRadius = 14.dp
+                            )
+                            .padding(12.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.EditNote,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
                                 )
-                                .squircleBorder(
-                                    width = 1.dp,
-                                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
-                                    cornerRadius = 14.dp
+                                MiuixText(
+                                    text = stringResource(Res.string.assignment_submission_submitted_text_title),
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MiuixTheme.colorScheme.onSurface
                                 )
-                                .padding(12.dp)
+                            }
+                            MiuixText(
+                                text = stripHtmlTags(submittedTextBody),
+                                fontSize = 12.sp,
+                                lineHeight = 16.sp,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            )
+                            if (formattedSubmittedAt != null) {
+                                MiuixText(
+                                    text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
+                                    fontSize = 11.sp,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                )
+                            }
+                        }
+                    }
+                } else if (!submittedUrl.isNullOrBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 14.dp
+                            )
+                            .squircleBorder(
+                                width = 1.dp,
+                                color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                cornerRadius = 14.dp
+                            )
+                            .padding(12.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.EditNote,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
+                            Row(
+                                modifier = Modifier.weight(1f).padding(end = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Link,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Column {
                                     MiuixText(
-                                        text = stringResource(Res.string.assignment_submission_submitted_text_title),
+                                        text = stringResource(Res.string.assignment_submission_submitted_url_title),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MiuixTheme.colorScheme.onSurface
                                     )
-                                }
-                                MiuixText(
-                                    text = stripHtmlTags(submittedTextBody),
-                                    fontSize = 12.sp,
-                                    lineHeight = 16.sp,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                )
-                                if (formattedSubmittedAt != null) {
                                     MiuixText(
-                                        text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
+                                        text = submittedUrl,
+                                        fontSize = 11.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .squircleSurface(
+                                        color = MiuixTheme.colorScheme.primary,
+                                        cornerRadius = 10.dp
+                                    )
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        openUrlSafely(submittedUrl, uriHandler)
+                                    }
+                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                            ) {
+                                MiuixText(
+                                    text = stringResource(Res.string.assignment_submission_view_file),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MiuixTheme.colorScheme.onPrimary
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    MiuixText(
+                        text = if (allowedAttempts != null && allowedAttempts > 0) {
+                            stringResource(Res.string.assignment_submission_attempt_indicator, currentAttempt, allowedAttempts)
+                        } else {
+                            stringResource(Res.string.assignment_submission_attempt_unlimited, currentAttempt)
+                        },
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    )
+                }
+
+                if (canSubmit) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = if (showDeliveryOptions) MiuixTheme.colorScheme.surfaceContainerHigh else MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                cornerRadius = 12.dp
+                            )
+                            .clickable {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showDeliveryOptions = !showDeliveryOptions
+                            }
+                            .padding(vertical = 11.dp, horizontal = 14.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (showDeliveryOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                contentDescription = null,
+                                tint = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            MiuixText(
+                                text = stringResource(
+                                    if (showDeliveryOptions) Res.string.assignment_submission_toggle_hide_options
+                                    else Res.string.assignment_submission_toggle_show_options
+                                ),
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary
+                            )
+                        }
+                    }
+                } else {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
+                                cornerRadius = 12.dp
+                            )
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isHardLocked) Icons.Default.Lock else Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = if (isHardLocked) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        val noticeText = when {
+                            formattedLockDate != null && isHardLocked -> stringResource(Res.string.assignment_submission_locked_by_date, formattedLockDate)
+                            isHardLocked -> stringResource(Res.string.assignment_submission_locked_generic)
+                            !hasMoreAttempts -> stringResource(Res.string.assignment_submission_no_more_attempts)
+                            else -> stringResource(Res.string.assignment_submission_locked_generic)
+                        }
+                        MiuixText(
+                            text = noticeText,
+                            fontSize = 12.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
+                    }
+                }
+            }
+
+            AnimatedVisibility(
+                visible = showDeliveryOptions && canSubmit,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    // Selector de pestañas unificado: [ Archivo local ] [ Borrador Drive ] [ Texto ]
+                    if (availableTabs.size > 1) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .squircleSurface(
+                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                    cornerRadius = 12.dp
+                                )
+                                .padding(4.dp),
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            if (supportsUpload) {
+                                // Pestaña 1: Archivo local
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .squircleSurface(
+                                            color = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
+                                            cornerRadius = 10.dp
+                                        )
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            selectedTab = SubmissionTab.UPLOAD
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.AttachFile,
+                                            contentDescription = null,
+                                            tint = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        MiuixText(
+                                            text = stringResource(Res.string.assignment_submission_tab_upload),
+                                            fontSize = 12.sp,
+                                            fontWeight = if (selectedTab == SubmissionTab.UPLOAD) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (isDriveConnected) {
+                                // Pestaña 2: Borrador Drive
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .squircleSurface(
+                                            color = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
+                                            cornerRadius = 10.dp
+                                        )
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            selectedTab = SubmissionTab.DRIVE
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.CloudSync,
+                                            contentDescription = null,
+                                            tint = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        MiuixText(
+                                            text = stringResource(Res.string.assignment_submission_tab_drive),
+                                            fontSize = 12.sp,
+                                            fontWeight = if (selectedTab == SubmissionTab.DRIVE) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (supportsText) {
+                                // Pestaña 3: Texto (si aplica)
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .squircleSurface(
+                                            color = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
+                                            cornerRadius = 10.dp
+                                        )
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            selectedTab = SubmissionTab.TEXT
+                                        }
+                                        .padding(vertical = 8.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.EditNote,
+                                            contentDescription = null,
+                                            tint = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
+                                        MiuixText(
+                                            text = stringResource(Res.string.assignment_submission_tab_text),
+                                            fontSize = 12.sp,
+                                            fontWeight = if (selectedTab == SubmissionTab.TEXT) FontWeight.Bold else FontWeight.Medium,
+                                            color = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+            // CONTENIDO SEGÚN LA PESTAÑA ACTIVA
+            when (selectedTab) {
+                SubmissionTab.UPLOAD -> {
+                    if (selectedDocument == null) {
+                        // Dropzone para seleccionar archivo del dispositivo
+                        val miuixDropBorderColor = if (isDraggingOver) {
+                            MiuixTheme.colorScheme.primary
+                        } else {
+                            MiuixTheme.colorScheme.outline.copy(alpha = 0.15f)
+                        }
+                        val miuixDropContainerColor = if (isDraggingOver) {
+                            MiuixTheme.colorScheme.primary.copy(alpha = 0.08f)
+                        } else {
+                            MiuixTheme.colorScheme.surfaceContainerHigh
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .fileDropTarget(
+                                    enabled = true,
+                                    allowedExtensions = effectiveAllowedExtensions.ifEmpty { null },
+                                    onDragStateChange = { isDraggingOver = it },
+                                    onDocumentDropped = { onDocumentLoaded(it) }
+                                )
+                                .squircleSurface(
+                                    color = miuixDropContainerColor,
+                                    cornerRadius = 14.dp
+                                )
+                                .squircleBorder(
+                                    width = if (isDraggingOver) 2.dp else 1.dp,
+                                    color = miuixDropBorderColor,
+                                    cornerRadius = 14.dp
+                                )
+                                .clickable {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    documentPicker.launchDocumentPicker(effectiveAllowedExtensions.ifEmpty { null })
+                                }
+                                .padding(vertical = 24.dp, horizontal = 16.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.UploadFile,
+                                    contentDescription = null,
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(36.dp)
+                                )
+                                MiuixText(
+                                    text = if (isDraggingOver) {
+                                        stringResource(Res.string.assignment_submission_drop_here)
+                                    } else {
+                                        stringResource(Res.string.assignment_submission_pick_file)
+                                    },
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (isDraggingOver) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+                                )
+                                if (!isDraggingOver) {
+                                    MiuixText(
+                                        text = stringResource(Res.string.assignment_submission_drag_drop_hint),
+                                        fontSize = 12.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                    )
+                                }
+                                if (effectiveAllowedExtensions.isNotEmpty()) {
+                                    Surface(
+                                        shape = RoundedCornerShape(9999.dp),
+                                        color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                        modifier = Modifier.clip(RoundedCornerShape(9999.dp))
+                                    ) {
+                                        MiuixText(
+                                            text = stringResource(
+                                                Res.string.assignment_submission_required_format,
+                                                effectiveAllowedExtensions.joinToString(", ") { it.uppercase() }
+                                            ),
+                                            fontSize = 11.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = MiuixTheme.colorScheme.primary,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
+                                } else {
+                                    MiuixText(
+                                        text = stringResource(Res.string.assignment_submission_formats_hint),
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                 }
                             }
                         }
-                    } else if (!submittedUrl.isNullOrBlank()) {
+                    } else {
+                        // Tarjeta de archivo seleccionado
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -746,7 +1128,7 @@ fun AssignmentSubmissionCard(
                                 )
                                 .squircleBorder(
                                     width = 1.dp,
-                                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                    color = MiuixTheme.colorScheme.primary.copy(alpha = 0.3f),
                                     cornerRadius = 14.dp
                                 )
                                 .padding(12.dp)
@@ -754,705 +1136,48 @@ fun AssignmentSubmissionCard(
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Link,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Column {
-                                        MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_submitted_url_title),
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MiuixTheme.colorScheme.onSurface
-                                        )
-                                        MiuixText(
-                                            text = submittedUrl,
-                                            fontSize = 11.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.primary,
-                                            cornerRadius = 10.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            openUrlSafely(submittedUrl, uriHandler)
-                                        }
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
-                                ) {
-                                    MiuixText(
-                                        text = stringResource(Res.string.assignment_submission_view_file),
-                                        fontSize = 11.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MiuixTheme.colorScheme.onPrimary
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        MiuixText(
-                            text = if (allowedAttempts != null && allowedAttempts > 0) {
-                                stringResource(Res.string.assignment_submission_attempt_indicator, currentAttempt, allowedAttempts)
-                            } else {
-                                stringResource(Res.string.assignment_submission_attempt_unlimited, currentAttempt)
-                            },
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        )
-                    }
-
-                    if (canSubmit) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = if (showDeliveryOptions) MiuixTheme.colorScheme.surfaceContainerHigh else MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                    cornerRadius = 12.dp
-                                )
-                                .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    showDeliveryOptions = !showDeliveryOptions
-                                }
-                                .padding(vertical = 11.dp, horizontal = 14.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 Icon(
-                                    imageVector = if (showDeliveryOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                    imageVector = Icons.Default.InsertDriveFile,
                                     contentDescription = null,
-                                    tint = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp)
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(28.dp)
                                 )
-                                MiuixText(
-                                    text = stringResource(
-                                        if (showDeliveryOptions) Res.string.assignment_submission_toggle_hide_options
-                                        else Res.string.assignment_submission_toggle_show_options
-                                    ),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    } else {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.5f),
-                                    cornerRadius = 12.dp
-                                )
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isHardLocked) Icons.Default.Lock else Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = if (isHardLocked) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            val noticeText = when {
-                                formattedLockDate != null && isHardLocked -> stringResource(Res.string.assignment_submission_locked_by_date, formattedLockDate)
-                                isHardLocked -> stringResource(Res.string.assignment_submission_locked_generic)
-                                !hasMoreAttempts -> stringResource(Res.string.assignment_submission_no_more_attempts)
-                                else -> stringResource(Res.string.assignment_submission_locked_generic)
-                            }
-                            MiuixText(
-                                text = noticeText,
-                                fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = showDeliveryOptions && canSubmit,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        // Selector de pestañas unificado: [ Archivo local ] [ Borrador Drive ] [ Texto ]
-                        if (availableTabs.size > 1) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        cornerRadius = 12.dp
-                                    )
-                                    .padding(4.dp),
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                if (supportsUpload) {
-                                    // Pestaña 1: Archivo local
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .squircleSurface(
-                                                color = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
-                                                cornerRadius = 10.dp
-                                            )
-                                            .clickable {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                selectedTab = SubmissionTab.UPLOAD
-                                            }
-                                            .padding(vertical = 8.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.AttachFile,
-                                                contentDescription = null,
-                                                tint = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                            MiuixText(
-                                                text = stringResource(Res.string.assignment_submission_tab_upload),
-                                                fontSize = 12.sp,
-                                                fontWeight = if (selectedTab == SubmissionTab.UPLOAD) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (isDriveConnected) {
-                                    // Pestaña 2: Borrador Drive
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .squircleSurface(
-                                                color = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
-                                                cornerRadius = 10.dp
-                                            )
-                                            .clickable {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                selectedTab = SubmissionTab.DRIVE
-                                            }
-                                            .padding(vertical = 8.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.CloudSync,
-                                                contentDescription = null,
-                                                tint = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                            MiuixText(
-                                                text = stringResource(Res.string.assignment_submission_tab_drive),
-                                                fontSize = 12.sp,
-                                                fontWeight = if (selectedTab == SubmissionTab.DRIVE) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (supportsText) {
-                                    // Pestaña 3: Texto (si aplica)
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .squircleSurface(
-                                                color = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
-                                                cornerRadius = 10.dp
-                                            )
-                                            .clickable {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                selectedTab = SubmissionTab.TEXT
-                                            }
-                                            .padding(vertical = 8.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.EditNote,
-                                                contentDescription = null,
-                                                tint = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                            MiuixText(
-                                                text = stringResource(Res.string.assignment_submission_tab_text),
-                                                fontSize = 12.sp,
-                                                fontWeight = if (selectedTab == SubmissionTab.TEXT) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                // CONTENIDO SEGÚN LA PESTAÑA ACTIVA
-                when (selectedTab) {
-                    SubmissionTab.UPLOAD -> {
-                        if (selectedDocument == null) {
-                            // Dropzone para seleccionar archivo del dispositivo
-                            val miuixDropBorderColor = if (isDraggingOver) {
-                                MiuixTheme.colorScheme.primary
-                            } else {
-                                MiuixTheme.colorScheme.outline.copy(alpha = 0.15f)
-                            }
-                            val miuixDropContainerColor = if (isDraggingOver) {
-                                MiuixTheme.colorScheme.primary.copy(alpha = 0.08f)
-                            } else {
-                                MiuixTheme.colorScheme.surfaceContainerHigh
-                            }
-
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .fileDropTarget(
-                                        enabled = true,
-                                        allowedExtensions = effectiveAllowedExtensions.ifEmpty { null },
-                                        onDragStateChange = { isDraggingOver = it },
-                                        onDocumentDropped = { onDocumentLoaded(it) }
-                                    )
-                                    .squircleSurface(
-                                        color = miuixDropContainerColor,
-                                        cornerRadius = 14.dp
-                                    )
-                                    .squircleBorder(
-                                        width = if (isDraggingOver) 2.dp else 1.dp,
-                                        color = miuixDropBorderColor,
-                                        cornerRadius = 14.dp
-                                    )
-                                    .clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        documentPicker.launchDocumentPicker(effectiveAllowedExtensions.ifEmpty { null })
-                                    }
-                                    .padding(vertical = 24.dp, horizontal = 16.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Column(
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.UploadFile,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.primary,
-                                        modifier = Modifier.size(36.dp)
+                                Column(modifier = Modifier.weight(1f)) {
+                                    MiuixText(
+                                        text = selectedDocument?.name.orEmpty(),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MiuixTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     MiuixText(
-                                        text = if (isDraggingOver) {
-                                            stringResource(Res.string.assignment_submission_drop_here)
-                                        } else {
-                                            stringResource(Res.string.assignment_submission_pick_file)
-                                        },
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = if (isDraggingOver) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+                                        text = formatFileSize(selectedDocument?.sizeBytes ?: 0L),
+                                        fontSize = 11.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
-                                    if (!isDraggingOver) {
-                                        MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_drag_drop_hint),
-                                            fontSize = 12.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                    }
-                                    if (effectiveAllowedExtensions.isNotEmpty()) {
-                                        Surface(
-                                            shape = RoundedCornerShape(9999.dp),
-                                            color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                            modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                                        ) {
-                                            MiuixText(
-                                                text = stringResource(
-                                                    Res.string.assignment_submission_required_format,
-                                                    effectiveAllowedExtensions.joinToString(", ") { it.uppercase() }
-                                                ),
-                                                fontSize = 11.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = MiuixTheme.colorScheme.primary,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                    } else {
-                                        MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_formats_hint),
-                                            fontSize = 11.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                    }
                                 }
-                            }
-                        } else {
-                            // Tarjeta de archivo seleccionado
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        cornerRadius = 14.dp
-                                    )
-                                    .squircleBorder(
-                                        width = 1.dp,
-                                        color = MiuixTheme.colorScheme.primary.copy(alpha = 0.3f),
-                                        cornerRadius = 14.dp
-                                    )
-                                    .padding(12.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.InsertDriveFile,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.primary,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        MiuixText(
-                                            text = selectedDocument?.name.orEmpty(),
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MiuixTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        MiuixText(
-                                            text = formatFileSize(selectedDocument?.sizeBytes ?: 0L),
-                                            fontSize = 11.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        IconButton(
-                                            onClick = { documentPicker.launchDocumentPicker(effectiveAllowedExtensions.ifEmpty { null }) },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Refresh,
-                                                contentDescription = stringResource(Res.string.assignment_submission_change_file),
-                                                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = { selectedDocument = null },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Close,
-                                                contentDescription = stringResource(Res.string.assignment_submission_remove_file),
-                                                tint = MiuixTheme.colorScheme.error,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    SubmissionTab.DRIVE -> {
-                        if (isDriveConnected) {
-                            // Sección integrada de Google Drive
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            // Visualización de documento / plantilla de Drive
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        cornerRadius = 14.dp
-                                    )
-                                    .squircleBorder(
-                                        width = 1.dp,
-                                        color = MiuixTheme.colorScheme.outline.copy(alpha = 0.12f),
-                                        cornerRadius = 14.dp
-                                    )
-                                    .padding(14.dp)
-                            ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(42.dp)
-                                            .squircleSurface(
-                                                color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                                cornerRadius = 10.dp
-                                            ),
-                                        contentAlignment = Alignment.Center
+                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    IconButton(
+                                        onClick = { documentPicker.launchDocumentPicker(effectiveAllowedExtensions.ifEmpty { null }) },
+                                        modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
-                                            imageVector = if (isDraftActive) Icons.Default.CloudSync else Icons.Default.InsertDriveFile,
-                                            contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            MiuixText(
-                                                text = currentDraftFileName,
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MiuixTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            Surface(
-                                                shape = RoundedCornerShape(4.dp),
-                                                color = MiuixTheme.colorScheme.surfaceContainerHighest
-                                            ) {
-                                                MiuixText(
-                                                    text = if (currentDraftFileName.endsWith(".docx", ignoreCase = true)) "DOCX" else "GDOC",
-                                                    fontSize = 9.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = MiuixTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                        }
-
-                                        MiuixText(
-                                            text = if (isSyncingNow) {
-                                                stringResource(Res.string.draft_syncing_cloud_status)
-                                            } else if (isDraftActive) {
-                                                "Borrador sincronizado Google Drive"
-                                            } else if (detectedTemplateName != null) {
-                                                "Plantilla oficial Canvas LMS"
-                                            } else {
-                                                "Borrador nuevo en Google Drive"
-                                            },
-                                            fontSize = 11.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                    }
-                                }
-                            }
-
-                            // Botones de acción de Google Drive
-                            if (isSyncingNow) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 12.dp
-                                        )
-                                        .padding(vertical = 12.dp, horizontal = 16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(
-                                            modifier = Modifier.size(16.dp),
-                                            color = MiuixTheme.colorScheme.primary
-                                        )
-                                        MiuixText(
-                                            text = stringResource(Res.string.draft_syncing_cloud_status),
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MiuixTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            } else if (!isDraftActive) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.primary,
-                                            cornerRadius = 12.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onStartDraft(detectedTemplateName != null, detectedTemplateName)
-                                        }
-                                        .padding(vertical = 12.dp, horizontal = 16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.PostAdd,
-                                            contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.onPrimary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        MiuixText(
-                                            text = if (detectedTemplateName != null) {
-                                                "Iniciar copia de: ${detectedTemplateName.take(22)}..."
-                                            } else {
-                                                "Crear borrador en Google Drive"
-                                            },
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MiuixTheme.colorScheme.onPrimary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 12.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onExploreTemplates()
-                                        }
-                                        .padding(vertical = 11.dp, horizontal = 16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.FolderOpen,
-                                            contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.onSurface,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        MiuixText(
-                                            text = "Buscar plantilla en módulos del curso",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Medium,
-                                            color = MiuixTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            } else {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .squircleSurface(
-                                                color = MiuixTheme.colorScheme.primary,
-                                                cornerRadius = 12.dp
-                                            )
-                                            .clickable {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                onOpenDocs(draftInfo?.driveUrl.orEmpty())
-                                            }
-                                            .padding(vertical = 11.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                                contentDescription = null,
-                                                tint = MiuixTheme.colorScheme.onPrimary,
-                                                modifier = Modifier.size(15.dp)
-                                            )
-                                            MiuixText(
-                                                text = "Abrir en Docs",
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = MiuixTheme.colorScheme.onPrimary
-                                            )
-                                        }
-                                    }
-
-                                    // Botón HTTP PATCH para renombrar en Google Drive
-                                    Box(
-                                        modifier = Modifier
-                                            .squircleSurface(
-                                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                                cornerRadius = 12.dp
-                                            )
-                                            .clickable {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                viewModel?.renameDraft(assignment.id, "v2")
-                                            }
-                                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.EditNote,
-                                            contentDescription = stringResource(Res.string.cd_rename_draft),
-                                            tint = MiuixTheme.colorScheme.primary,
+                                            imageVector = Icons.Default.Refresh,
+                                            contentDescription = stringResource(Res.string.assignment_submission_change_file),
+                                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                     }
-
-                                    Box(
-                                        modifier = Modifier
-                                            .squircleSurface(
-                                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                                cornerRadius = 12.dp
-                                            )
-                                            .clickable {
-                                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                                onCancelDraft()
-                                            }
-                                            .padding(horizontal = 14.dp, vertical = 11.dp),
-                                        contentAlignment = Alignment.Center
+                                    IconButton(
+                                        onClick = { selectedDocument = null },
+                                        modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.DeleteOutline,
-                                            contentDescription = stringResource(Res.string.cd_cancel_draft),
+                                            imageVector = Icons.Default.Close,
+                                            contentDescription = stringResource(Res.string.assignment_submission_remove_file),
                                             tint = MiuixTheme.colorScheme.error,
                                             modifier = Modifier.size(18.dp)
                                         )
@@ -1461,10 +1186,13 @@ fun AssignmentSubmissionCard(
                             }
                         }
                     }
-                    }
+                }
 
-                    SubmissionTab.TEXT -> {
-                        // Editor de texto
+                SubmissionTab.DRIVE -> {
+                    if (isDriveConnected) {
+                        // Sección integrada de Google Drive
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        // Visualización de documento / plantilla de Drive
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -1474,80 +1202,300 @@ fun AssignmentSubmissionCard(
                                 )
                                 .squircleBorder(
                                     width = 1.dp,
-                                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                    color = MiuixTheme.colorScheme.outline.copy(alpha = 0.12f),
                                     cornerRadius = 14.dp
                                 )
                                 .padding(14.dp)
                         ) {
-                            BasicTextField(
-                                value = textBody,
-                                onValueChange = {
-                                    textBody = it
-                                    errorMessage = null
-                                },
-                                textStyle = TextStyle(
-                                    color = MiuixTheme.colorScheme.onSurface,
-                                    fontSize = 13.sp,
-                                    lineHeight = 19.sp
-                                ),
-                                cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(42.dp)
+                                        .squircleSurface(
+                                            color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                            cornerRadius = 10.dp
+                                        ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (isDraftActive) Icons.Default.CloudSync else Icons.Default.InsertDriveFile,
+                                        contentDescription = null,
+                                        tint = MiuixTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
+                                    )
+                                }
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        MiuixText(
+                                            text = currentDraftFileName,
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MiuixTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f, fill = false)
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            color = MiuixTheme.colorScheme.surfaceContainerHighest
+                                        ) {
+                                            MiuixText(
+                                                text = if (currentDraftFileName.endsWith(".docx", ignoreCase = true)) "DOCX" else "GDOC",
+                                                fontSize = 9.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = MiuixTheme.colorScheme.primary,
+                                                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+
+                                    MiuixText(
+                                        text = if (isSyncingNow) {
+                                            stringResource(Res.string.draft_syncing_cloud_status)
+                                        } else if (isDraftActive) {
+                                            "Borrador sincronizado Google Drive"
+                                        } else if (detectedTemplateName != null) {
+                                            "Plantilla oficial Canvas LMS"
+                                        } else {
+                                            "Borrador nuevo en Google Drive"
+                                        },
+                                        fontSize = 11.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                    )
+                                }
+                            }
+                        }
+
+                        // Botones de acción de Google Drive
+                        if (isSyncingNow) {
+                            Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(120.dp),
-                                decorationBox = { innerTextField ->
-                                    if (textBody.isEmpty()) {
+                                    .squircleSurface(
+                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                        cornerRadius = 12.dp
+                                    )
+                                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(
+                                        modifier = Modifier.size(16.dp),
+                                        color = MiuixTheme.colorScheme.primary
+                                    )
+                                    MiuixText(
+                                        text = stringResource(Res.string.draft_syncing_cloud_status),
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MiuixTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        } else if (!isDraftActive) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .squircleSurface(
+                                        color = MiuixTheme.colorScheme.primary,
+                                        cornerRadius = 12.dp
+                                    )
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onStartDraft(detectedTemplateName != null, detectedTemplateName)
+                                    }
+                                    .padding(vertical = 12.dp, horizontal = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.PostAdd,
+                                        contentDescription = null,
+                                        tint = MiuixTheme.colorScheme.onPrimary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    MiuixText(
+                                        text = if (detectedTemplateName != null) {
+                                            "Iniciar copia de: ${detectedTemplateName.take(22)}..."
+                                        } else {
+                                            "Crear borrador en Google Drive"
+                                        },
+                                        fontSize = 13.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = MiuixTheme.colorScheme.onPrimary,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .squircleSurface(
+                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                        cornerRadius = 12.dp
+                                    )
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onExploreTemplates()
+                                    }
+                                    .padding(vertical = 11.dp, horizontal = 16.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.FolderOpen,
+                                        contentDescription = null,
+                                        tint = MiuixTheme.colorScheme.onSurface,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                    MiuixText(
+                                        text = "Buscar plantilla en módulos del curso",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = MiuixTheme.colorScheme.onSurface
+                                    )
+                                }
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .squircleSurface(
+                                            color = MiuixTheme.colorScheme.primary,
+                                            cornerRadius = 12.dp
+                                        )
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onOpenDocs(draftInfo?.driveUrl.orEmpty())
+                                        }
+                                        .padding(vertical = 11.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                            contentDescription = null,
+                                            tint = MiuixTheme.colorScheme.onPrimary,
+                                            modifier = Modifier.size(15.dp)
+                                        )
                                         MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_text_hint),
-                                            fontSize = 13.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
+                                            text = "Abrir en Docs",
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = MiuixTheme.colorScheme.onPrimary
                                         )
                                     }
-                                    innerTextField()
                                 }
-                            )
+
+                                // Botón HTTP PATCH para renombrar en Google Drive
+                                Box(
+                                    modifier = Modifier
+                                        .squircleSurface(
+                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                            cornerRadius = 12.dp
+                                        )
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            viewModel?.renameDraft(assignment.id, "v2")
+                                        }
+                                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.EditNote,
+                                        contentDescription = stringResource(Res.string.cd_rename_draft),
+                                        tint = MiuixTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .squircleSurface(
+                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                            cornerRadius = 12.dp
+                                        )
+                                        .clickable {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onCancelDraft()
+                                        }
+                                        .padding(horizontal = 14.dp, vertical = 11.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.DeleteOutline,
+                                        contentDescription = stringResource(Res.string.cd_cancel_draft),
+                                        tint = MiuixTheme.colorScheme.error,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
+                }
 
-                // Sección común de comentarios para el docente
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .squircleSurface(
-                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                            cornerRadius = 12.dp
-                        )
-                        .squircleBorder(
-                            width = 1.dp,
-                            color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
-                            cornerRadius = 12.dp
-                        )
-                        .padding(horizontal = 12.dp, vertical = 10.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                SubmissionTab.TEXT -> {
+                    // Editor de texto
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 14.dp
+                            )
+                            .squircleBorder(
+                                width = 1.dp,
+                                color = MiuixTheme.colorScheme.outline.copy(alpha = 0.1f),
+                                cornerRadius = 14.dp
+                            )
+                            .padding(14.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Comment,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            modifier = Modifier.size(16.dp)
-                        )
                         BasicTextField(
-                            value = commentText,
-                            onValueChange = { commentText = it },
+                            value = textBody,
+                            onValueChange = {
+                                textBody = it
+                                errorMessage = null
+                            },
                             textStyle = TextStyle(
                                 color = MiuixTheme.colorScheme.onSurface,
-                                fontSize = 12.sp
+                                fontSize = 13.sp,
+                                lineHeight = 19.sp
                             ),
                             cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp),
                             decorationBox = { innerTextField ->
-                                if (commentText.isEmpty()) {
+                                if (textBody.isEmpty()) {
                                     MiuixText(
-                                        text = stringResource(Res.string.assignment_submission_comment_hint),
-                                        fontSize = 12.sp,
+                                        text = stringResource(Res.string.assignment_submission_text_hint),
+                                        fontSize = 13.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
                                     )
                                 }
@@ -1556,1273 +1504,222 @@ fun AssignmentSubmissionCard(
                         )
                     }
                 }
-
-                // Mensajes de error y éxito
-                AnimatedVisibility(visible = errorMessage != null, enter = fadeIn(), exit = fadeOut()) {
-                    errorMessage?.let { msg ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.errorContainer,
-                                    cornerRadius = 10.dp
-                                )
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                        ) {
-                            MiuixText(
-                                text = msg,
-                                fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                    }
-                }
-
-                AnimatedVisibility(visible = successMessage != null, enter = fadeIn(), exit = fadeOut()) {
-                    successMessage?.let { msg ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                    cornerRadius = 10.dp
-                                )
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                        ) {
-                            MiuixText(
-                                text = msg,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MiuixTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-
-                val hasContentToReview = when (selectedTab) {
-                    SubmissionTab.UPLOAD -> selectedDocument != null
-                    SubmissionTab.DRIVE -> isDriveConnected && isDraftActive && !draftInfo?.driveFileId.isNullOrBlank()
-                    SubmissionTab.TEXT -> textBody.isNotBlank()
-                }
-
-                // Botón animado de "Revisar con IA"
-                AnimatedVisibility(
-                    visible = canSubmit && !isSubmitting && hasContentToReview,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 10.dp)
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                cornerRadius = 14.dp
-                            )
-                            .squircleBorder(
-                                width = 1.dp,
-                                color = MiuixTheme.colorScheme.primary.copy(alpha = 0.25f),
-                                cornerRadius = 14.dp
-                            )
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                showAiReviewSheet = true
-                            }
-                            .padding(vertical = 12.dp, horizontal = 16.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AutoAwesome,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp)
-                            )
-                            Column {
-                                MiuixText(
-                                    text = stringResource(Res.string.review_with_ai_button),
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MiuixTheme.colorScheme.primary
-                                )
-                                MiuixText(
-                                    text = stringResource(Res.string.review_with_ai_subtitle),
-                                    fontSize = 11.sp,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Botón principal de Entrega
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .squircleSurface(
-                            color = if (canSubmit && !isSubmitting) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainerHighest,
-                            cornerRadius = 14.dp
-                        )
-                        .clickable(enabled = canSubmit && !isSubmitting) {
-                            if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSubmitDraftToCanvas()
-                            } else {
-                                handleSubmitDirect()
-                            }
-                        }
-                        .padding(vertical = 13.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (isSubmitting) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(16.dp),
-                                color = MiuixTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                            MiuixText(
-                                text = stringResource(Res.string.assignment_submission_submitting),
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MiuixTheme.colorScheme.onPrimary
-                            )
-                        }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.Send,
-                                contentDescription = null,
-                                tint = if (canSubmit) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            MiuixText(
-                                text = if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
-                                    if (isDraftActive) "Entregar borrador a Canvas" else "Crear borrador primero"
-                                } else {
-                                    if (isAlreadySubmitted) stringResource(Res.string.assignment_submission_resubmit_action) else stringResource(Res.string.assignment_submission_submit_action)
-                                },
-                                fontSize = 13.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (canSubmit) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
-                    }
-                }
-                    }
-                }
             }
-        }
-        }
-    } else {
-        // Material Design 3
-        if (!isAlreadySubmitted && !canSubmit) {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
-                modifier = modifier.fillMaxWidth()
+
+            // Sección común de comentarios para el docente
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        cornerRadius = 12.dp
+                    )
+                    .squircleBorder(
+                        width = 1.dp,
+                        color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
+                        cornerRadius = 12.dp
+                    )
+                    .padding(horizontal = 12.dp, vertical = 10.dp)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Lock,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.assignment_submission_locked_title),
-                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                    val lockedMessage = when {
-                        formattedLockDate != null && isHardLocked -> {
-                            stringResource(Res.string.assignment_submission_locked_by_date, formattedLockDate)
+                    Icon(
+                        imageVector = Icons.Default.Comment,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    BasicTextField(
+                        value = commentText,
+                        onValueChange = { commentText = it },
+                        textStyle = TextStyle(
+                            color = MiuixTheme.colorScheme.onSurface,
+                            fontSize = 12.sp
+                        ),
+                        cursorBrush = SolidColor(MiuixTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth(),
+                        decorationBox = { innerTextField ->
+                            if (commentText.isEmpty()) {
+                                MiuixText(
+                                    text = stringResource(Res.string.assignment_submission_comment_hint),
+                                    fontSize = 12.sp,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
+                                )
+                            }
+                            innerTextField()
                         }
-                        !assignment.supportsDirectSubmission -> {
-                            stringResource(Res.string.assignment_submission_no_online_submissions)
-                        }
-                        else -> {
-                            stringResource(Res.string.assignment_submission_locked_generic)
-                        }
-                    }
-                    Text(
-                        text = lockedMessage,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-        } else {
-            Card(
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
-                modifier = modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // Header
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.UploadFile,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(Res.string.assignment_submission_card_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
 
-                        if (isAlreadySubmitted) {
-                            Surface(
-                                shape = RoundedCornerShape(9999.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(Res.string.assignment_submission_status_submitted),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                                    )
-                                }
-                            }
-                        } else if (isPastDue) {
-                            Surface(
-                                shape = RoundedCornerShape(9999.dp),
-                                color = MaterialTheme.colorScheme.errorContainer
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Schedule,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onErrorContainer,
-                                        modifier = Modifier.size(13.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(Res.string.assignment_submission_late_allowed_badge),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                                        color = MaterialTheme.colorScheme.onErrorContainer
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                if (isAlreadySubmitted) {
-                    if (scorePair != null) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.assignment_submission_score_label),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    text = stringResource(
-                                        Res.string.assignment_quiz_score_format,
-                                        scorePair.first,
-                                        scorePair.second
-                                    ),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Schedule,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = stringResource(Res.string.assignment_submission_pending_grade),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-
-                    if (submittedAttachments.isNotEmpty()) {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            submittedAttachments.forEach { attachment ->
-                                Surface(
-                                    shape = RoundedCornerShape(14.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Column(
-                                        modifier = Modifier.padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                        ) {
-                                            Surface(
-                                                shape = RoundedCornerShape(10.dp),
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                modifier = Modifier.size(38.dp)
-                                            ) {
-                                                Box(contentAlignment = Alignment.Center) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.InsertDriveFile,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
-                                                }
-                                            }
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = attachment.displayName ?: attachment.filename ?: stringResource(Res.string.assignment_submission_submitted_file_title),
-                                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                                Row(
-                                                    verticalAlignment = Alignment.CenterVertically,
-                                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                                ) {
-                                                    if (attachment.size != null && attachment.size > 0L) {
-                                                        Text(
-                                                            text = formatFileSize(attachment.size),
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    }
-                                                    if (formattedSubmittedAt != null) {
-                                                        Text(
-                                                            text = "• " + stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                                                            style = MaterialTheme.typography.labelSmall,
-                                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth(),
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            OutlinedButton(
-                                                onClick = {
-                                                    val targetUrl = resolveViewableUrl(attachment, assignment.htmlUrl)
-                                                    targetUrl?.let { openUrlSafely(it, uriHandler) }
-                                                },
-                                                modifier = Modifier.weight(1f),
-                                                shape = RoundedCornerShape(10.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Visibility,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(15.dp)
-                                                )
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(
-                                                    text = stringResource(Res.string.assignment_submission_view_file),
-                                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
-                                                )
-                                            }
-
-                                            Button(
-                                                onClick = {
-                                                    attachment.url?.let { openUrlSafely(it, uriHandler) }
-                                                },
-                                                modifier = Modifier.weight(1f),
-                                                shape = RoundedCornerShape(10.dp)
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.Download,
-                                                    contentDescription = null,
-                                                    modifier = Modifier.size(15.dp)
-                                                )
-                                                Spacer(Modifier.width(6.dp))
-                                                Text(
-                                                    text = stringResource(Res.string.assignment_submission_download_file),
-                                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } else if (!submittedTextBody.isNullOrBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(6.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.EditNote,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(Res.string.assignment_submission_submitted_text_title),
-                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                                Text(
-                                    text = stripHtmlTags(submittedTextBody),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                if (formattedSubmittedAt != null) {
-                                    Text(
-                                        text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    } else if (!submittedUrl.isNullOrBlank()) {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp).fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Row(
-                                    modifier = Modifier.weight(1f).padding(end = 8.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Link,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Column {
-                                        Text(
-                                            text = stringResource(Res.string.assignment_submission_submitted_url_title),
-                                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = submittedUrl,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                                Button(
-                                    onClick = { openUrlSafely(submittedUrl, uriHandler) },
-                                    shape = RoundedCornerShape(10.dp)
-                                ) {
-                                    Text(
-                                        text = stringResource(Res.string.assignment_submission_view_file),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = if (allowedAttempts != null && allowedAttempts > 0) {
-                                stringResource(Res.string.assignment_submission_attempt_indicator, currentAttempt, allowedAttempts)
-                            } else {
-                                stringResource(Res.string.assignment_submission_attempt_unlimited, currentAttempt)
-                            },
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    if (canSubmit) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (showDeliveryOptions) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { showDeliveryOptions = !showDeliveryOptions }
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(vertical = 11.dp, horizontal = 14.dp),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = if (showDeliveryOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                    contentDescription = null,
-                                    tint = if (showDeliveryOptions) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(
-                                        if (showDeliveryOptions) Res.string.assignment_submission_toggle_hide_options
-                                        else Res.string.assignment_submission_toggle_show_options
-                                    ),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (showDeliveryOptions) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                        }
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = if (isHardLocked) Icons.Default.Lock else Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = if (isHardLocked) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                val noticeText = when {
-                                    formattedLockDate != null && isHardLocked -> stringResource(Res.string.assignment_submission_locked_by_date, formattedLockDate)
-                                    isHardLocked -> stringResource(Res.string.assignment_submission_locked_generic)
-                                    !hasMoreAttempts -> stringResource(Res.string.assignment_submission_no_more_attempts)
-                                    else -> stringResource(Res.string.assignment_submission_locked_generic)
-                                }
-                                Text(
-                                    text = noticeText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-
-                AnimatedVisibility(
-                    visible = showDeliveryOptions && canSubmit,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                        // Selector de pestañas Material: [ Archivo local ] [ Borrador Drive ] [ Texto ]
-                        if (availableTabs.size > 1) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(4.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    if (supportsUpload) {
-                                        // Tab 1: Archivo
-                                        Surface(
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = if (selectedTab == SubmissionTab.UPLOAD) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clickable { selectedTab = SubmissionTab.UPLOAD }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(vertical = 8.dp),
-                                                horizontalArrangement = Arrangement.Center,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.AttachFile,
-                                                    contentDescription = null,
-                                                    tint = if (selectedTab == SubmissionTab.UPLOAD) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(14.dp)
-                                                )
-                                                Spacer(Modifier.width(4.dp))
-                                                Text(
-                                                    text = stringResource(Res.string.assignment_submission_tab_upload),
-                                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = if (selectedTab == SubmissionTab.UPLOAD) FontWeight.Bold else FontWeight.Medium),
-                                                    color = if (selectedTab == SubmissionTab.UPLOAD) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    if (isDriveConnected) {
-                                        // Tab 2: Borrador Drive
-                                        Surface(
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = if (selectedTab == SubmissionTab.DRIVE) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clickable { selectedTab = SubmissionTab.DRIVE }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(vertical = 8.dp),
-                                                horizontalArrangement = Arrangement.Center,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.CloudSync,
-                                                    contentDescription = null,
-                                                    tint = if (selectedTab == SubmissionTab.DRIVE) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(15.dp)
-                                                )
-                                                Spacer(Modifier.width(4.dp))
-                                                Text(
-                                                    text = stringResource(Res.string.assignment_submission_tab_drive),
-                                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = if (selectedTab == SubmissionTab.DRIVE) FontWeight.Bold else FontWeight.Medium),
-                                                    color = if (selectedTab == SubmissionTab.DRIVE) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // Tab 3: Texto (si aplica)
-                                    if (supportsText) {
-                                        Surface(
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = if (selectedTab == SubmissionTab.TEXT) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clickable { selectedTab = SubmissionTab.TEXT }
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.padding(vertical = 8.dp),
-                                                horizontalArrangement = Arrangement.Center,
-                                                verticalAlignment = Alignment.CenterVertically
-                                            ) {
-                                                Icon(
-                                                    imageVector = Icons.Default.EditNote,
-                                                    contentDescription = null,
-                                                    tint = if (selectedTab == SubmissionTab.TEXT) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    modifier = Modifier.size(15.dp)
-                                                )
-                                                Spacer(Modifier.width(4.dp))
-                                                Text(
-                                                    text = stringResource(Res.string.assignment_submission_tab_text),
-                                                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, fontWeight = if (selectedTab == SubmissionTab.TEXT) FontWeight.Bold else FontWeight.Medium),
-                                                    color = if (selectedTab == SubmissionTab.TEXT) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-
-                // CONTENIDO MATERIAL SEGÚN PESTAÑA
-                when (selectedTab) {
-                    SubmissionTab.UPLOAD -> {
-                        if (selectedDocument == null) {
-                            val materialDropBorderColor = if (isDraggingOver) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                            }
-                            val materialDropContainerColor = if (isDraggingOver) {
-                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerLow
-                            }
-
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = materialDropContainerColor,
-                                border = androidx.compose.foundation.BorderStroke(
-                                    width = if (isDraggingOver) 2.dp else 1.dp,
-                                    color = materialDropBorderColor
-                                ),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .fileDropTarget(
-                                        enabled = true,
-                                        allowedExtensions = effectiveAllowedExtensions.ifEmpty { null },
-                                        onDragStateChange = { isDraggingOver = it },
-                                        onDocumentDropped = { onDocumentLoaded(it) }
-                                    )
-                                    .clickable { documentPicker.launchDocumentPicker(effectiveAllowedExtensions.ifEmpty { null }) }
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = 24.dp, horizontal = 16.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.UploadFile,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(36.dp)
-                                    )
-                                    Text(
-                                        text = if (isDraggingOver) {
-                                            stringResource(Res.string.assignment_submission_drop_here)
-                                        } else {
-                                            stringResource(Res.string.assignment_submission_pick_file)
-                                        },
-                                        style = MaterialTheme.typography.titleSmall.copy(
-                                            fontSize = 14.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = if (isDraggingOver) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                                    )
-                                    if (!isDraggingOver) {
-                                        Text(
-                                            text = stringResource(Res.string.assignment_submission_drag_drop_hint),
-                                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    if (effectiveAllowedExtensions.isNotEmpty()) {
-                                        Surface(
-                                            shape = RoundedCornerShape(9999.dp),
-                                            color = MaterialTheme.colorScheme.primaryContainer
-                                        ) {
-                                            Text(
-                                                text = stringResource(
-                                                    Res.string.assignment_submission_required_format,
-                                                    effectiveAllowedExtensions.joinToString(", ") { it.uppercase() }
-                                                ),
-                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                    } else {
-                                        Text(
-                                            text = stringResource(Res.string.assignment_submission_formats_hint),
-                                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.InsertDriveFile,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(28.dp)
-                                    )
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = selectedDocument?.name.orEmpty(),
-                                            style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        Text(
-                                            text = formatFileSize(selectedDocument?.sizeBytes ?: 0L),
-                                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        IconButton(
-                                            onClick = { documentPicker.launchDocumentPicker(effectiveAllowedExtensions.ifEmpty { null }) },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Refresh,
-                                                contentDescription = stringResource(Res.string.assignment_submission_change_file),
-                                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                        IconButton(
-                                            onClick = { selectedDocument = null },
-                                            modifier = Modifier.size(32.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Close,
-                                                contentDescription = stringResource(Res.string.assignment_submission_remove_file),
-                                                tint = MaterialTheme.colorScheme.error,
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    SubmissionTab.DRIVE -> {
-                        if (isDriveConnected) {
-                            // Sección integrada de Google Drive en Material
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(14.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        modifier = Modifier.size(42.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            Icon(
-                                                imageVector = if (isDraftActive) Icons.Default.CloudSync else Icons.Default.InsertDriveFile,
-                                                contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.size(22.dp)
-                                            )
-                                        }
-                                    }
-
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Text(
-                                                text = currentDraftFileName,
-                                                style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                modifier = Modifier.weight(1f, fill = false)
-                                            )
-                                            Surface(
-                                                shape = RoundedCornerShape(4.dp),
-                                                color = MaterialTheme.colorScheme.surfaceContainerHighest
-                                            ) {
-                                                Text(
-                                                    text = if (currentDraftFileName.endsWith(".docx", ignoreCase = true)) "DOCX" else "GDOC",
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
-                                                    color = MaterialTheme.colorScheme.primary,
-                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                        }
-
-                                        Text(
-                                            text = if (isSyncingNow) {
-                                                stringResource(Res.string.draft_syncing_cloud_status)
-                                            } else if (isDraftActive) {
-                                                "Borrador sincronizado Google Drive"
-                                            } else if (detectedTemplateName != null) {
-                                                "Plantilla oficial Canvas LMS"
-                                            } else {
-                                                "Borrador nuevo en Google Drive"
-                                            },
-                                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (isSyncingNow) {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(vertical = 12.dp, horizontal = 16.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(16.dp),
-                                            strokeWidth = 2.dp,
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                        Text(
-                                            text = stringResource(Res.string.draft_syncing_cloud_status),
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                            color = MaterialTheme.colorScheme.primary
-                                        )
-                                    }
-                                }
-                            } else if (!isDraftActive) {
-                                Button(
-                                    onClick = { onStartDraft(detectedTemplateName != null, detectedTemplateName) },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Icon(Icons.Default.PostAdd, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(
-                                        text = if (detectedTemplateName != null) {
-                                            "Iniciar copia de: ${detectedTemplateName.take(22)}..."
-                                        } else {
-                                            "Crear borrador en Google Drive"
-                                        },
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                OutlinedButton(
-                                    onClick = onExploreTemplates,
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp)
-                                ) {
-                                    Icon(Icons.Default.FolderOpen, contentDescription = null, modifier = Modifier.size(16.dp))
-                                    Spacer(Modifier.width(8.dp))
-                                    Text("Buscar plantilla en módulos del curso")
-                                }
-                            } else {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Button(
-                                        onClick = { onOpenDocs(draftInfo?.driveUrl.orEmpty()) },
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(15.dp))
-                                        Spacer(Modifier.width(6.dp))
-                                        Text("Abrir en Docs")
-                                    }
-
-                                    OutlinedButton(
-                                        onClick = onCancelDraft,
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Icon(
-                                            Icons.Default.DeleteOutline,
-                                            contentDescription = stringResource(Res.string.cd_cancel_draft),
-                                            tint = MaterialTheme.colorScheme.error,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    }
-
-                    SubmissionTab.TEXT -> {
-                        Surface(
-                            shape = RoundedCornerShape(14.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            BasicTextField(
-                                value = textBody,
-                                onValueChange = {
-                                    textBody = it
-                                    errorMessage = null
-                                },
-                                textStyle = TextStyle(
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontSize = 13.sp,
-                                    lineHeight = 19.sp
-                                ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(120.dp)
-                                    .padding(14.dp),
-                                decorationBox = { innerTextField ->
-                                    if (textBody.isEmpty()) {
-                                        Text(
-                                            text = stringResource(Res.string.assignment_submission_text_hint),
-                                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                        )
-                                    }
-                                    innerTextField()
-                                }
-                            )
-                        }
-                    }
-                }
-
-                // Sección común de comentarios para el docente
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Comment,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        BasicTextField(
-                            value = commentText,
-                            onValueChange = { commentText = it },
-                            textStyle = TextStyle(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontSize = 12.sp
-                            ),
-                            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                            modifier = Modifier.fillMaxWidth(),
-                            decorationBox = { innerTextField ->
-                                if (commentText.isEmpty()) {
-                                    Text(
-                                        text = stringResource(Res.string.assignment_submission_comment_hint),
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                                    )
-                                }
-                                innerTextField()
-                            }
-                        )
-                    }
-                }
-
-                // Mensajes de error y éxito
-                AnimatedVisibility(visible = errorMessage != null, enter = fadeIn(), exit = fadeOut()) {
-                    errorMessage?.let { msg ->
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = msg,
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                            )
-                        }
-                    }
-                }
-
-                AnimatedVisibility(visible = successMessage != null, enter = fadeIn(), exit = fadeOut()) {
-                    successMessage?.let { msg ->
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = msg,
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-                            )
-                        }
-                    }
-                }
-
-                // Botón principal de Entrega
-                val canSubmit = when (selectedTab) {
-                    SubmissionTab.UPLOAD -> selectedDocument != null
-                    SubmissionTab.DRIVE -> isDriveConnected && isDraftActive
-                    SubmissionTab.TEXT -> textBody.isNotBlank()
-                }
-
-                val hasContentToReview = when (selectedTab) {
-                    SubmissionTab.UPLOAD -> selectedDocument != null
-                    SubmissionTab.DRIVE -> isDriveConnected && isDraftActive && !draftInfo?.driveFileId.isNullOrBlank()
-                    SubmissionTab.TEXT -> textBody.isNotBlank()
-                }
-
-                // Botón animado de "Revisar con IA"
-                AnimatedVisibility(
-                    visible = canSubmit && !isSubmitting && hasContentToReview,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    OutlinedButton(
-                        onClick = { showAiReviewSheet = true },
+            // Mensajes de error y éxito
+            AnimatedVisibility(visible = errorMessage != null, enter = fadeIn(), exit = fadeOut()) {
+                errorMessage?.let { msg ->
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                            contentColor = MaterialTheme.colorScheme.primary
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.errorContainer,
+                                cornerRadius = 10.dp
+                            )
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        MiuixText(
+                            text = msg,
+                            fontSize = 12.sp,
+                            color = MiuixTheme.colorScheme.onErrorContainer
                         )
+                    }
+                }
+            }
+
+            AnimatedVisibility(visible = successMessage != null, enter = fadeIn(), exit = fadeOut()) {
+                successMessage?.let { msg ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                                cornerRadius = 10.dp
+                            )
+                            .padding(horizontal = 12.dp, vertical = 8.dp)
+                    ) {
+                        MiuixText(
+                            text = msg,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
+            val hasContentToReview = when (selectedTab) {
+                SubmissionTab.UPLOAD -> selectedDocument != null
+                SubmissionTab.DRIVE -> isDriveConnected && isDraftActive && !draftInfo?.driveFileId.isNullOrBlank()
+                SubmissionTab.TEXT -> textBody.isNotBlank()
+            }
+
+            // Botón animado de "Revisar con IA"
+            AnimatedVisibility(
+                visible = canSubmit && !isSubmitting && hasContentToReview,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 10.dp)
+                        .squircleSurface(
+                            color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
+                            cornerRadius = 14.dp
+                        )
+                        .squircleBorder(
+                            width = 1.dp,
+                            color = MiuixTheme.colorScheme.primary.copy(alpha = 0.25f),
+                            cornerRadius = 14.dp
+                        )
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            showAiReviewSheet = true
+                        }
+                        .padding(vertical = 12.dp, horizontal = 16.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
                             contentDescription = null,
+                            tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
-                        Spacer(Modifier.width(8.dp))
                         Column {
-                            Text(
+                            MiuixText(
                                 text = stringResource(Res.string.review_with_ai_button),
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MiuixTheme.colorScheme.primary
                             )
-                            Text(
+                            MiuixText(
                                 text = stringResource(Res.string.review_with_ai_subtitle),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                fontSize = 11.sp,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                         }
                     }
                 }
+            }
 
-                Button(
-                    onClick = {
+            // Botón principal de Entrega
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .squircleSurface(
+                        color = if (canSubmit && !isSubmitting) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainerHighest,
+                        cornerRadius = 14.dp
+                    )
+                    .clickable(enabled = canSubmit && !isSubmitting) {
                         if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onSubmitDraftToCanvas()
                         } else {
                             handleSubmitDirect()
                         }
-                    },
-                    enabled = canSubmit && !isSubmitting,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                ) {
-                    if (isSubmitting) {
+                    }
+                    .padding(vertical = 13.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                if (isSubmitting) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
+                            color = MiuixTheme.colorScheme.onPrimary,
                             strokeWidth = 2.dp
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
+                        MiuixText(
                             text = stringResource(Res.string.assignment_submission_submitting),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = MiuixTheme.colorScheme.onPrimary
                         )
-                    } else {
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.Send,
                             contentDescription = null,
+                            tint = if (canSubmit) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(16.dp)
                         )
-                        Spacer(Modifier.width(8.dp))
-                        Text(
+                        MiuixText(
                             text = if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
                                 if (isDraftActive) "Entregar borrador a Canvas" else "Crear borrador primero"
                             } else {
                                 if (isAlreadySubmitted) stringResource(Res.string.assignment_submission_resubmit_action) else stringResource(Res.string.assignment_submission_submit_action)
                             },
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = if (canSubmit) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
                 }
             }
+                }
+            }
         }
     }
-        }
     }
-}
 
     val draftFileId = if (selectedTab == SubmissionTab.DRIVE && isDriveConnected && isDraftActive) {
         draftInfo?.driveFileId
@@ -2834,7 +1731,7 @@ fun AssignmentSubmissionCard(
         selectedDocument = if (selectedTab == SubmissionTab.UPLOAD) selectedDocument else null,
         draftFileId = draftFileId,
         textBody = if (selectedTab == SubmissionTab.TEXT) textBody else null,
-        themeStyle = themeStyle,
+
         backdrop = backdrop,
         onDismissRequest = { showAiReviewSheet = false }
     )

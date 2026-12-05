@@ -28,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 import me.joxquin.notivas.util.AppVersion
@@ -40,7 +39,6 @@ private const val TAP_RESET_WINDOW_MS = 3_000L
 fun AjustesAppInfoFooter(
     versionName: String = remember { AppVersion.get().versionName },
     versionCode: Long = remember { AppVersion.get().versionCode },
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     onNavigateToDebug: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -48,23 +46,11 @@ fun AjustesAppInfoFooter(
     var firstTapTime by remember { mutableLongStateOf(0L) }
     val interactionSource = remember { MutableInteractionSource() }
 
-    val iconTint: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f)
-    } else {
-        MaterialTheme.colorScheme.outline
-    }
+    val iconTint: Color = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f)
 
-    val primaryTextColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurfaceSecondary
-    } else {
-        MaterialTheme.colorScheme.outline
-    }
+    val primaryTextColor: Color = MiuixTheme.colorScheme.onSurfaceSecondary
 
-    val secondaryTextColor: Color = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f)
-    } else {
-        MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
-    }
+    val secondaryTextColor: Color = MiuixTheme.colorScheme.onSurfaceSecondary.copy(alpha = 0.6f)
 
     Column(
         modifier = modifier
@@ -102,18 +88,14 @@ fun AjustesAppInfoFooter(
             )
             Text(
                 text = "NotiVas v$versionName ($versionCode)",
-                style = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold) else MaterialTheme.typography.labelSmall.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
+                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
                 color = primaryTextColor,
                 textAlign = TextAlign.Center
             )
         }
         Text(
             text = "Compose Multiplatform (Android/JVM/iOS)",
-            style = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.textStyles.footnote2 else MaterialTheme.typography.bodySmall.copy(
-                fontSize = 11.sp
-            ),
+            style = MiuixTheme.textStyles.footnote2,
             color = secondaryTextColor,
             textAlign = TextAlign.Center
         )

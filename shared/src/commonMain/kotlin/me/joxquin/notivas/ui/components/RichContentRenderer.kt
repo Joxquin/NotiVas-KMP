@@ -11,7 +11,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.ui.copilot.components.CopilotContentBlock
 import me.joxquin.notivas.ui.copilot.components.CopilotDividerComposable
 import me.joxquin.notivas.ui.copilot.components.CopilotMathBlockComposable
@@ -31,7 +30,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun RichContentRenderer(
     text: String,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier,
     maxLinesCollapsed: Int? = null,
     isExpanded: Boolean = true,
@@ -41,11 +39,7 @@ fun RichContentRenderer(
     val blocks = remember(text) { parseMessageBlocks(text) }
     val resolvedTextColor = if (textColor != Color.Unspecified) {
         textColor
-    } else if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    } else MiuixTheme.colorScheme.onSurface
 
     if (maxLinesCollapsed != null && !isExpanded) {
         // En modo colapsado, mostrar solo una vista previa resumida de texto plano
@@ -80,24 +74,24 @@ fun RichContentRenderer(
                         )
                     }
                     is CopilotContentBlock.DividerBlock -> {
-                        CopilotDividerComposable(themeStyle = themeStyle)
+                        CopilotDividerComposable()
                     }
                     is CopilotContentBlock.TableBlock -> {
                         CopilotTableComposable(
                             table = block,
-                            themeStyle = themeStyle
+
                         )
                     }
                     is CopilotContentBlock.ResourceCardBlock -> {
                         CopilotResourceCard(
                             card = block,
-                            themeStyle = themeStyle
+
                         )
                     }
                     is CopilotContentBlock.MathBlock -> {
                         CopilotMathBlockComposable(
                             formulaText = block.formattedFormula,
-                            themeStyle = themeStyle
+
                         )
                     }
                 }

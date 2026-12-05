@@ -56,7 +56,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.data.model.CourseMaterialSearchItem
@@ -92,13 +91,12 @@ data class SearchResultColors(
 )
 
 @Composable
-fun rememberSearchResultColors(themeStyle: AppThemeStyle): SearchResultColors {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow
-    return remember(isMiuix, onSurfaceColor, onVariantColor, primaryColor, containerColor) {
+fun rememberSearchResultColors(): SearchResultColors {
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val containerColor = MiuixTheme.colorScheme.surfaceContainer
+    return remember(onSurfaceColor, onVariantColor, primaryColor, containerColor) {
         SearchResultColors(
             onSurface = onSurfaceColor,
             onVariant = onVariantColor,
@@ -129,9 +127,7 @@ fun LazyListScope.searchLiveResultItems(
     onForumClick: (CanvasDiscussionTopic) -> Unit = {},
     onMaterialClick: ((CourseMaterialSearchItem) -> Unit)? = null,
     onAskCopilot: (String) -> Unit,
-    themeStyle: AppThemeStyle,
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
     val onSurfaceColor = colors.onSurface
     val onVariantColor = colors.onVariant
     val primaryColor = colors.primary
@@ -201,30 +197,11 @@ fun LazyListScope.searchLiveResultItems(
                     color = onVariantColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
-                if (isMiuix) {
-                    TextButton(
-                        text = stringResource(Res.string.search_ask_copilot_format, query),
-                        onClick = { onAskCopilot(query) },
-                        colors = MiuixButtonDefaults.textButtonColorsPrimary()
-                    )
-                } else {
-                    Button(
-                        onClick = { onAskCopilot(query) },
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = primaryColor)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(Res.string.search_ask_copilot_format, query),
-                            style = MaterialTheme.typography.labelLarge
-                        )
-                    }
-                }
+                TextButton(
+                    text = stringResource(Res.string.search_ask_copilot_format, query),
+                    onClick = { onAskCopilot(query) },
+                    colors = MiuixButtonDefaults.textButtonColorsPrimary()
+                )
             }
         }
         return
@@ -234,65 +211,32 @@ fun LazyListScope.searchLiveResultItems(
     val visibleCourses = matchingCourses.take(visibleLimit)
     if (visibleCourses.isNotEmpty()) {
         item(key = "section_header_courses") {
-            if (isMiuix) {
-                SmallTitle(
-                    text = "${stringResource(Res.string.search_filter_courses).uppercase()} (${matchingCourses.size})",
-                    modifier = Modifier.padding(start = 2.dp, top = 8.dp, bottom = 4.dp)
-                )
-            } else {
-                Text(
-                    text = "${stringResource(Res.string.search_filter_courses)} (${matchingCourses.size})",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = onSurfaceColor,
-                    modifier = Modifier.padding(start = 2.dp, top = 8.dp, bottom = 4.dp)
-                )
-            }
+            SmallTitle(
+                text = "${stringResource(Res.string.search_filter_courses).uppercase()} (${matchingCourses.size})",
+                modifier = Modifier.padding(start = 2.dp, top = 8.dp, bottom = 4.dp)
+            )
         }
 
         items(visibleCourses, key = { "search_course_${it.id}" }) { course ->
             val stat = courseStats.find { it.course.id == course.id }
             val avg = stat?.averageScore ?: 17.5
-            if (isMiuix) {
-                MiuixCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = MiuixCardDefaults.defaultColors(color = containerColor),
-                    insideMargin = PaddingValues(12.dp),
-                    pressFeedbackType = PressFeedbackType.Sink,
-                    onClick = { onCourseClick(course) }
-                ) {
-                    CourseResultRow(
-                        course = course,
-                        avg = avg,
-                        pendingCount = stat?.pendingCount ?: 0,
-                        isMiuix = true,
-                        onSurfaceColor = onSurfaceColor,
-                        onVariantColor = onVariantColor,
-                        primaryColor = primaryColor
-                    )
-                }
-            } else {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable { onCourseClick(course) }
-                ) {
-                    Box(modifier = Modifier.padding(12.dp)) {
-                        CourseResultRow(
-                            course = course,
-                            avg = avg,
-                            pendingCount = stat?.pendingCount ?: 0,
-                            isMiuix = false,
-                            onSurfaceColor = onSurfaceColor,
-                            onVariantColor = onVariantColor,
-                            primaryColor = primaryColor
-                        )
-                    }
-                }
+            MiuixCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                insideMargin = PaddingValues(12.dp),
+                pressFeedbackType = PressFeedbackType.Sink,
+                onClick = { onCourseClick(course) }
+            ) {
+                CourseResultRow(
+                    course = course,
+                    avg = avg,
+                    pendingCount = stat?.pendingCount ?: 0,
+                    onSurfaceColor = onSurfaceColor,
+                    onVariantColor = onVariantColor,
+                    primaryColor = primaryColor
+                )
             }
         }
     }
@@ -301,62 +245,30 @@ fun LazyListScope.searchLiveResultItems(
     val visibleAssignments = matchingAssignments.take(visibleLimit)
     if (visibleAssignments.isNotEmpty()) {
         item(key = "section_header_assignments") {
-            if (isMiuix) {
-                SmallTitle(
-                    text = "${stringResource(Res.string.search_filter_assignments).uppercase()} (${matchingAssignments.size})",
-                    modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
-                )
-            } else {
-                Text(
-                    text = "${stringResource(Res.string.search_filter_assignments)} (${matchingAssignments.size})",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = onSurfaceColor,
-                    modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
-                )
-            }
+            SmallTitle(
+                text = "${stringResource(Res.string.search_filter_assignments).uppercase()} (${matchingAssignments.size})",
+                modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
+            )
         }
 
         items(visibleAssignments, key = { "search_asgn_${it.assignment.id}" }) { uiModel ->
             val isCompleted = uiModel.assignment.isCompleted || uiModel.assignment.status == "completed"
-            if (isMiuix) {
-                MiuixCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = MiuixCardDefaults.defaultColors(color = containerColor),
-                    insideMargin = PaddingValues(12.dp),
-                    pressFeedbackType = PressFeedbackType.Sink,
-                    onClick = { onAssignmentClick(uiModel) }
-                ) {
-                    AssignmentResultRow(
-                        uiModel = uiModel,
-                        isCompleted = isCompleted,
-                        isMiuix = true,
-                        onSurfaceColor = onSurfaceColor,
-                        onVariantColor = onVariantColor,
-                        primaryColor = primaryColor
-                    )
-                }
-            } else {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable { onAssignmentClick(uiModel) }
-                ) {
-                    Box(modifier = Modifier.padding(12.dp)) {
-                        AssignmentResultRow(
-                            uiModel = uiModel,
-                            isCompleted = isCompleted,
-                            isMiuix = false,
-                            onSurfaceColor = onSurfaceColor,
-                            onVariantColor = onVariantColor,
-                            primaryColor = primaryColor
-                        )
-                    }
-                }
+            MiuixCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                insideMargin = PaddingValues(12.dp),
+                pressFeedbackType = PressFeedbackType.Sink,
+                onClick = { onAssignmentClick(uiModel) }
+            ) {
+                AssignmentResultRow(
+                    uiModel = uiModel,
+                    isCompleted = isCompleted,
+                    onSurfaceColor = onSurfaceColor,
+                    onVariantColor = onVariantColor,
+                    primaryColor = primaryColor
+                )
             }
         }
     }
@@ -365,59 +277,28 @@ fun LazyListScope.searchLiveResultItems(
     val visibleDiscussions = matchingDiscussions.take(visibleLimit)
     if (visibleDiscussions.isNotEmpty()) {
         item(key = "section_header_forums") {
-            if (isMiuix) {
-                SmallTitle(
-                    text = "${stringResource(Res.string.search_filter_forums).uppercase()} (${matchingDiscussions.size})",
-                    modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
-                )
-            } else {
-                Text(
-                    text = "${stringResource(Res.string.search_filter_forums)} (${matchingDiscussions.size})",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = onSurfaceColor,
-                    modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
-                )
-            }
+            SmallTitle(
+                text = "${stringResource(Res.string.search_filter_forums).uppercase()} (${matchingDiscussions.size})",
+                modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
+            )
         }
 
         items(visibleDiscussions, key = { "search_forum_${it.id}" }) { topic ->
-            if (isMiuix) {
-                MiuixCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = MiuixCardDefaults.defaultColors(color = containerColor),
-                    insideMargin = PaddingValues(12.dp),
-                    pressFeedbackType = PressFeedbackType.Sink,
-                    onClick = { onForumClick(topic) }
-                ) {
-                    ForumResultRow(
-                        topic = topic,
-                        isMiuix = true,
-                        onSurfaceColor = onSurfaceColor,
-                        onVariantColor = onVariantColor,
-                        primaryColor = primaryColor
-                    )
-                }
-            } else {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable { onForumClick(topic) }
-                ) {
-                    Box(modifier = Modifier.padding(12.dp)) {
-                        ForumResultRow(
-                            topic = topic,
-                            isMiuix = false,
-                            onSurfaceColor = onSurfaceColor,
-                            onVariantColor = onVariantColor,
-                            primaryColor = primaryColor
-                        )
-                    }
-                }
+            MiuixCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                insideMargin = PaddingValues(12.dp),
+                pressFeedbackType = PressFeedbackType.Sink,
+                onClick = { onForumClick(topic) }
+            ) {
+                ForumResultRow(
+                    topic = topic,
+                    onSurfaceColor = onSurfaceColor,
+                    onVariantColor = onVariantColor,
+                    primaryColor = primaryColor
+                )
             }
         }
     }
@@ -426,19 +307,10 @@ fun LazyListScope.searchLiveResultItems(
     val visibleMaterials = matchingMaterials.take(visibleLimit)
     if (visibleMaterials.isNotEmpty()) {
         item(key = "section_header_materials") {
-            if (isMiuix) {
-                SmallTitle(
-                    text = "${stringResource(Res.string.search_filter_materials).uppercase()} (${matchingMaterials.size})",
-                    modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
-                )
-            } else {
-                Text(
-                    text = "${stringResource(Res.string.search_filter_materials)} (${matchingMaterials.size})",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = onSurfaceColor,
-                    modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
-                )
-            }
+            SmallTitle(
+                text = "${stringResource(Res.string.search_filter_materials).uppercase()} (${matchingMaterials.size})",
+                modifier = Modifier.padding(start = 2.dp, top = 12.dp, bottom = 4.dp)
+            )
         }
 
         items(visibleMaterials, key = { "search_mat_${it.item.id}_${it.courseId}" }) { material ->
@@ -456,43 +328,21 @@ fun LazyListScope.searchLiveResultItems(
                 }
             }
 
-            if (isMiuix) {
-                MiuixCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = MiuixCardDefaults.defaultColors(color = containerColor),
-                    insideMargin = PaddingValues(12.dp),
-                    pressFeedbackType = PressFeedbackType.Sink,
-                    onClick = onRowClick
-                ) {
-                    MaterialResultRow(
-                        material = material,
-                        isMiuix = true,
-                        onSurfaceColor = onSurfaceColor,
-                        onVariantColor = onVariantColor,
-                        primaryColor = primaryColor
-                    )
-                }
-            } else {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clickable(onClick = onRowClick)
-                ) {
-                    Box(modifier = Modifier.padding(12.dp)) {
-                        MaterialResultRow(
-                            material = material,
-                            isMiuix = false,
-                            onSurfaceColor = onSurfaceColor,
-                            onVariantColor = onVariantColor,
-                            primaryColor = primaryColor
-                        )
-                    }
-                }
+            MiuixCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                insideMargin = PaddingValues(12.dp),
+                pressFeedbackType = PressFeedbackType.Sink,
+                onClick = onRowClick
+            ) {
+                SearchMaterialResultRow(
+                    material = material,
+                    onSurfaceColor = onSurfaceColor,
+                    onVariantColor = onVariantColor,
+                    primaryColor = primaryColor
+                )
             }
         }
     }
@@ -524,7 +374,7 @@ fun LazyListScope.searchLiveResultItems(
     item(key = "search_copilot_cta") {
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f),
+            color = MiuixTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 16.dp, bottom = 24.dp)
@@ -583,7 +433,6 @@ fun SearchLiveResultsSection(
     onForumClick: (CanvasDiscussionTopic) -> Unit = {},
     onMaterialClick: ((CourseMaterialSearchItem) -> Unit)? = null,
     onAskCopilot: (String) -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val lazyListState = rememberLazyListState()
@@ -620,7 +469,7 @@ fun SearchLiveResultsSection(
             }
     }
 
-    val searchColors = rememberSearchResultColors(themeStyle)
+    val searchColors = rememberSearchResultColors()
 
     LazyColumn(
         state = lazyListState,
@@ -644,7 +493,7 @@ fun SearchLiveResultsSection(
             onForumClick = onForumClick,
             onMaterialClick = onMaterialClick,
             onAskCopilot = onAskCopilot,
-            themeStyle = themeStyle
+
         )
     }
 }
@@ -654,7 +503,6 @@ private fun CourseResultRow(
     course: Course,
     avg: Double,
     pendingCount: Int,
-    isMiuix: Boolean,
     onSurfaceColor: androidx.compose.ui.graphics.Color,
     onVariantColor: androidx.compose.ui.graphics.Color,
     primaryColor: androidx.compose.ui.graphics.Color
@@ -669,10 +517,10 @@ private fun CourseResultRow(
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .then(
-                    if (isMiuix) Modifier.squircleSurface(
+                    Modifier.squircleSurface(
                         color = MiuixTheme.colorScheme.surfaceContainerHigh,
                         cornerRadius = 10.dp
-                    ) else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    )
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -714,7 +562,7 @@ private fun CourseResultRow(
                     Text(
                         text = "$pendingCount pendientes",
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isMiuix) MiuixTheme.colorScheme.secondary else MaterialTheme.colorScheme.error,
+                        color = MiuixTheme.colorScheme.secondary,
                         maxLines = 1,
                         softWrap = false
                     )
@@ -741,13 +589,12 @@ private fun CourseResultRow(
 private fun AssignmentResultRow(
     uiModel: AssignmentUiModel,
     isCompleted: Boolean,
-    isMiuix: Boolean,
     onSurfaceColor: androidx.compose.ui.graphics.Color,
     onVariantColor: androidx.compose.ui.graphics.Color,
     primaryColor: androidx.compose.ui.graphics.Color
 ) {
     val statusColor = if (isCompleted) {
-        if (isMiuix) MiuixTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
+        MiuixTheme.colorScheme.secondary
     } else {
         primaryColor
     }
@@ -794,7 +641,6 @@ private fun AssignmentResultRow(
 @Composable
 private fun ForumResultRow(
     topic: CanvasDiscussionTopic,
-    isMiuix: Boolean,
     onSurfaceColor: androidx.compose.ui.graphics.Color,
     onVariantColor: androidx.compose.ui.graphics.Color,
     primaryColor: androidx.compose.ui.graphics.Color
@@ -864,9 +710,8 @@ private fun ForumResultRow(
 }
 
 @Composable
-private fun MaterialResultRow(
+private fun SearchMaterialResultRow(
     material: CourseMaterialSearchItem,
-    isMiuix: Boolean,
     onSurfaceColor: androidx.compose.ui.graphics.Color,
     onVariantColor: androidx.compose.ui.graphics.Color,
     primaryColor: androidx.compose.ui.graphics.Color
@@ -889,10 +734,10 @@ private fun MaterialResultRow(
                 .size(36.dp)
                 .clip(RoundedCornerShape(10.dp))
                 .then(
-                    if (isMiuix) Modifier.squircleSurface(
+                    Modifier.squircleSurface(
                         color = MiuixTheme.colorScheme.surfaceContainerHigh,
                         cornerRadius = 10.dp
-                    ) else Modifier.background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    )
                 ),
             contentAlignment = Alignment.Center
         ) {

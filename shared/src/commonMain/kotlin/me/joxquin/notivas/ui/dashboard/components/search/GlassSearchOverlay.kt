@@ -24,7 +24,6 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.data.model.CourseMaterialSearchItem
@@ -71,7 +70,7 @@ fun GlassSearchOverlay(
 ) {
     val pageInsets = LocalAppPageInsets.current
     val hintText = stringResource(Res.string.dashboard_search_hint)
-    val searchColors = rememberSearchResultColors(AppThemeStyle.MIUIX)
+    val searchColors = rememberSearchResultColors()
 
     var selectedHistoryQuery by remember { mutableStateOf("") }
     LaunchedEffect(expanded) {
@@ -203,7 +202,7 @@ fun GlassSearchOverlay(
                             onRemoveQuery = onRemoveRecentQuery,
                             onClearHistory = onClearRecentHistory,
                             onAskAi = { onAskAi(effectiveQuery) },
-                            themeStyle = AppThemeStyle.MIUIX,
+
                         )
                     }
                 } else {
@@ -240,7 +239,7 @@ fun GlassSearchOverlay(
                             onMaterialClick?.invoke(material)
                         },
                         onAskCopilot = { onAskAi(effectiveQuery) },
-                        themeStyle = AppThemeStyle.MIUIX,
+
                     )
                 }
             }

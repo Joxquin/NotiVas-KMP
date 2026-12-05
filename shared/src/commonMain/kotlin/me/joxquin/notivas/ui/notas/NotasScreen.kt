@@ -49,7 +49,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.BackHandler
 import me.joxquin.notivas.ui.components.miuix.BackNavigationIcon
@@ -94,7 +93,6 @@ import kotlin.math.roundToInt
 @Composable
 fun NotasScreen(
     viewModel: NotasViewModel,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     lazyListState: LazyListState = rememberLazyListState(),
     onOpenGroupDetail: (groupId: Long, courseId: Long) -> Unit = { _, _ -> },
     onBack: () -> Unit = {},
@@ -116,7 +114,7 @@ fun NotasScreen(
         }
     }
 
-    val backdrop = if (themeStyle == AppThemeStyle.MIUIX) rememberMiuixBlurBackdrop() else null
+    val backdrop = rememberMiuixBlurBackdrop()
 
     // Modal de selección de método de creación
     GroupCreationChoiceBottomSheet(
@@ -125,7 +123,7 @@ fun NotasScreen(
         onSelectManual = { showManualCreateBottomSheet = true },
         onSelectGitHub = { showGitHubImportDialog = true },
         onSelectCopilot = { showCopilotAnalysisSheet = true },
-        themeStyle = themeStyle,
+
         backdrop = backdrop
     )
 
@@ -133,7 +131,7 @@ fun NotasScreen(
     CreateGroupBottomSheet(
         show = showManualCreateBottomSheet,
         currentTotalWeight = uiState.totalConfiguredWeight,
-        themeStyle = themeStyle,
+
         backdrop = backdrop,
         onDismiss = { showManualCreateBottomSheet = false },
         onSave = { name, weight, targetAssessments, dropLowest, minToDrop ->
@@ -154,7 +152,7 @@ fun NotasScreen(
             }
             showGitHubImportDialog = false
         },
-        themeStyle = themeStyle,
+
         show = showGitHubImportDialog,
         backdrop = backdrop,
     )
@@ -164,7 +162,7 @@ fun NotasScreen(
         course = activeCourse,
         show = showCopilotAnalysisSheet,
         viewModel = viewModel,
-        themeStyle = themeStyle,
+
         backdrop = backdrop,
         onDismiss = { showCopilotAnalysisSheet = false },
         onGroupsApplied = { showCopilotAnalysisSheet = false }
@@ -172,273 +170,66 @@ fun NotasScreen(
 
     val totalWeight = uiState.totalConfiguredWeight.roundToInt()
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-        val menuAnchor = rememberGlassPopupAnchor()
-        var showTuneMenu by remember { mutableStateOf(false) }
+    val scrollBehavior = MiuixScrollBehavior()
+    val menuAnchor = rememberGlassPopupAnchor()
+    var showTuneMenu by remember { mutableStateOf(false) }
 
-        Box(modifier = modifier.fillMaxSize()) {
-            top.yukonga.miuix.kmp.basic.Scaffold(
-                popupHost = {},
-                topBar = {
-                    MiuixBlurredBar(
-                        backdrop = backdrop,
-                        scrollBehavior = scrollBehavior
-                    ) {
-                        MiuixPageTopAppBar(
-                            title = stringResource(Res.string.grades_progreso_title),
-                            scrollBehavior = scrollBehavior,
-                            navigationIcon = {
-                                BackNavigationIcon(onClick = onBack)
-                            },
-                            actions = {
-                                GlassIconButton(
-                                    onClick = { showTuneMenu = true },
-                                    backdrop = backdrop,
-                                    modifier = Modifier.glassPopupAnchor(
-                                        anchor = menuAnchor,
-                                        cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
-                                    ),
-                                ) {
-                                    top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
-                                        contentDescription = stringResource(Res.string.assignment_detail_tab_options),
-                                        modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
-                                        tint = MiuixTheme.colorScheme.onSurface,
-                                    )
-                                }
-                            }
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxSize()
-            ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = innerPadding,
-                extraTop = 8.dp,
-                extraStart = 0.dp,
-                extraEnd = 0.dp,
-                extraBottom = 24.dp
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MiuixTheme.colorScheme.surface)
-                    .miuixBackdropModifier(backdrop)
-            ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // ─── 1. Selector de Curso Dropdown ──────────────────────────────
-                    item {
-                        NotasHeaderSection(
-                            courses = uiState.courses,
-                            selectedCourse = uiState.selectedCourse,
-                            onCourseSelect = { viewModel.selectCourse(it) },
-                            themeStyle = themeStyle,
-                            backdrop = backdrop
-                        )
-                    }
-
-                    // ─── 2. Resumen Hero Académico ──────────────────────────────────
-                    item {
-                        HeroSummaryCard(
-                            currentAverage = uiState.currentAverage,
-                            progressRatio = uiState.evaluatedProgressRatio,
-                            riskLevel = uiState.riskLevel,
-                            projectedGrade = uiState.projectedFinalGrade,
-                            themeStyle = themeStyle
-                        )
-                    }
-
-                    // ─── 3. Header de Grupos de Evaluación ──────────────────────────
-                    item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                SmallTitle(text = stringResource(Res.string.groups_section_title))
-                                Text(
-                                    text = stringResource(Res.string.groups_total_weight_format, totalWeight),
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = if (totalWeight == 100) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                )
-                            }
-                            if (uiState.simulationGroups.isNotEmpty()) {
-                                TextButton(
-                                    text = stringResource(Res.string.groups_add_group_btn),
-                                    onClick = { showCreationChoiceSheet = true },
-                                    colors = ButtonDefaults.textButtonColorsPrimary()
-                                )
-                            }
-                        }
-                    }
-
-                    // ─── 4. Lista de Grupos de Evaluación ───────────────────────────
-                    if (uiState.simulationGroups.isEmpty()) {
-                        item {
-                            EmptyGruposState(
-                                onAddGroup = { showCreationChoiceSheet = true },
-                                themeStyle = themeStyle
-                            )
-                        }
-                    } else {
-                        items(uiState.simulationGroups, key = { it.group.id }) { groupModel ->
-                            val currentCourseId = activeCourse?.id ?: groupModel.group.courseId
-                            SimulationGroupSummaryCard(
-                                groupModel = groupModel,
-                                onClick = { onOpenGroupDetail(groupModel.group.id, currentCourseId) },
-                                themeStyle = themeStyle
-                            )
-                        }
-                    }
-
-                    item {
-                        Spacer(Modifier.height(16.dp))
-                    }
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(
-                            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
-                            bottom = 24.dp
-                        )
-                )
-            }
-        }
-
-        GlassTransformPopup(
-            show = showTuneMenu,
-            onDismissRequest = { showTuneMenu = false },
-            anchor = menuAnchor,
-            backdrop = backdrop,
-            anchorContent = {
-                top.yukonga.miuix.kmp.basic.Icon(
-                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = MiuixTheme.colorScheme.onSurface,
-                )
-            },
-            gap = 0.dp,
-        ) {
-            GlassPopupItem(
-                text = stringResource(Res.string.groups_create_github_title),
-                icon = Icons.Default.LibraryBooks,
-                onClick = {
-                    showTuneMenu = false
-                    showGitHubImportDialog = true
-                }
-            )
-            if (activeCourse != null) {
-                GlassPopupItem(
-                    text = stringResource(Res.string.groups_create_copilot_title),
-                    icon = Icons.Default.Insights,
-                    onClick = {
-                        showTuneMenu = false
-                        showCopilotAnalysisSheet = true
-                    }
-                )
-            }
-            GlassPopupItem(
-                text = stringResource(Res.string.groups_menu_reset_groups),
-                icon = Icons.Default.Restore,
-                onClick = {
-                    showTuneMenu = false
-                    viewModel.resetAllSimulationGroups()
-                }
-            )
-        }
-    }
-} else {
-        val topAppBarContainerColor by animateColorAsState(
-            targetValue = if (isScrolled) {
-                MaterialTheme.colorScheme.surfaceContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-            animationSpec = tween(durationMillis = 250),
-            label = "notasMaterialTopBarColor"
-        )
-
-        Scaffold(
+    Box(modifier = modifier.fillMaxSize()) {
+        top.yukonga.miuix.kmp.basic.Scaffold(
+            popupHost = {},
             topBar = {
-                TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
+                MiuixBlurredBar(
+                    backdrop = backdrop,
+                    scrollBehavior = scrollBehavior
+                ) {
+                    MiuixPageTopAppBar(
+                        title = stringResource(Res.string.grades_progreso_title),
+                        scrollBehavior = scrollBehavior,
+                        navigationIcon = {
+                            BackNavigationIcon(onClick = onBack)
+                        },
+                        actions = {
+                            GlassIconButton(
+                                onClick = { showTuneMenu = true },
+                                backdrop = backdrop,
+                                modifier = Modifier.glassPopupAnchor(
+                                    anchor = menuAnchor,
+                                    cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
+                                ),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.Assignment,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = "Progreso",
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = uiState.selectedCourse?.name ?: "Notas y simulador",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1
+                                top.yukonga.miuix.kmp.basic.Icon(
+                                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
+                                    contentDescription = stringResource(Res.string.assignment_detail_tab_options),
+                                    modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
+                                    tint = MiuixTheme.colorScheme.onSurface,
                                 )
                             }
                         }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = topAppBarContainerColor,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
                     )
-                )
+                }
             },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
+            modifier = Modifier.fillMaxSize()
+        ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = innerPadding,
+            extraTop = 8.dp,
+            extraStart = 0.dp,
+            extraEnd = 0.dp,
+            extraBottom = 24.dp
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MiuixTheme.colorScheme.surface)
+                .miuixBackdropModifier(backdrop)
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = 120.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 // ─── 1. Selector de Curso Dropdown ──────────────────────────────
@@ -447,7 +238,8 @@ fun NotasScreen(
                         courses = uiState.courses,
                         selectedCourse = uiState.selectedCourse,
                         onCourseSelect = { viewModel.selectCourse(it) },
-                        themeStyle = themeStyle
+
+                        backdrop = backdrop
                     )
                 }
 
@@ -458,40 +250,34 @@ fun NotasScreen(
                         progressRatio = uiState.evaluatedProgressRatio,
                         riskLevel = uiState.riskLevel,
                         projectedGrade = uiState.projectedFinalGrade,
-                        themeStyle = themeStyle
+
                     )
                 }
 
                 // ─── 3. Header de Grupos de Evaluación ──────────────────────────
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(
-                                text = stringResource(Res.string.groups_section_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                            SmallTitle(text = stringResource(Res.string.groups_section_title))
                             Text(
                                 text = stringResource(Res.string.groups_total_weight_format, totalWeight),
-                                style = MaterialTheme.typography.bodySmall,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = if (totalWeight == 100) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = if (totalWeight == 100) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                         }
                         if (uiState.simulationGroups.isNotEmpty()) {
-                            FilledTonalButton(
+                            TextButton(
+                                text = stringResource(Res.string.groups_add_group_btn),
                                 onClick = { showCreationChoiceSheet = true },
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.size(6.dp))
-                                Text(stringResource(Res.string.groups_add_group_btn))
-                            }
+                                colors = ButtonDefaults.textButtonColorsPrimary()
+                            )
                         }
                     }
                 }
@@ -501,7 +287,7 @@ fun NotasScreen(
                     item {
                         EmptyGruposState(
                             onAddGroup = { showCreationChoiceSheet = true },
-                            themeStyle = themeStyle
+
                         )
                     }
                 } else {
@@ -510,7 +296,7 @@ fun NotasScreen(
                         SimulationGroupSummaryCard(
                             groupModel = groupModel,
                             onClick = { onOpenGroupDetail(groupModel.group.id, currentCourseId) },
-                            themeStyle = themeStyle
+
                         )
                     }
                 }
@@ -519,6 +305,60 @@ fun NotasScreen(
                     Spacer(Modifier.height(16.dp))
                 }
             }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(
+                        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
+                        bottom = 24.dp
+                    )
+            )
         }
     }
+
+    GlassTransformPopup(
+        show = showTuneMenu,
+        onDismissRequest = { showTuneMenu = false },
+        anchor = menuAnchor,
+        backdrop = backdrop,
+        anchorContent = {
+            top.yukonga.miuix.kmp.basic.Icon(
+                imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = MiuixTheme.colorScheme.onSurface,
+            )
+        },
+        gap = 0.dp,
+    ) {
+        GlassPopupItem(
+            text = stringResource(Res.string.groups_create_github_title),
+            icon = Icons.Default.LibraryBooks,
+            onClick = {
+                showTuneMenu = false
+                showGitHubImportDialog = true
+            }
+        )
+        if (activeCourse != null) {
+            GlassPopupItem(
+                text = stringResource(Res.string.groups_create_copilot_title),
+                icon = Icons.Default.Insights,
+                onClick = {
+                    showTuneMenu = false
+                    showCopilotAnalysisSheet = true
+                }
+            )
+        }
+        GlassPopupItem(
+            text = stringResource(Res.string.groups_menu_reset_groups),
+            icon = Icons.Default.Restore,
+            onClick = {
+                showTuneMenu = false
+                viewModel.resetAllSimulationGroups()
+            }
+        )
+    }
+        }
 }

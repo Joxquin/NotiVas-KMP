@@ -61,7 +61,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.local.db.entities.ActivityLogEntity
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +84,6 @@ import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 @Composable
 fun RecentActivityScreen(
     viewModel: ActivityViewModel,
-    themeStyle: AppThemeStyle,
     onBack: () -> Unit,
     onNavigateToAssignment: (assignmentId: Long) -> Unit,
     onNavigateToForum: (topicId: Long) -> Unit,
@@ -101,201 +99,60 @@ fun RecentActivityScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val backdrop = me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop()
-        val scrollBehavior = top.yukonga.miuix.kmp.basic.MiuixScrollBehavior()
+    val backdrop = me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop()
+    val scrollBehavior = top.yukonga.miuix.kmp.basic.MiuixScrollBehavior()
 
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            topBar = {
-                me.joxquin.notivas.ui.components.miuix.MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    me.joxquin.notivas.ui.components.miuix.MiuixPageTopAppBar(
-                        title = stringResource(Res.string.recent_activity_title),
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            me.joxquin.notivas.ui.components.miuix.BackNavigationIcon(onClick = onBack)
-                        },
-                        bottomContent = {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                            ) {
-                                InputField(
-                                    query = uiState.searchQuery,
-                                    onQueryChange = { viewModel.onSearchQueryChange(it) },
-                                    onSearch = { viewModel.onSearchQueryChange(it) },
-                                    label = stringResource(Res.string.recent_activity_search_hint),
-                                    expanded = false,
-                                    onExpandedChange = {},
-                                    modifier = Modifier.fillMaxWidth(),
-                                )
-                            }
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { innerPadding ->
-            val contentPadding = me.joxquin.notivas.ui.components.miuix.miuixPageContentPadding(
-                innerPadding = innerPadding,
-                outerPadding = PaddingValues(bottom = 24.dp),
-            )
-            Box(
-                modifier = if (backdrop != null) {
-                    Modifier.fillMaxSize().layerBackdrop(backdrop)
-                } else {
-                    Modifier.fillMaxSize()
-                }
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
+        topBar = {
+            me.joxquin.notivas.ui.components.miuix.MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
             ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier.miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // Chips horizontales de filtrado rápido
-                    item {
-                        ActivityFilterChipsRow(
-                            selectedFilter = uiState.selectedFilter,
-                            totalCount = uiState.totalCount,
-                            onFilterSelected = { viewModel.onFilterSelected(it) },
-                            isMiuix = true
-                        )
-                    }
-
-                    // Contenido agrupado por fecha
-                    if (uiState.groupedActivities.isEmpty()) {
-                        item {
-                            EmptyActivityPlaceholder(isMiuix = true)
-                        }
-                    } else {
-                        uiState.groupedActivities.forEach { (group, items) ->
-                            item {
-                                ActivityGroupHeader(
-                                    group = group,
-                                    count = items.size,
-                                    isMiuix = true
-                                )
-                            }
-
-                            items(items, key = { it.id }) { log ->
-                                MiuixActivityCard(
-                                    log = log,
-                                    onCardClick = {
-                                        handleItemClick(log, onNavigateToAssignment, onNavigateToForum, onOpenUrl)
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
-                top.yukonga.miuix.kmp.basic.VerticalScrollBar(
-                    adapter = top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding
-                )
-            }
-        }
-    } else {
-        // Material Design 3 Scaffold con TopAppBar y Buscador integrados en el Header
-        val topAppBarContainerColor by androidx.compose.animation.animateColorAsState(
-            targetValue = if (isScrolled) {
-                MaterialTheme.colorScheme.surfaceContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-            animationSpec = androidx.compose.animation.core.tween(durationMillis = 250),
-            label = "recentActivityMaterialTopBarColor"
-        )
-
-        Scaffold(
-            topBar = {
-                androidx.compose.material3.Surface(
-                    color = topAppBarContainerColor,
-                    shadowElevation = if (isScrolled) 2.dp else 0.dp
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        @OptIn(ExperimentalMaterial3Api::class)
-                        TopAppBar(
-                            title = {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(34.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(MaterialTheme.colorScheme.primaryContainer),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.History,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                    Column {
-                                        Text(
-                                            text = stringResource(Res.string.recent_activity_title),
-                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = stringResource(Res.string.recent_activity_records_count, uiState.totalCount),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1
-                                        )
-                                    }
-                                }
-                            },
-                            navigationIcon = {
-                                IconButton(onClick = onBack) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = stringResource(Res.string.back),
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            },
-                            colors = TopAppBarDefaults.topAppBarColors(
-                                containerColor = topAppBarContainerColor,
-                                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                            )
-                        )
-
-                        me.joxquin.notivas.ui.activity.components.ActivitySearchAndFilters(
-                            searchQuery = uiState.searchQuery,
-                            onSearchQueryChange = { viewModel.onSearchQueryChange(it) },
-                            themeStyle = themeStyle,
+                me.joxquin.notivas.ui.components.miuix.MiuixPageTopAppBar(
+                    title = stringResource(Res.string.recent_activity_title),
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        me.joxquin.notivas.ui.components.miuix.BackNavigationIcon(onClick = onBack)
+                    },
+                    bottomContent = {
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(bottom = 8.dp)
-                        )
+                                .padding(horizontal = 16.dp, vertical = 6.dp)
+                        ) {
+                            InputField(
+                                query = uiState.searchQuery,
+                                onQueryChange = { viewModel.onSearchQueryChange(it) },
+                                onSearch = { viewModel.onSearchQueryChange(it) },
+                                label = stringResource(Res.string.recent_activity_search_hint),
+                                expanded = false,
+                                onExpandedChange = {},
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
                     }
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier
-        ) { paddingValues ->
+                )
+            }
+        },
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        val contentPadding = me.joxquin.notivas.ui.components.miuix.miuixPageContentPadding(
+            innerPadding = innerPadding,
+            outerPadding = PaddingValues(bottom = 24.dp),
+        )
+        Box(
+            modifier = if (backdrop != null) {
+                Modifier.fillMaxSize().layerBackdrop(backdrop)
+            } else {
+                Modifier.fillMaxSize()
+            }
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = 120.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier.miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // Chips horizontales de filtrado rápido
@@ -303,28 +160,26 @@ fun RecentActivityScreen(
                     ActivityFilterChipsRow(
                         selectedFilter = uiState.selectedFilter,
                         totalCount = uiState.totalCount,
-                        onFilterSelected = { viewModel.onFilterSelected(it) },
-                        isMiuix = false
+                        onFilterSelected = { viewModel.onFilterSelected(it) }
                     )
                 }
 
                 // Contenido agrupado por fecha
                 if (uiState.groupedActivities.isEmpty()) {
                     item {
-                        EmptyActivityPlaceholder(isMiuix = false)
+                        EmptyActivityPlaceholder()
                     }
                 } else {
                     uiState.groupedActivities.forEach { (group, items) ->
                         item {
                             ActivityGroupHeader(
                                 group = group,
-                                count = items.size,
-                                isMiuix = false
+                                count = items.size
                             )
                         }
 
                         items(items, key = { it.id }) { log ->
-                            MaterialActivityCard(
+                            MiuixActivityCard(
                                 log = log,
                                 onCardClick = {
                                     handleItemClick(log, onNavigateToAssignment, onNavigateToForum, onOpenUrl)
@@ -334,6 +189,11 @@ fun RecentActivityScreen(
                     }
                 }
             }
+            top.yukonga.miuix.kmp.basic.VerticalScrollBar(
+                adapter = top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                trackPadding = contentPadding
+            )
         }
     }
 }
@@ -365,7 +225,6 @@ private fun ActivityFilterChipsRow(
     selectedFilter: ActivityFilter,
     totalCount: Int,
     onFilterSelected: (ActivityFilter) -> Unit,
-    isMiuix: Boolean
 ) {
     val scrollState = rememberScrollState()
     Row(
@@ -384,17 +243,9 @@ private fun ActivityFilterChipsRow(
                 ActivityFilter.DRIVE -> stringResource(Res.string.recent_activity_filter_drive)
             }
 
-            val bgColor = if (isMiuix) {
-                if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainer
-            } else {
-                if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
-            }
+            val bgColor = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainer
 
-            val textColor = if (isMiuix) {
-                if (isSelected) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary
-            } else {
-                if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-            }
+            val textColor = if (isSelected) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary
 
             Box(
                 modifier = Modifier
@@ -418,7 +269,6 @@ private fun ActivityFilterChipsRow(
 private fun ActivityGroupHeader(
     group: ActivityTimeGroup,
     count: Int,
-    isMiuix: Boolean
 ) {
     val title = when (group) {
         ActivityTimeGroup.HOY -> stringResource(Res.string.recent_activity_section_today)
@@ -435,11 +285,7 @@ private fun ActivityGroupHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val dotColor = if (isMiuix) {
-                if (group == ActivityTimeGroup.HOY) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.outline
-            } else {
-                if (group == ActivityTimeGroup.HOY) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-            }
+            val dotColor = if (group == ActivityTimeGroup.HOY) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.outline
             Box(
                 modifier = Modifier
                     .size(6.dp)
@@ -450,14 +296,14 @@ private fun ActivityGroupHeader(
                 text = title,
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+                color = MiuixTheme.colorScheme.onSurface
             )
         }
 
         Text(
             text = stringResource(Res.string.recent_activity_records_count, count),
             fontSize = 12.sp,
-            color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
         )
     }
 }
@@ -476,40 +322,14 @@ private fun MiuixActivityCard(
     ) {
         ActivityCardContent(
             log = log,
-            isMiuix = true,
             onCardClick = onCardClick
         )
     }
 }
 
 @Composable
-private fun MaterialActivityCard(
-    log: ActivityLogEntity,
-    onCardClick: () -> Unit
-) {
-    androidx.compose.material3.Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCardClick() },
-        shape = RoundedCornerShape(16.dp),
-        colors = androidx.compose.material3.CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-        )
-    ) {
-        Box(modifier = Modifier.padding(16.dp)) {
-            ActivityCardContent(
-                log = log,
-                isMiuix = false,
-                onCardClick = onCardClick
-            )
-        }
-    }
-}
-
-@Composable
 private fun ActivityCardContent(
     log: ActivityLogEntity,
-    isMiuix: Boolean,
     onCardClick: () -> Unit
 ) {
     Column(
@@ -529,8 +349,7 @@ private fun ActivityCardContent(
                 modifier = Modifier
                     .clip(RoundedCornerShape(6.dp))
                     .background(
-                        if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh
-                        else MaterialTheme.colorScheme.surfaceContainerHighest
+                        MiuixTheme.colorScheme.surfaceContainerHigh
                     )
                     .padding(horizontal = 8.dp, vertical = 4.dp)
             ) {
@@ -538,11 +357,11 @@ private fun ActivityCardContent(
                     text = courseText,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
-                    color = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+                    color = MiuixTheme.colorScheme.onSurface
                 )
             }
 
-            ActivityTypeBadge(type = log.type, isMiuix = isMiuix)
+            ActivityTypeBadge(type = log.type)
         }
 
         // Título y Descripción del Evento
@@ -551,13 +370,13 @@ private fun ActivityCardContent(
                 text = log.title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
+                color = MiuixTheme.colorScheme.onSurface,
                 lineHeight = 20.sp
             )
             Text(
                 text = log.description,
                 fontSize = 13.sp,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 lineHeight = 18.sp
             )
         }
@@ -576,19 +395,18 @@ private fun ActivityCardContent(
                     imageVector = Icons.Default.Schedule,
                     contentDescription = null,
                     modifier = Modifier.size(13.dp),
-                    tint = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
                 Text(
                     text = formatRelativeTime(log.timestamp),
                     fontSize = 12.sp,
-                    color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
             }
 
             // Botón de Acción contextual
             ActivityActionButton(
                 type = log.type,
-                isMiuix = isMiuix,
                 onClick = onCardClick
             )
         }
@@ -598,32 +416,31 @@ private fun ActivityCardContent(
 @Composable
 private fun ActivityTypeBadge(
     type: String,
-    isMiuix: Boolean
 ) {
     val (label, icon, containerColor, contentColor) = when (type) {
         "ASSIGNMENT_SUBMISSION" -> {
-            val bg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.secondaryContainer
-            val text = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer
+            val bg = MiuixTheme.colorScheme.surfaceContainerHighest
+            val text = MiuixTheme.colorScheme.primary
             Quad("Entrega Canvas", Icons.Default.CheckCircle, bg, text)
         }
         "FORUM_POST" -> {
-            val bg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.secondaryContainer
-            val text = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.onSecondaryContainer
+            val bg = MiuixTheme.colorScheme.surfaceContainerHighest
+            val text = MiuixTheme.colorScheme.primary
             Quad("Foro participado", Icons.Default.Forum, bg, text)
         }
         "CANVAS_NOTIFICATION" -> {
-            val bg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.tertiaryContainer
-            val text = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.onTertiaryContainer
+            val bg = MiuixTheme.colorScheme.surfaceContainerHighest
+            val text = MiuixTheme.colorScheme.primary
             Quad("Notificación Canvas", Icons.Default.NotificationsActive, bg, text)
         }
         "DRIVE_SYNC" -> {
-            val bg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.primaryContainer
-            val text = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.onPrimaryContainer
+            val bg = MiuixTheme.colorScheme.surfaceContainerHighest
+            val text = MiuixTheme.colorScheme.primary
             Quad("Drive Sync", Icons.Default.CloudSync, bg, text)
         }
         else -> {
-            val bg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHigh
-            val text = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+            val bg = MiuixTheme.colorScheme.surfaceContainerHighest
+            val text = MiuixTheme.colorScheme.onSurface
             Quad("Actividad", Icons.Default.Star, bg, text)
         }
     }
@@ -654,7 +471,6 @@ private fun ActivityTypeBadge(
 @Composable
 private fun ActivityActionButton(
     type: String,
-    isMiuix: Boolean,
     onClick: () -> Unit
 ) {
     val (label, icon) = when (type) {
@@ -664,8 +480,8 @@ private fun ActivityActionButton(
         else -> stringResource(Res.string.recent_activity_action_open_document) to Icons.AutoMirrored.Outlined.OpenInNew
     }
 
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val contentColor = if (isMiuix) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+    val containerColor = MiuixTheme.colorScheme.primary
+    val contentColor = MiuixTheme.colorScheme.onPrimary
 
     Row(
         modifier = Modifier
@@ -692,7 +508,7 @@ private fun ActivityActionButton(
 }
 
 @Composable
-private fun EmptyActivityPlaceholder(isMiuix: Boolean) {
+private fun EmptyActivityPlaceholder() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -704,12 +520,12 @@ private fun EmptyActivityPlaceholder(isMiuix: Boolean) {
             text = stringResource(Res.string.recent_activity_empty_title),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
-            color = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+            color = MiuixTheme.colorScheme.onSurface
         )
         Text(
             text = stringResource(Res.string.recent_activity_empty_desc),
             fontSize = 13.sp,
-            color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }

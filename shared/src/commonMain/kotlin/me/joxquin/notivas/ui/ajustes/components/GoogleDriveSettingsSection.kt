@@ -52,7 +52,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.ui.components.miuix.GlassConfirmDialog
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
@@ -79,7 +78,6 @@ fun GoogleDriveSettingsSection(
     onAuthSuccess: (accessToken: String, refreshToken: String?, userEmail: String?) -> Unit,
     onUnlink: () -> Unit,
     onClearCache: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
     modifier: Modifier = Modifier
 ) {
@@ -99,374 +97,76 @@ fun GoogleDriveSettingsSection(
         }
     )
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        // Diálogo de Error de Autenticación
-        GlassDialog(
-            show = authErrorMsg != null,
-            backdrop = backdrop,
-            onDismissRequest = { authErrorMsg = null },
-            title = stringResource(Res.string.drive_auth_error_title),
-            summary = authErrorMsg ?: "",
-        ) {
-            GlassDialogActions {
-                GlassDialogButton(
-                    onClick = { authErrorMsg = null },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Primary,
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.close),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
+    // Diálogo de Error de Autenticación
+    GlassDialog(
+        show = authErrorMsg != null,
+        backdrop = backdrop,
+        onDismissRequest = { authErrorMsg = null },
+        title = stringResource(Res.string.drive_auth_error_title),
+        summary = authErrorMsg ?: "",
+    ) {
+        GlassDialogActions {
+            GlassDialogButton(
+                onClick = { authErrorMsg = null },
+                modifier = Modifier.weight(1f),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.close),
+                    style = MiuixTheme.textStyles.button,
+                )
             }
-        }
-
-        // Diálogo de Confirmación: Desvincular
-        GlassConfirmDialog(
-            show = showUnlinkDialog,
-            title = stringResource(Res.string.drive_unlink_dialog_title),
-            summary = stringResource(Res.string.drive_unlink_dialog_desc),
-            cancelLabel = stringResource(Res.string.cancel),
-            confirmLabel = stringResource(Res.string.drive_unlink_btn),
-            onDismissRequest = { showUnlinkDialog = false },
-            onConfirm = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                showUnlinkDialog = false
-                onUnlink()
-            },
-            backdrop = backdrop,
-            confirmRole = GlassDialogButtonRole.Destructive,
-        )
-
-        // Diálogo de Confirmación: Vaciar Caché
-        GlassConfirmDialog(
-            show = showClearCacheDialog,
-            title = stringResource(Res.string.drive_clear_cache_dialog_title),
-            summary = stringResource(Res.string.drive_clear_cache_dialog_desc),
-            cancelLabel = stringResource(Res.string.cancel),
-            confirmLabel = stringResource(Res.string.drive_clear_cache_btn),
-            onDismissRequest = { showClearCacheDialog = false },
-            onConfirm = {
-                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                showClearCacheDialog = false
-                onClearCache()
-            },
-            backdrop = backdrop,
-            confirmRole = GlassDialogButtonRole.Destructive,
-        )
-    } else {
-        // Diálogo de Error de Autenticación
-        if (authErrorMsg != null) {
-            AlertDialog(
-                onDismissRequest = { authErrorMsg = null },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.CloudOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.drive_auth_error_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                },
-                text = {
-                    Text(
-                        text = authErrorMsg ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = { authErrorMsg = null },
-                        colors = ButtonDefaults.buttonColors()
-                    ) {
-                        Text(stringResource(Res.string.close))
-                    }
-                }
-            )
-        }
-
-        // Diálogo de Confirmación: Desvincular
-        if (showUnlinkDialog) {
-            AlertDialog(
-                onDismissRequest = { showUnlinkDialog = false },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.LinkOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.drive_unlink_dialog_title),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(Res.string.drive_unlink_dialog_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            showUnlinkDialog = false
-                            onUnlink()
-                        },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError
-                        )
-                    ) {
-                        Text(stringResource(Res.string.drive_unlink_btn))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showUnlinkDialog = false }) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                }
-            )
-        }
-
-        // Diálogo de Confirmación: Vaciar Caché
-        if (showClearCacheDialog) {
-            AlertDialog(
-                onDismissRequest = { showClearCacheDialog = false },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.CleaningServices,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.drive_clear_cache_dialog_title),
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(Res.string.drive_clear_cache_dialog_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            showClearCacheDialog = false
-                            onClearCache()
-                        },
-                        colors = ButtonDefaults.buttonColors()
-                    ) {
-                        Text(stringResource(Res.string.drive_clear_cache_btn))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { showClearCacheDialog = false }) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                }
-            )
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Column(modifier = modifier.fillMaxWidth()) {
-            SmallTitle(text = stringResource(Res.string.settings_drive_section_title))
-            MiuixCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // Estado de Conexión + Correo
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            modifier = Modifier.weight(1f, fill = false)
-                        ) {
-                            Surface(
-                                shape = CircleShape,
-                                color = if (connected) {
-                                    MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)
-                                } else {
-                                    MiuixTheme.colorScheme.surfaceContainerHigh
-                                },
-                                modifier = Modifier.size(36.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = if (connected) Icons.Default.CloudDone else Icons.Default.CloudOff,
-                                        contentDescription = null,
-                                        tint = if (connected) {
-                                            MiuixTheme.colorScheme.primary
-                                        } else {
-                                            MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        },
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
-                            Column {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(8.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                if (connected) {
-                                                    MiuixTheme.colorScheme.primary
-                                                } else {
-                                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                                }
-                                            )
-                                    )
-                                    MiuixText(
-                                        text = if (connected) {
-                                            stringResource(Res.string.drive_connected_status)
-                                        } else {
-                                            stringResource(Res.string.drive_disconnected_status)
-                                        },
-                                        fontSize = 14.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = if (connected) {
-                                            MiuixTheme.colorScheme.primary
-                                        } else {
-                                            MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        }
-                                    )
-                                }
-                                MiuixText(
-                                    text = if (connected && !email.isNullOrBlank()) {
-                                        email
-                                    } else {
-                                        stringResource(Res.string.settings_drive_section_title)
-                                    },
-                                    fontSize = 13.sp,
-                                    color = MiuixTheme.colorScheme.onSurface,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
+    // Diálogo de Confirmación: Desvincular
+    GlassConfirmDialog(
+        show = showUnlinkDialog,
+        title = stringResource(Res.string.drive_unlink_dialog_title),
+        summary = stringResource(Res.string.drive_unlink_dialog_desc),
+        cancelLabel = stringResource(Res.string.cancel),
+        confirmLabel = stringResource(Res.string.drive_unlink_btn),
+        onDismissRequest = { showUnlinkDialog = false },
+        onConfirm = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            showUnlinkDialog = false
+            onUnlink()
+        },
+        backdrop = backdrop,
+        confirmRole = GlassDialogButtonRole.Destructive,
+    )
 
-                        if (connected) {
-                            MiuixText(
-                                text = stringResource(Res.string.drive_last_sync_format, lastSyncText),
-                                fontSize = 11.sp,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
-                    }
+    // Diálogo de Confirmación: Vaciar Caché
+    GlassConfirmDialog(
+        show = showClearCacheDialog,
+        title = stringResource(Res.string.drive_clear_cache_dialog_title),
+        summary = stringResource(Res.string.drive_clear_cache_dialog_desc),
+        cancelLabel = stringResource(Res.string.cancel),
+        confirmLabel = stringResource(Res.string.drive_clear_cache_btn),
+        onDismissRequest = { showClearCacheDialog = false },
+        onConfirm = {
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            showClearCacheDialog = false
+            onClearCache()
+        },
+        backdrop = backdrop,
+        confirmRole = GlassDialogButtonRole.Destructive,
+    )
 
-                    // Botones de Acción Miuix
-                    if (!connected) {
-                        MiuixTextButton(
-                            text = stringResource(Res.string.drive_connect_btn),
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                authLauncher.launchSignIn()
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = MiuixButtonDefaults.textButtonColorsPrimary()
-                        )
-                    } else {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                // Botón Reconectar
-                                MiuixTextButton(
-                                    text = stringResource(Res.string.drive_reconnect_btn),
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        authLauncher.launchSignIn()
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    colors = MiuixButtonDefaults.textButtonColors(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        textColor = MiuixTheme.colorScheme.primary
-                                    )
-                                )
-
-                                // Botón Vaciar Caché
-                                MiuixTextButton(
-                                    text = stringResource(Res.string.drive_clear_cache_btn),
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        showClearCacheDialog = true
-                                    },
-                                    modifier = Modifier.weight(1f),
-                                    colors = MiuixButtonDefaults.textButtonColors(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        textColor = MiuixTheme.colorScheme.onSurface
-                                    )
-                                )
-                            }
-
-                            // Botón Desvincular
-                            MiuixTextButton(
-                                text = stringResource(Res.string.drive_unlink_btn),
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                    showUnlinkDialog = true
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = MiuixButtonDefaults.textButtonColors(
-                                    color = MiuixTheme.colorScheme.errorContainer,
-                                    textColor = MiuixTheme.colorScheme.onErrorContainer
-                                )
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    } else {
-        // Modo Material Design 3
-        Card(
-            modifier = modifier
+    Column(modifier = modifier.fillMaxWidth()) {
+        SmallTitle(text = stringResource(Res.string.settings_drive_section_title))
+        MiuixCard(
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 6.dp),
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            )
+                .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp),
+                    .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Header Fila
+                // Estado de Conexión + Correo
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -474,28 +174,28 @@ fun GoogleDriveSettingsSection(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.weight(1f, fill = false)
                     ) {
                         Surface(
                             shape = CircleShape,
                             color = if (connected) {
-                                MaterialTheme.colorScheme.primaryContainer
+                                MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceContainerHigh
+                                MiuixTheme.colorScheme.surfaceContainerHigh
                             },
-                            modifier = Modifier.size(40.dp)
+                            modifier = Modifier.size(36.dp)
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = if (connected) Icons.Default.FolderShared else Icons.Default.CloudOff,
+                                    imageVector = if (connected) Icons.Default.CloudDone else Icons.Default.CloudOff,
                                     contentDescription = null,
                                     tint = if (connected) {
-                                        MaterialTheme.colorScheme.primary
+                                        MiuixTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     },
-                                    modifier = Modifier.size(22.dp)
+                                    modifier = Modifier.size(20.dp)
                                 )
                             }
                         }
@@ -510,34 +210,35 @@ fun GoogleDriveSettingsSection(
                                         .clip(CircleShape)
                                         .background(
                                             if (connected) {
-                                                MaterialTheme.colorScheme.primary
+                                                MiuixTheme.colorScheme.primary
                                             } else {
-                                                MaterialTheme.colorScheme.outline
+                                                MiuixTheme.colorScheme.onSurfaceVariantSummary
                                             }
                                         )
                                 )
-                                Text(
+                                MiuixText(
                                     text = if (connected) {
                                         stringResource(Res.string.drive_connected_status)
                                     } else {
                                         stringResource(Res.string.drive_disconnected_status)
                                     },
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    fontSize = 14.sp,
+                                    fontWeight = FontWeight.Bold,
                                     color = if (connected) {
-                                        MaterialTheme.colorScheme.primary
+                                        MiuixTheme.colorScheme.primary
                                     } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                        MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     }
                                 )
                             }
-                            Text(
+                            MiuixText(
                                 text = if (connected && !email.isNullOrBlank()) {
                                     email
                                 } else {
                                     stringResource(Res.string.settings_drive_section_title)
                                 },
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
+                                fontSize = 13.sp,
+                                color = MiuixTheme.colorScheme.onSurface,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -545,107 +246,73 @@ fun GoogleDriveSettingsSection(
                     }
 
                     if (connected) {
-                        Text(
+                        MiuixText(
                             text = stringResource(Res.string.drive_last_sync_format, lastSyncText),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            fontSize = 11.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
                 }
 
-                // Acciones Material 3
+                // Botones de Acción Miuix
                 if (!connected) {
-                    Button(
+                    MiuixTextButton(
+                        text = stringResource(Res.string.drive_connect_btn),
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             authLauncher.launchSignIn()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary
-                        )
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AddLink,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(Res.string.drive_connect_btn))
-                    }
+                        colors = MiuixButtonDefaults.textButtonColorsPrimary()
+                    )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            OutlinedButton(
+                            // Botón Reconectar
+                            MiuixTextButton(
+                                text = stringResource(Res.string.drive_reconnect_btn),
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     authLauncher.launchSignIn()
                                 },
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Refresh,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
+                                colors = MiuixButtonDefaults.textButtonColors(
+                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                    textColor = MiuixTheme.colorScheme.primary
                                 )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(Res.string.drive_reconnect_btn),
-                                    fontSize = 11.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                            )
 
-                            OutlinedButton(
+                            // Botón Vaciar Caché
+                            MiuixTextButton(
+                                text = stringResource(Res.string.drive_clear_cache_btn),
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     showClearCacheDialog = true
                                 },
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CleaningServices,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
+                                colors = MiuixButtonDefaults.textButtonColors(
+                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                    textColor = MiuixTheme.colorScheme.onSurface
                                 )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    text = stringResource(Res.string.drive_clear_cache_btn),
-                                    fontSize = 11.sp,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                            )
                         }
 
-                        TextButton(
+                        // Botón Desvincular
+                        MiuixTextButton(
+                            text = stringResource(Res.string.drive_unlink_btn),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 showUnlinkDialog = true
                             },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.LinkOff,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(16.dp)
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = MiuixButtonDefaults.textButtonColors(
+                                color = MiuixTheme.colorScheme.errorContainer,
+                                textColor = MiuixTheme.colorScheme.onErrorContainer
                             )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(Res.string.drive_unlink_btn),
-                                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
+                        )
                     }
                 }
             }

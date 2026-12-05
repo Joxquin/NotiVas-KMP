@@ -76,7 +76,6 @@ import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import me.joxquin.notivas.ui.components.miuix.SearchStatus
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.cancel
@@ -104,119 +103,62 @@ fun DashboardSearchBarAnchor(
     onSearchClick: () -> Unit,
     onPositionChanged: (Dp) -> Unit,
     onAskAi: (String) -> Unit = {},
-    themeStyle: AppThemeStyle,
     isVisible: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
     val density = LocalDensity.current
     val placeholder = stringResource(Res.string.dashboard_search_hint)
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
-    val textColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val placeholderColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+    val containerColor = MiuixTheme.colorScheme.surfaceContainerHigh
+    val textColor = MiuixTheme.colorScheme.onSurface
+    val placeholderColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
-    if (isMiuix) {
-        // En MIUIX: Cápsula idéntica a SearchBarFake canónico
-        // Puesto que se aloja dentro de LazyColumn(contentPadding = 16.dp), la cápsula ancla
-        // comienza exactamente a 16.dp de cada borde de la pantalla (ScreenWidth - 32.dp).
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(bottom = 6.dp)
-                .graphicsLayer {
-                    alpha = if (isVisible) 1f else 0f
-                }
-                .onGloballyPositioned { coordinates ->
-                    with(density) {
-                        val y = coordinates.positionInWindow().y.toDp()
-                        if (y > 0.dp) {
-                            onPositionChanged(y)
-                        }
-                    }
-                }
-                .then(
-                    if (isVisible) {
-                        Modifier.clickable { onSearchClick() }
-                    } else {
-                        Modifier
-                    }
-                )
-        ) {
-            InputField(
-                query = query,
-                onQueryChange = {},
-                label = placeholder,
-                leadingIcon = {
-                    top.yukonga.miuix.kmp.basic.Icon(
-                        imageVector = MiuixIcons.Symbol.Search.toImageVector(),
-                        contentDescription = stringResource(Res.string.search),
-                        modifier = Modifier
-                            .size(44.dp)
-                            .padding(start = 16.dp, end = 8.dp),
-                        tint = MiuixTheme.colorScheme.onSurfaceContainerHigh
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                enabled = false,
-                onSearch = {},
-                expanded = false,
-                onExpandedChange = {}
-            )
-        }
-    } else {
-        // En Material 3 Expressive: dimensiones y padding idénticos a la cápsula dinámica (48.dp, esquinas 24.dp)
-        Surface(
-            shape = RoundedCornerShape(24.dp),
-            color = containerColor,
-            modifier = modifier
-                .fillMaxWidth()
-                .height(48.dp)
-                .graphicsLayer {
-                    alpha = if (isVisible) 1f else 0f
-                }
-                .clip(RoundedCornerShape(24.dp))
-                .onGloballyPositioned { coordinates ->
-                    with(density) {
-                        val y = coordinates.positionInWindow().y.toDp()
-                        if (y > 0.dp) {
-                            onPositionChanged(y)
-                        }
-                    }
-                }
-                .then(
-                    if (isVisible) {
-                        Modifier.clickable { onSearchClick() }
-                    } else {
-                        Modifier
-                    }
-                )
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = placeholderColor,
-                    modifier = Modifier.size(18.dp)
-                )
-
-                Text(
-                    text = query.ifBlank { placeholder },
-                    style = TextStyle(
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Normal,
-                        color = if (query.isNotBlank()) textColor else placeholderColor
-                    ),
-                    modifier = Modifier.weight(1f)
-                )
+    // En MIUIX: Cápsula idéntica a SearchBarFake canónico
+    // Puesto que se aloja dentro de LazyColumn(contentPadding = 16.dp), la cápsula ancla
+    // comienza exactamente a 16.dp de cada borde de la pantalla (ScreenWidth - 32.dp).
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(bottom = 6.dp)
+            .graphicsLayer {
+                alpha = if (isVisible) 1f else 0f
             }
-        }
+            .onGloballyPositioned { coordinates ->
+                with(density) {
+                    val y = coordinates.positionInWindow().y.toDp()
+                    if (y > 0.dp) {
+                        onPositionChanged(y)
+                    }
+                }
+            }
+            .then(
+                if (isVisible) {
+                    Modifier.clickable { onSearchClick() }
+                } else {
+                    Modifier
+                }
+            )
+    ) {
+        InputField(
+            query = query,
+            onQueryChange = {},
+            label = placeholder,
+            leadingIcon = {
+                top.yukonga.miuix.kmp.basic.Icon(
+                    imageVector = MiuixIcons.Symbol.Search.toImageVector(),
+                    contentDescription = stringResource(Res.string.search),
+                    modifier = Modifier
+                        .size(44.dp)
+                        .padding(start = 16.dp, end = 8.dp),
+                    tint = MiuixTheme.colorScheme.onSurfaceContainerHigh
+                )
+            },
+            modifier = Modifier.fillMaxWidth(),
+            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+            enabled = false,
+            onSearch = {},
+            expanded = false,
+            onExpandedChange = {}
+        )
     }
 }
 
@@ -255,7 +197,6 @@ fun DashboardAnimatedSearchOverlay(
     onForumClick: (me.joxquin.notivas.data.model.CanvasDiscussionTopic) -> Unit = {},
     onMaterialClick: ((me.joxquin.notivas.data.model.CourseMaterialSearchItem) -> Unit)? = null,
     onAskAi: (String) -> Unit,
-    themeStyle: AppThemeStyle,
     onAnimStatusChange: (SearchAnimStatus) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
@@ -328,8 +269,7 @@ fun DashboardAnimatedSearchOverlay(
         return
     }
 
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val searchColors = rememberSearchResultColors(themeStyle)
+    val searchColors = rememberSearchResultColors()
     val focusRequester = remember { FocusRequester() }
     val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
 
@@ -363,7 +303,7 @@ fun DashboardAnimatedSearchOverlay(
         label = "DashboardSearchSurfaceAlpha"
     )
 
-    val surfaceColor = if (isMiuix) MiuixTheme.colorScheme.surface else MaterialTheme.colorScheme.surface
+    val surfaceColor = MiuixTheme.colorScheme.surface
 
     fun collapseSearch() {
         focusManager.clearFocus()
@@ -405,191 +345,77 @@ fun DashboardAnimatedSearchOverlay(
                 .topInset { topPadding }
         ) {
             // Header del Buscador Animado
-            if (isMiuix) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        InputField(
-                            query = query,
-                            onQueryChange = onQueryChange,
-                            label = placeholder,
-                            leadingIcon = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(modifier = Modifier.weight(1f)) {
+                    InputField(
+                        query = query,
+                        onQueryChange = onQueryChange,
+                        label = placeholder,
+                        leadingIcon = {
+                            top.yukonga.miuix.kmp.basic.Icon(
+                                imageVector = MiuixIcons.Symbol.Search.toImageVector(),
+                                contentDescription = stringResource(Res.string.search),
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .padding(start = 16.dp, end = 8.dp),
+                                tint = MiuixTheme.colorScheme.onSurfaceContainerHigh
+                            )
+                        },
+                        trailingIcon = {
+                            if (query.isNotEmpty()) {
                                 top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Symbol.Search.toImageVector(),
-                                    contentDescription = stringResource(Res.string.search),
+                                    imageVector = MiuixIcons.Symbol.SearchBoxClear.toImageVector(),
+                                    contentDescription = stringResource(Res.string.clear),
+                                    tint = MiuixTheme.colorScheme.onSurface,
                                     modifier = Modifier
                                         .size(44.dp)
-                                        .padding(start = 16.dp, end = 8.dp),
-                                    tint = MiuixTheme.colorScheme.onSurfaceContainerHigh
-                                )
-                            },
-                            trailingIcon = {
-                                if (query.isNotEmpty()) {
-                                    top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Symbol.SearchBoxClear.toImageVector(),
-                                        contentDescription = stringResource(Res.string.clear),
-                                        tint = MiuixTheme.colorScheme.onSurface,
-                                        modifier = Modifier
-                                            .size(44.dp)
-                                            .padding(start = 8.dp, end = 16.dp)
-                                            .clickable(
-                                                interactionSource = null,
-                                                indication = null,
-                                                onClick = { onQueryChange("") }
-                                            )
-                                    )
-                                }
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(
-                                    start = 16.dp,
-                                    end = if (animStatus.shouldExpand()) 6.dp else 16.dp
-                                )
-                                .padding(bottom = 6.dp)
-                                .focusRequester(focusRequester),
-                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                            onSearch = {
-                                if (query.isNotBlank()) onSearchCommit(query)
-                            },
-                            expanded = animStatus.shouldExpand(),
-                            onExpandedChange = {}
-                        )
-                    }
-
-                    AnimatedVisibility(
-                        visible = animStatus.shouldExpand(),
-                        enter = expandHorizontally() + slideInHorizontally(initialOffsetX = { it }),
-                        exit = shrinkHorizontally() + slideOutHorizontally(targetOffsetX = { it })
-                    ) {
-                        MiuixText(
-                            text = cancelText,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .padding(start = 4.dp, end = 16.dp, bottom = 6.dp)
-                                .clickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = { collapseSearch() }
-                                )
-                        )
-                    }
-                }
-            } else {
-                // Header Material 3 Expressive
-                val materialStartPadding by animateDpAsState(
-                    targetValue = if (animStatus.shouldExpand()) 8.dp else 16.dp,
-                    animationSpec = tween(durationMillis = 300, easing = LinearOutSlowInEasing),
-                    label = "MaterialSearchStartPadding"
-                )
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(
-                            start = materialStartPadding,
-                            end = 16.dp,
-                            bottom = 8.dp
-                        ),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AnimatedVisibility(
-                        visible = animStatus.shouldExpand(),
-                        enter = fadeIn(animationSpec = tween(150)) + expandHorizontally(animationSpec = tween(250)),
-                        exit = fadeOut(animationSpec = tween(150)) + shrinkHorizontally(animationSpec = tween(250))
-                    ) {
-                        IconButton(
-                            onClick = { collapseSearch() },
-                            modifier = Modifier.padding(end = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(24.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(horizontal = 14.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Search,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(18.dp)
-                            )
-
-                            BasicTextField(
-                                value = query,
-                                onValueChange = onQueryChange,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .focusRequester(focusRequester),
-                                singleLine = true,
-                                textStyle = TextStyle(
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.Normal,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                ),
-                                cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                                decorationBox = { innerTextField ->
-                                    if (query.isEmpty()) {
-                                        Text(
-                                            text = placeholder,
-                                            style = TextStyle(
-                                                fontSize = 15.sp,
-                                                fontWeight = FontWeight.Normal,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
+                                        .padding(start = 8.dp, end = 16.dp)
+                                        .clickable(
+                                            interactionSource = null,
+                                            indication = null,
+                                            onClick = { onQueryChange("") }
                                         )
-                                    }
-                                    innerTextField()
-                                }
-                            )
-
-                            if (query.isNotEmpty()) {
-                                if (isSearching) {
-                                    Box(
-                                        modifier = Modifier.size(28.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(
-                                            color = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                } else {
-                                    IconButton(
-                                        onClick = { onQueryChange("") },
-                                        modifier = Modifier.size(28.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Close,
-                                            contentDescription = stringResource(Res.string.clear),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
+                                )
                             }
-                        }
-                    }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = 16.dp,
+                                end = if (animStatus.shouldExpand()) 6.dp else 16.dp
+                            )
+                            .padding(bottom = 6.dp)
+                            .focusRequester(focusRequester),
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        onSearch = {
+                            if (query.isNotBlank()) onSearchCommit(query)
+                        },
+                        expanded = animStatus.shouldExpand(),
+                        onExpandedChange = {}
+                    )
+                }
+
+                AnimatedVisibility(
+                    visible = animStatus.shouldExpand(),
+                    enter = expandHorizontally() + slideInHorizontally(initialOffsetX = { it }),
+                    exit = shrinkHorizontally() + slideOutHorizontally(targetOffsetX = { it })
+                ) {
+                    MiuixText(
+                        text = cancelText,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .padding(start = 4.dp, end = 16.dp, bottom = 6.dp)
+                            .clickable(
+                                interactionSource = remember { MutableInteractionSource() },
+                                indication = null,
+                                onClick = { collapseSearch() }
+                            )
+                    )
                 }
             }
 
@@ -616,7 +442,7 @@ fun DashboardAnimatedSearchOverlay(
                                 onRemoveQuery = onRemoveRecentQuery,
                                 onClearHistory = onClearRecentHistory,
                                 onAskAi = { onAskAi(query) },
-                                themeStyle = themeStyle
+
                             )
                         }
                     } else {
@@ -657,7 +483,7 @@ fun DashboardAnimatedSearchOverlay(
                                 collapseSearch()
                                 onAskAi(prompt)
                             },
-                            themeStyle = themeStyle
+
                         )
                     }
                 }
@@ -683,7 +509,6 @@ fun DashboardEmbeddedSearchBar(
     onCourseClick: (Course) -> Unit,
     onAssignmentClick: (AssignmentUiModel) -> Unit,
     onAskAi: (String) -> Unit,
-    themeStyle: AppThemeStyle,
     isExpanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
@@ -694,7 +519,7 @@ fun DashboardEmbeddedSearchBar(
             onSearchClick = { onExpandedChange(true) },
             onPositionChanged = {},
             onAskAi = onAskAi,
-            themeStyle = themeStyle,
+
             modifier = modifier
         )
     } else {
@@ -714,7 +539,7 @@ fun DashboardEmbeddedSearchBar(
             onCourseClick = onCourseClick,
             onAssignmentClick = onAssignmentClick,
             onAskAi = onAskAi,
-            themeStyle = themeStyle,
+
             modifier = modifier
         )
     }

@@ -46,7 +46,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import me.joxquin.notivas.data.model.Course
@@ -73,15 +72,14 @@ fun CopilotMessageList(
     knownAssignments: List<Assignment> = emptyList(),
     knownDiscussions: List<CanvasDiscussionTopic> = emptyList(),
     courses: List<Course> = emptyList(),
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     bottomPadding: androidx.compose.ui.unit.Dp = 12.dp,
     modifier: Modifier = Modifier
 ) {
     val statusBarTop =
         androidx.compose.foundation.layout.WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
-    val topInset = if (themeStyle == AppThemeStyle.MIUIX) statusBarTop + 68.dp else 10.dp
+    val topInset = statusBarTop + 68.dp
     // bottomPadding es la posición del TextInput. Le sumamos la altura del TextInput (48dp) + 12dp de margen entre TextInput y mensajes.
-    val bottomInset = if (themeStyle == AppThemeStyle.MIUIX) bottomPadding + 60.dp else bottomPadding
+    val bottomInset = bottomPadding + 60.dp
 
     if (messages.isEmpty()) {
         // Con scroll: si los controles flotantes (aviso de API key, entrada) ocupan mucho, las
@@ -99,26 +97,20 @@ fun CopilotMessageList(
             CopilotEmptyHeroSection(
                 coursesCount = coursesCount,
                 currentModel = currentModel,
-                themeStyle = themeStyle
+
             )
 
             CopilotQuickSuggestionsSection(
                 onSuggestionClick = onSuggestionClick,
-                themeStyle = themeStyle
+
             )
         }
     } else {
-        val scrollModifier = if (themeStyle == AppThemeStyle.MIUIX) {
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp)
-                .scrollEndHaptic()
-                .overScrollVertical()
-        } else {
-            Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp)
-        }
+        val scrollModifier = Modifier
+    .fillMaxSize()
+    .padding(horizontal = 16.dp)
+    .scrollEndHaptic()
+    .overScrollVertical()
 
         val lastAssistantMessageId = remember(messages) {
             messages.lastOrNull { it.role != me.joxquin.notivas.data.repository.CopilotRole.USER }?.id
@@ -134,7 +126,7 @@ fun CopilotMessageList(
                 val isAnimatedAlready = isMessageAnimated?.invoke(message.id) == true
                 CopilotMessageBubble(
                     message = message,
-                    themeStyle = themeStyle,
+
                     onRegenerate = onRegenerate,
                     onShare = onShare,
                     animateReveal = (message.id == lastAssistantMessageId) && !isAnimatedAlready,
@@ -168,11 +160,11 @@ fun CopilotMessageList(
                             label = "thinkingStatusAnimation"
                         ) { status ->
                             if (status.isNullOrBlank()) {
-                                CopilotThinkingDots(themeStyle = themeStyle)
+                                CopilotThinkingDots()
                             } else {
                                 CopilotActivityStatus(
                                     statusText = status,
-                                    themeStyle = themeStyle
+
                                 )
                             }
                         }
@@ -185,14 +177,9 @@ fun CopilotMessageList(
 
 @Composable
 fun CopilotThinkingDots(
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val dotColor = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    val dotColor = MiuixTheme.colorScheme.primary
 
     val transition = rememberInfiniteTransition(label = "dotsTransition")
 
@@ -248,19 +235,10 @@ fun CopilotThinkingDots(
 @Composable
 fun CopilotActivityStatus(
     statusText: String,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val sparkleColor = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onTertiaryContainer
-    } else {
-        MaterialTheme.colorScheme.secondary
-    }
-    val textColor = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurfaceSecondary
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
+    val sparkleColor = MiuixTheme.colorScheme.onTertiaryContainer
+    val textColor = MiuixTheme.colorScheme.onSurfaceSecondary
 
     val transition = rememberInfiniteTransition(label = "sparklePulse")
     val alphaAnim by transition.animateFloat(
@@ -290,11 +268,7 @@ fun CopilotActivityStatus(
         )
         Text(
             text = statusText,
-            style = if (themeStyle == AppThemeStyle.MIUIX) {
-                MiuixTheme.textStyles.footnote1
-            } else {
-                MaterialTheme.typography.bodyMedium
-            },
+            style = MiuixTheme.textStyles.footnote1,
             color = textColor
         )
     }

@@ -52,9 +52,6 @@ fun App() {
     )
 
     val isDynamicColorEnabled by preferencesManager.dynamicColorEnabled.collectAsState(initial = true)
-    val themeStyle by preferencesManager.themeStyle.collectAsState(
-        initial = preferencesManager.getThemeStyle()
-    )
     val appLanguage by preferencesManager.appLanguage.collectAsState(
         initial = preferencesManager.getAppLanguage()
     )
@@ -73,16 +70,9 @@ fun App() {
 
     val isDataReady = cachedCourses.isNotEmpty() || isPreloadReady
 
-    val effectiveThemeStyle = if (themeStyle == me.joxquin.notivas.data.local.AppThemeStyle.MIUIX && !me.joxquin.notivas.ui.theme.isMiuixThemeSupported()) {
-        me.joxquin.notivas.data.local.AppThemeStyle.MATERIAL
-    } else {
-        themeStyle
-    }
-
     ProvideAppLocale(language = appLanguage) {
         AppTheme(
-            dynamicColor = isDynamicColorEnabled,
-            themeStyle = effectiveThemeStyle
+            dynamicColor = isDynamicColorEnabled
         ) {
             CompositionLocalProvider(
                 LocalSplashLogoTarget provides { bounds ->
@@ -132,8 +122,7 @@ fun App() {
                                         viewModel = onboardingViewModel,
                                         onComplete = {
                                             onboardingViewModel.finishOnboarding()
-                                        },
-                                        themeStyle = effectiveThemeStyle
+                                        }
                                     )
                                 }
                             } else {
@@ -153,7 +142,7 @@ fun App() {
 
                                     if (!hasStartupSplashRun) {
                                         AppStartupSplash(
-                                            themeStyle = effectiveThemeStyle,
+
                                             isDataReady = isDataReady,
                                             targetLogoBounds = targetLogoBounds,
                                             onSplashFinished = {

@@ -66,7 +66,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.local.AppLanguage
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.cancel
 import me.joxquin.notivas.shared.resources.logout_confirm
@@ -115,26 +114,6 @@ import top.yukonga.miuix.kmp.icon.symbol.Refresh
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-@Composable
-fun AjustesHeaderSection(
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 6.dp)
-    ) {
-        Text(
-            text = stringResource(Res.string.settings_title),
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 26.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
 /**
  * Orquestador declarativo de la pantalla de Ajustes y Perfil.
  * Presenta el perfil y hero trio de acciones arriba, y navega a subpantallas temáticas.
@@ -143,7 +122,6 @@ fun AjustesHeaderSection(
 @Composable
 fun AjustesScreen(
     viewModel: ProfileViewModel,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     onNavigateToAppearance: () -> Unit = {},
     onNavigateToNotifications: () -> Unit = {},
     onNavigateToCopilot: () -> Unit = {},
@@ -159,493 +137,179 @@ fun AjustesScreen(
     val backdrop = rememberMiuixBlurBackdrop()
 
     PairWebSessionDialog(
-        themeStyle = themeStyle,
+
         show = showPairWebDialog,
-        backdrop = backdrop.takeIf { themeStyle == AppThemeStyle.MIUIX },
+        backdrop = backdrop,
         onDismissRequest = { showPairWebDialog = false },
         onAuthorizePairing = { pin -> viewModel.pairWebSession(pin) }
     )
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassConfirmDialog(
-            show = showLogoutDialog,
-            title = stringResource(Res.string.logout_dialog_title),
-            summary = stringResource(Res.string.logout_dialog_text),
-            cancelLabel = stringResource(Res.string.cancel),
-            confirmLabel = stringResource(Res.string.logout_confirm),
-            onDismissRequest = { showLogoutDialog = false },
-            onConfirm = {
-                showLogoutDialog = false
-                viewModel.logout()
-            },
-            backdrop = backdrop,
-            confirmRole = GlassDialogButtonRole.Destructive,
-        )
-    } else if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = { showLogoutDialog = false },
-            icon = {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Logout,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(Res.string.logout_dialog_title),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                )
-            },
-            text = {
-                Text(
-                    text = stringResource(Res.string.logout_dialog_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showLogoutDialog = false
-                        viewModel.logout()
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) {
-                    Text(stringResource(Res.string.logout_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(stringResource(Res.string.cancel))
-                }
-            }
-        )
-    }
-
-    // ─── MODO MIUIX ─────────────────────────────────────────────────────────
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = stringResource(Res.string.settings_title),
-                        scrollBehavior = scrollBehavior,
-                        actions = {
-                            GlassIconButton(
-                                onClick = { viewModel.verifyToken() },
-                                backdrop = backdrop
-                            ) {
-                                top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
-                                    contentDescription = stringResource(Res.string.sync),
-                                    modifier = Modifier.size(28.dp),
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                )
-                            }
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
-            val isWideScreen = me.joxquin.notivas.ui.util.LocalIsWideScreen.current
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = paddingValues,
-                extraTop = 8.dp,
-                extraStart = 0.dp,
-                extraEnd = 0.dp,
-                extraBottom = if (isWideScreen) 24.dp else 120.dp
-            )
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = lazyListState,
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixBackdropModifier(backdrop)
-                        .miuixPageScrollModifiers(scrollBehavior)
-                ) {
-                    // 1. Hero Header con Avatar y Trío de Acciones
-                    item {
-                        SettingsProfileHeroHeader(
-                            uiState = uiState,
-                            onVerifyToken = { viewModel.verifyToken() },
-                            onOpenDrive = onNavigateToDrive,
-                            onPairWeb = { showPairWebDialog = true },
-                            onRequestLogout = { showLogoutDialog = true },
-                            themeStyle = AppThemeStyle.MIUIX
-                        )
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(14.dp))
-                    }
-
-                    // 2. Secciones / Categorías
-                    item {
-                        SmallTitle(text = stringResource(Res.string.settings_categories_section))
-                    }
-
-                    val appearanceSummary = when (uiState.themeStyle) {
-                        AppThemeStyle.MIUIX -> "HyperOS MIUIX"
-                        AppThemeStyle.MATERIAL -> "Material 3"
-                    } + " • " + when (uiState.appLanguage) {
-                        AppLanguage.SPANISH -> "Español"
-                        AppLanguage.ENGLISH -> "English"
-                        AppLanguage.SYSTEM -> "Sistema"
-                    }
-                    val notifSummary = "${uiState.syncIntervalMinutes} min"
-                    val copilotSummary = if (uiState.copilotEnabled) {
-                        when (uiState.copilotProvider) {
-                            me.joxquin.notivas.data.local.CopilotProvider.OPENROUTER -> "OpenRouter"
-                            me.joxquin.notivas.data.local.CopilotProvider.GOOGLE_AI_STUDIO -> "Google AI Studio"
-                        }
-                    } else {
-                        "Desactivado"
-                    }
-                    val driveSummary = if (uiState.googleDriveConnected) {
-                        uiState.googleDriveEmail ?: "Conectado"
-                    } else {
-                        "Sin vincular"
-                    }
-
-                    groupedCardItems(
-                        keyPrefix = "settings_categories",
-                        items = listOf(
-                            CardItem("appearance") {
-                                ArrowPreference(
-                                    title = stringResource(Res.string.settings_category_appearance),
-                                    summary = appearanceSummary,
-                                    onClick = onNavigateToAppearance
-                                )
-                            },
-                            CardItem("notifications") {
-                                ArrowPreference(
-                                    title = stringResource(Res.string.settings_category_notifications),
-                                    summary = notifSummary,
-                                    onClick = onNavigateToNotifications
-                                )
-                            },
-                            CardItem("copilot") {
-                                ArrowPreference(
-                                    title = stringResource(Res.string.settings_category_copilot),
-                                    summary = copilotSummary,
-                                    onClick = onNavigateToCopilot
-                                )
-                            },
-                            CardItem("drive") {
-                                ArrowPreference(
-                                    title = stringResource(Res.string.settings_category_drive),
-                                    summary = driveSummary,
-                                    onClick = onNavigateToDrive
-                                )
-                            },
-                            CardItem("token") {
-                                val tokenSummary = if (uiState.authMode == me.joxquin.notivas.data.model.AuthMode.COOKIE_SESSION) {
-                                    stringResource(Res.string.settings_token_summary_web)
-                                } else {
-                                    stringResource(Res.string.settings_token_summary_token)
-                                }
-                                ArrowPreference(
-                                    title = stringResource(Res.string.settings_token_title),
-                                    summary = tokenSummary,
-                                    onClick = onNavigateToToken
-                                )
-                            },
-                            CardItem("about") {
-                                ArrowPreference(
-                                    title = stringResource(Res.string.settings_category_about),
-                                    summary = stringResource(Res.string.settings_category_about_desc),
-                                    onClick = onNavigateToAbout
-                                )
-                            },
-                        )
-                    )
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight(),
-                    trackPadding = contentPadding
-                )
-            }
-        }
-        return
-    }
-
-    // ─── MODO MATERIAL DESIGN 3 ─────────────────────────────────────────────
-    val isScrolled by remember {
-        derivedStateOf {
-            lazyListState.firstVisibleItemIndex > 0 || lazyListState.firstVisibleItemScrollOffset > 40
-        }
-    }
-
-    val topAppBarContainerColor by animateColorAsState(
-        targetValue = if (isScrolled) {
-            MaterialTheme.colorScheme.surfaceContainer
-        } else {
-            MaterialTheme.colorScheme.surface
+    GlassConfirmDialog(
+        show = showLogoutDialog,
+        title = stringResource(Res.string.logout_dialog_title),
+        summary = stringResource(Res.string.logout_dialog_text),
+        cancelLabel = stringResource(Res.string.cancel),
+        confirmLabel = stringResource(Res.string.logout_confirm),
+        onDismissRequest = { showLogoutDialog = false },
+        onConfirm = {
+            showLogoutDialog = false
+            viewModel.logout()
         },
-        animationSpec = tween(durationMillis = 250),
-        label = "ajustesTopBarContainerColor"
+        backdrop = backdrop,
+        confirmRole = GlassDialogButtonRole.Destructive,
     )
 
-    Scaffold(
+    // ─── MODO MIUIX ─────────────────────────────────────────────────────────
+    val scrollBehavior = MiuixScrollBehavior()
+
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
         topBar = {
-            TopAppBar(
-                title = {
-                    AnimatedVisibility(
-                        visible = isScrolled,
-                        enter = fadeIn(animationSpec = tween(220, delayMillis = 40)) +
-                                slideInVertically(animationSpec = tween(250)) { it / 2 },
-                        exit = fadeOut(animationSpec = tween(150)) +
-                                slideOutVertically(animationSpec = tween(180)) { it / 2 }
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
+            ) {
+                MiuixPageTopAppBar(
+                    title = stringResource(Res.string.settings_title),
+                    scrollBehavior = scrollBehavior,
+                    actions = {
+                        GlassIconButton(
+                            onClick = { viewModel.verifyToken() },
+                            backdrop = backdrop
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Settings,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Text(
-                                text = stringResource(Res.string.settings_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
+                            top.yukonga.miuix.kmp.basic.Icon(
+                                imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
+                                contentDescription = stringResource(Res.string.sync),
+                                modifier = Modifier.size(28.dp),
+                                tint = MiuixTheme.colorScheme.onSurface,
                             )
                         }
                     }
-                },
-                actions = {
-                    IconButton(onClick = { viewModel.verifyToken() }) {
-                        Icon(
-                            imageVector = Icons.Default.Sync,
-                            contentDescription = stringResource(Res.string.sync),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = topAppBarContainerColor
                 )
-            )
+            }
         },
-        containerColor = MaterialTheme.colorScheme.surface,
-        modifier = modifier
-    ) { innerPadding ->
-        LazyColumn(
-            state = lazyListState,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = innerPadding.calculateTopPadding()),
-            contentPadding = PaddingValues(top = 8.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            // 1. Header Contextual
-            item {
-                AjustesHeaderSection()
-            }
+        modifier = modifier.fillMaxSize()
+    ) { paddingValues ->
+        val isWideScreen = me.joxquin.notivas.ui.util.LocalIsWideScreen.current
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = paddingValues,
+            extraTop = 8.dp,
+            extraStart = 0.dp,
+            extraEnd = 0.dp,
+            extraBottom = if (isWideScreen) 24.dp else 120.dp
+        )
 
-            // 2. Hero Header con Avatar y Trío de Acciones
-            item {
-                SettingsProfileHeroHeader(
-                    uiState = uiState,
-                    onVerifyToken = { viewModel.verifyToken() },
-                    onOpenDrive = onNavigateToDrive,
-                    onPairWeb = { showPairWebDialog = true },
-                    onRequestLogout = { showLogoutDialog = true },
-                    themeStyle = AppThemeStyle.MATERIAL
-                )
-            }
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = lazyListState,
+                contentPadding = contentPadding,
+                overscrollEffect = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixBackdropModifier(backdrop)
+                    .miuixPageScrollModifiers(scrollBehavior)
+            ) {
+                // 1. Hero Header con Avatar y Trío de Acciones
+                item {
+                    SettingsProfileHeroHeader(
+                        uiState = uiState,
+                        onVerifyToken = { viewModel.verifyToken() },
+                        onOpenDrive = onNavigateToDrive,
+                        onPairWeb = { showPairWebDialog = true },
+                        onRequestLogout = { showLogoutDialog = true },
 
-            item {
-                Spacer(modifier = Modifier.height(6.dp))
-            }
-
-            // 3. Título de Secciones
-            item {
-                Text(
-                    text = stringResource(Res.string.settings_categories_section),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(horizontal = 24.dp)
-                )
-            }
-
-            // 4. Categorías en Tarjetas M3
-            item {
-                Column(
-                    modifier = Modifier.padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    val appearanceSummary = when (uiState.themeStyle) {
-                        AppThemeStyle.MIUIX -> "HyperOS MIUIX"
-                        AppThemeStyle.MATERIAL -> "Material 3"
-                    } + " • " + when (uiState.appLanguage) {
-                        AppLanguage.SPANISH -> "Español"
-                        AppLanguage.ENGLISH -> "English"
-                        AppLanguage.SYSTEM -> "Sistema"
-                    }
-
-                    MaterialCategoryCard(
-                        title = stringResource(Res.string.settings_category_appearance),
-                        subtitle = appearanceSummary,
-                        icon = Icons.Default.Palette,
-                        onClick = onNavigateToAppearance
-                    )
-
-                    val notifSummary = "${uiState.syncIntervalMinutes} min"
-                    MaterialCategoryCard(
-                        title = stringResource(Res.string.settings_category_notifications),
-                        subtitle = notifSummary,
-                        icon = Icons.Default.Notifications,
-                        onClick = onNavigateToNotifications
-                    )
-
-                    val copilotSummary = if (uiState.copilotEnabled) {
-                        when (uiState.copilotProvider) {
-                            me.joxquin.notivas.data.local.CopilotProvider.OPENROUTER -> "OpenRouter"
-                            me.joxquin.notivas.data.local.CopilotProvider.GOOGLE_AI_STUDIO -> "Google AI Studio"
-                        }
-                    } else {
-                        "Desactivado"
-                    }
-                    MaterialCategoryCard(
-                        title = stringResource(Res.string.settings_category_copilot),
-                        subtitle = copilotSummary,
-                        icon = Icons.Default.AutoAwesome,
-                        onClick = onNavigateToCopilot
-                    )
-
-                    val driveSummary = if (uiState.googleDriveConnected) {
-                        uiState.googleDriveEmail ?: "Conectado"
-                    } else {
-                        "Sin vincular"
-                    }
-                    MaterialCategoryCard(
-                        title = stringResource(Res.string.settings_category_drive),
-                        subtitle = driveSummary,
-                        icon = Icons.Default.Cloud,
-                        onClick = onNavigateToDrive
-                    )
-
-                    val tokenSummary = if (uiState.authMode == me.joxquin.notivas.data.model.AuthMode.COOKIE_SESSION) {
-                        stringResource(Res.string.settings_token_summary_web)
-                    } else {
-                        stringResource(Res.string.settings_token_summary_token)
-                    }
-                    MaterialCategoryCard(
-                        title = stringResource(Res.string.settings_token_title),
-                        subtitle = tokenSummary,
-                        icon = Icons.Default.Key,
-                        onClick = onNavigateToToken
-                    )
-
-                    MaterialCategoryCard(
-                        title = stringResource(Res.string.settings_category_about),
-                        subtitle = stringResource(Res.string.settings_category_about_desc),
-                        icon = Icons.Default.Info,
-                        onClick = onNavigateToAbout
                     )
                 }
-            }
-        }
-    }
-}
 
-@Composable
-private fun MaterialCategoryCard(
-    title: String,
-    subtitle: String,
-    icon: ImageVector,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Box(
+                item {
+                    Spacer(modifier = Modifier.height(14.dp))
+                }
+
+                // 2. Secciones / Categorías
+                item {
+                    SmallTitle(text = stringResource(Res.string.settings_categories_section))
+                }
+
+                val appearanceSummary = "HyperOS MIUIX" + " • " + when (uiState.appLanguage) {
+                    AppLanguage.SPANISH -> "Español"
+                    AppLanguage.ENGLISH -> "English"
+                    AppLanguage.SYSTEM -> "Sistema"
+                }
+                val notifSummary = "${uiState.syncIntervalMinutes} min"
+                val copilotSummary = if (uiState.copilotEnabled) {
+                    when (uiState.copilotProvider) {
+                        me.joxquin.notivas.data.local.CopilotProvider.OPENROUTER -> "OpenRouter"
+                        me.joxquin.notivas.data.local.CopilotProvider.GOOGLE_AI_STUDIO -> "Google AI Studio"
+                    }
+                } else {
+                    "Desactivado"
+                }
+                val driveSummary = if (uiState.googleDriveConnected) {
+                    uiState.googleDriveEmail ?: "Conectado"
+                } else {
+                    "Sin vincular"
+                }
+
+                groupedCardItems(
+                    keyPrefix = "settings_categories",
+                    items = listOf(
+                        CardItem("appearance") {
+                            ArrowPreference(
+                                title = stringResource(Res.string.settings_category_appearance),
+                                summary = appearanceSummary,
+                                onClick = onNavigateToAppearance
+                            )
+                        },
+                        CardItem("notifications") {
+                            ArrowPreference(
+                                title = stringResource(Res.string.settings_category_notifications),
+                                summary = notifSummary,
+                                onClick = onNavigateToNotifications
+                            )
+                        },
+                        CardItem("copilot") {
+                            ArrowPreference(
+                                title = stringResource(Res.string.settings_category_copilot),
+                                summary = copilotSummary,
+                                onClick = onNavigateToCopilot
+                            )
+                        },
+                        CardItem("drive") {
+                            ArrowPreference(
+                                title = stringResource(Res.string.settings_category_drive),
+                                summary = driveSummary,
+                                onClick = onNavigateToDrive
+                            )
+                        },
+                        CardItem("token") {
+                            val tokenSummary = if (uiState.authMode == me.joxquin.notivas.data.model.AuthMode.COOKIE_SESSION) {
+                                stringResource(Res.string.settings_token_summary_web)
+                            } else {
+                                stringResource(Res.string.settings_token_summary_token)
+                            }
+                            ArrowPreference(
+                                title = stringResource(Res.string.settings_token_title),
+                                summary = tokenSummary,
+                                onClick = onNavigateToToken
+                            )
+                        },
+                        CardItem("about") {
+                            ArrowPreference(
+                                title = stringResource(Res.string.settings_category_about),
+                                summary = stringResource(Res.string.settings_category_about_desc),
+                                onClick = onNavigateToAbout
+                            )
+                        },
+                    )
+                )
+            }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                modifier = Modifier.size(16.dp)
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight(),
+                trackPadding = contentPadding
             )
         }
     }

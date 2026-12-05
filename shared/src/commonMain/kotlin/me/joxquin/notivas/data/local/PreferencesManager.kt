@@ -166,10 +166,6 @@ class PreferencesManager(
     private val _dynamicColorEnabled = MutableStateFlow(true)
     val dynamicColorEnabled: Flow<Boolean> = _dynamicColorEnabled.asStateFlow()
 
-    private val _themeStyle = MutableStateFlow(AppThemeStyle.MATERIAL)
-    val themeStyle: Flow<AppThemeStyle> = _themeStyle.asStateFlow()
-    fun getThemeStyle(): AppThemeStyle = _themeStyle.value
-
     private val _appLanguage = MutableStateFlow(AppLanguage.SYSTEM)
     val appLanguage: Flow<AppLanguage> = _appLanguage.asStateFlow()
     fun getAppLanguage(): AppLanguage = _appLanguage.value
@@ -284,7 +280,6 @@ class PreferencesManager(
             _copilotEnabled.value = snapshot.copilotEnabled
             _totalCopilotTokens.value = snapshot.totalCopilotTokens
             _dynamicColorEnabled.value = snapshot.dynamicColorEnabled
-            _themeStyle.value = snapshot.themeStyle
             _appLanguage.value = snapshot.appLanguage
             _unconfiguredCoursesBannerDismissedUntil.value = snapshot.unconfiguredCoursesBannerDismissedUntil
             _googleDriveConnected.value = snapshot.googleDriveConnected
@@ -341,7 +336,6 @@ class PreferencesManager(
                 copilotEnabled = _copilotEnabled.value,
                 totalCopilotTokens = _totalCopilotTokens.value,
                 dynamicColorEnabled = _dynamicColorEnabled.value,
-                themeStyle = _themeStyle.value,
                 appLanguage = _appLanguage.value,
                 unconfiguredCoursesBannerDismissedUntil = _unconfiguredCoursesBannerDismissedUntil.value,
                 googleDriveConnected = _googleDriveConnected.value,
@@ -534,11 +528,6 @@ class PreferencesManager(
 
     suspend fun setDynamicColorEnabled(enabled: Boolean) {
         _dynamicColorEnabled.value = enabled
-        schedulePersist()
-    }
-
-    suspend fun setThemeStyle(style: AppThemeStyle) {
-        _themeStyle.value = style
         schedulePersist()
     }
 

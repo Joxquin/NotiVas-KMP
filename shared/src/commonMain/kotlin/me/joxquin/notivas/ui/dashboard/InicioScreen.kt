@@ -22,13 +22,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.ui.animation.staggeredEntrance
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import me.joxquin.notivas.ui.dashboard.components.CoursesMatrixSection
-import me.joxquin.notivas.ui.dashboard.components.MaterialCourseHeader
-import me.joxquin.notivas.ui.dashboard.components.MaterialCourseRowItem
 import me.joxquin.notivas.ui.dashboard.components.GreetingSection
 import me.joxquin.notivas.ui.dashboard.components.QuickReloginSheet
 import me.joxquin.notivas.ui.dashboard.components.SessionExpiredBanner
@@ -50,7 +46,6 @@ import me.joxquin.notivas.shared.resources.dashboard_academic_title
 @Composable
 fun InicioScreen(
     viewModel: DashboardViewModel,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     listState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     onNavigateToCopilot: () -> Unit = {},
     onNavigateToUtilidades: () -> Unit = {},
@@ -70,342 +65,20 @@ fun InicioScreen(
         else onNavigateToCourseProgreso(course)
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        InicioMiuixContent(
-            viewModel = viewModel,
-            listState = listState,
-            onNavigateToAjustes = onNavigateToAjustes,
-            onNavigateToCourseProgreso = onNavigateToCourseProgreso,
-            onNavigateToCourseDetail = onNavigateToCourseDetail,
-            onNavigateToCopilot = onNavigateToCopilot,
-            onNavigateToUtilidades = onNavigateToUtilidades,
-            onNavigateToSchedule = onNavigateToSchedule,
-            onNavigateToRecentActivity = onNavigateToActivity,
-            onNavigateToAcademicPerformance = onNavigateToAcademicPerformance,
-            onOpenAssignmentDraft = onOpenAssignmentDraft,
-            onNavigateToForoDetail = onNavigateToForoDetail,
-            isEntranceTriggered = isEntranceTriggered,
-            modifier = modifier
-        )
-        return
-    }
-
-    val userProfile by viewModel.userProfile.collectAsState()
-    val syncStatus by viewModel.syncStatus.collectAsState()
-    val courses by viewModel.courses.collectAsState()
-    val urgentAssignments by viewModel.urgentAssignments.collectAsState()
-    val allAssignments by viewModel.allAssignmentsUi.collectAsState()
-    val courseStats by viewModel.courseStats.collectAsState()
-    val weeklyDayBlocks by viewModel.weeklyDayBlocks.collectAsState()
-    val unconfiguredBannerState by viewModel.unconfiguredBannerState.collectAsState()
-    val institutionName by viewModel.institutionName.collectAsState()
-    val discussions by viewModel.discussions.collectAsState()
-    val isSessionExpired by viewModel.isSessionExpired.collectAsState()
-    val tokenExpiryWarningAt by viewModel.tokenExpiryWarningAt.collectAsState()
-    val showQuickRelogin by viewModel.showQuickRelogin.collectAsState()
-    val universityUrl by viewModel.universityUrl.collectAsState()
-
-    var searchQuery by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
-
-    // Filtrar tareas que son de hoy
-    val todayTasks = androidx.compose.runtime.remember(allAssignments) {
-        val today = me.joxquin.notivas.util.DateTimeUtil.nowLocalDate()
-        allAssignments.filter { ui ->
-            val due = ui.assignment.dueAt ?: ui.assignment.lockAt ?: return@filter false
-            val comp = me.joxquin.notivas.util.DateTimeUtil.parseIsoToComponents(due) ?: return@filter false
-            comp.date == today
-        }.sortedBy { ui ->
-            val due = ui.assignment.dueAt ?: ui.assignment.lockAt ?: ""
-            me.joxquin.notivas.util.DateTimeUtil.parseIsoToComponents(due)?.epochMillis ?: Long.MAX_VALUE
-        }
-    }
-
-    var selectedAssignmentForSubmenu by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf<AssignmentUiModel?>(null)
-    }
-
-    val isScrolled by androidx.compose.runtime.remember {
-        androidx.compose.runtime.derivedStateOf {
-            listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 40
-        }
-    }
-
-    val recentSearches by viewModel.recentSearches.collectAsState()
-    val courseMaterials by viewModel.courseMaterials.collectAsState()
-    val isSearchExpanded by viewModel.isSearchExpanded.collectAsState()
-    val searchStatus by viewModel.searchStatus.collectAsState()
-    var searchOffsetY by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(140.dp) }
-    var searchOverlayAnimStatus by androidx.compose.runtime.remember {
-        androidx.compose.runtime.mutableStateOf(me.joxquin.notivas.ui.dashboard.components.search.SearchAnimStatus.COLLAPSED)
-    }
-
-    val topBarAlpha by androidx.compose.animation.core.animateFloatAsState(
-        targetValue = if (searchOverlayAnimStatus.shouldExpand()) 0f else 1f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 200),
-        label = "InicioTopBarAlpha"
+    InicioMiuixContent(
+        viewModel = viewModel,
+        listState = listState,
+        onNavigateToAjustes = onNavigateToAjustes,
+        onNavigateToCourseProgreso = onNavigateToCourseProgreso,
+        onNavigateToCourseDetail = onNavigateToCourseDetail,
+        onNavigateToCopilot = onNavigateToCopilot,
+        onNavigateToUtilidades = onNavigateToUtilidades,
+        onNavigateToSchedule = onNavigateToSchedule,
+        onNavigateToRecentActivity = onNavigateToActivity,
+        onNavigateToAcademicPerformance = onNavigateToAcademicPerformance,
+        onOpenAssignmentDraft = onOpenAssignmentDraft,
+        onNavigateToForoDetail = onNavigateToForoDetail,
+        isEntranceTriggered = isEntranceTriggered,
+        modifier = modifier
     )
-
-    Box(modifier = modifier.fillMaxSize()) {
-        Scaffold(
-            modifier = Modifier.fillMaxSize(),
-            topBar = {
-                InicioTopAppBar(
-                    isScrolled = isScrolled,
-                    title = "NotiVas",
-                    onRefresh = { viewModel.refreshData() },
-                    onNavigateToActivity = onNavigateToActivity,
-                    onNavigateToSchedule = onNavigateToSchedule,
-                    onNavigateToAjustes = onNavigateToAjustes,
-                    actionsEnabled = !searchOverlayAnimStatus.shouldExpand(),
-                    isEntranceTriggered = isEntranceTriggered,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = topBarAlpha
-                    }
-                )
-            },
-            floatingActionButton = {
-                Box(
-                    modifier = Modifier.graphicsLayer {
-                        alpha = topBarAlpha
-                    }
-                ) {
-                    if (topBarAlpha > 0.05f) {
-                        InicioQuickActionsFab(
-                            onNavigateToCopilot = onNavigateToCopilot,
-                            onNavigateToUtilidades = onNavigateToUtilidades
-                        )
-                    }
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) { innerPadding ->
-            val isWideScreen = me.joxquin.notivas.ui.util.LocalIsWideScreen.current
-            val isRefreshing by viewModel.isRefreshing.collectAsState()
-
-            androidx.compose.material3.pulltorefresh.PullToRefreshBox(
-                isRefreshing = isRefreshing,
-                onRefresh = { viewModel.refreshData() },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = innerPadding.calculateTopPadding())
-            ) {
-                LazyColumn(
-                    state = listState,
-                    contentPadding = PaddingValues(
-                        top = 8.dp,
-                        bottom = innerPadding.calculateBottomPadding() + if (isWideScreen) 24.dp else 100.dp,
-                        start = 16.dp,
-                        end = 16.dp
-                    ),
-                    modifier = Modifier.fillMaxSize(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // ─── 0. Header de Bienvenida (Welcome, Salung) ───────────────────
-                    item {
-                        val defaultStudent = stringResource(Res.string.greeting_default_student)
-                        val studentFirstName = me.joxquin.notivas.util.canvasFirstName(userProfile?.name) ?: defaultStudent
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 4.dp)
-                                .staggeredEntrance(index = 0, trigger = isEntranceTriggered)
-                        ) {
-                            Text(
-                                text = stringResource(viewModel.dynamicGreetingRes, studentFirstName),
-                                style = MaterialTheme.typography.headlineMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 26.sp
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(viewModel.dynamicSubtitleRes),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-
-                if (isSessionExpired) {
-                    item {
-                        SessionExpiredBanner(
-                            onReconnect = { viewModel.openQuickRelogin() },
-                            themeStyle = AppThemeStyle.MATERIAL
-                        )
-                    }
-                } else {
-                    tokenExpiryWarningAt?.let { expiresAt ->
-                        item {
-                            SessionExpiredBanner(
-                                onReconnect = { viewModel.openQuickRelogin() },
-                                themeStyle = AppThemeStyle.MATERIAL,
-                                title = stringResource(Res.string.token_expiring_banner_title),
-                                description = stringResource(Res.string.token_expiring_banner_desc, formatTokenExpiryDate(expiresAt))
-                            )
-                        }
-                    }
-                }
-
-                // ─── 1. Buscador Global (Cápsula Ancla con medición de coordenada Y) ──────────
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .staggeredEntrance(index = 1, trigger = isEntranceTriggered)
-                    ) {
-                        me.joxquin.notivas.ui.dashboard.components.search.DashboardSearchBarAnchor(
-                            query = searchQuery,
-                            onSearchClick = { viewModel.setSearchExpanded(true) },
-                            onPositionChanged = { searchOffsetY = it },
-                            onAskAi = { query -> onNavigateToCopilot() },
-                            themeStyle = AppThemeStyle.MATERIAL,
-                            isVisible = searchOverlayAnimStatus.isCollapsed() && !isSearchExpanded
-                        )
-                    }
-                }
-
-                // ─── 2. Carrusel Hero: Rendimiento Académico + Configuración de Fórmulas ─
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .staggeredEntrance(index = 2, trigger = isEntranceTriggered)
-                    ) {
-                        me.joxquin.notivas.ui.dashboard.components.DashboardHeroCarousel(
-                            courseStats = courseStats,
-                            weeklyDayBlocks = weeklyDayBlocks,
-                            unconfiguredCount = unconfiguredBannerState.first,
-                            firstUnconfiguredCourse = unconfiguredBannerState.second,
-                            onCheckPerformance = onNavigateToAcademicPerformance,
-                            onConfigureFormulas = { course ->
-                                if (course != null) {
-                                    onNavigateToCourseProgreso(course)
-                                } else if (courses.isNotEmpty()) {
-                                    onNavigateToCourseProgreso(courses.first())
-                                }
-                            },
-                            themeStyle = AppThemeStyle.MATERIAL
-                        )
-                    }
-                }
-
-                // ─── 3. Today's Tasks: Entregas del Día ──────────────────────────
-                item {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .staggeredEntrance(index = 3, trigger = isEntranceTriggered)
-                    ) {
-                        me.joxquin.notivas.ui.dashboard.components.DashboardTodayTasksSection(
-                            tasks = if (todayTasks.isNotEmpty()) todayTasks else urgentAssignments.take(3),
-                            onSeeAll = onNavigateToSchedule,
-                            onTaskClick = { selectedAssignmentForSubmenu = it },
-                            themeStyle = AppThemeStyle.MATERIAL,
-                            sectionTitle = if (todayTasks.isNotEmpty()) null else if (urgentAssignments.isNotEmpty()) "Próximas entregas" else null
-                        )
-                    }
-                }
-
-                // ─── 4. Cursos Activos: Grid Rediseñado de Cursos (Virtualizado) ───
-                if (courses.isNotEmpty()) {
-                    item {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .staggeredEntrance(index = 4, trigger = isEntranceTriggered)
-                        ) {
-                            MaterialCourseHeader(totalCourses = courses.size)
-                        }
-                    }
-
-                    val coursePairs = courses.chunked(2)
-                    itemsIndexed(
-                        items = coursePairs,
-                        key = { _, pair -> "material_course_pair_${pair.map { it.id }.joinToString("_")}" }
-                    ) { pairIndex, pair ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .staggeredEntrance(index = 5 + pairIndex, trigger = isEntranceTriggered)
-                        ) {
-                            MaterialCourseRowItem(
-                                firstCourse = pair[0],
-                                secondCourse = pair.getOrNull(1),
-                                courseStats = courseStats,
-                                onCourseClick = handleCourseClick
-                            )
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-        // Vista Incrustada de Búsqueda con Animación Ease Continua (por encima de Scaffold)
-        me.joxquin.notivas.ui.dashboard.components.search.DashboardAnimatedSearchOverlay(
-            isExpanded = isSearchExpanded,
-            onExpandedChange = { expanded ->
-                if (!expanded) {
-                    searchQuery = ""
-                }
-                viewModel.setSearchExpanded(expanded)
-            },
-            initialOffsetY = searchOffsetY,
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            onSearchCommit = { viewModel.addRecentSearch(it) },
-            recentSearches = recentSearches,
-            onRemoveRecentQuery = { viewModel.removeRecentSearch(it) },
-            onClearRecentHistory = { viewModel.clearRecentSearches() },
-            courses = courses,
-            courseStats = courseStats,
-            assignments = allAssignments,
-            discussions = discussions,
-            materials = courseMaterials,
-            onCourseClick = handleCourseClick,
-            onAssignmentClick = { selectedAssignmentForSubmenu = it },
-            onForumClick = { onNavigateToForoDetail?.invoke(it) },
-            onAskAi = { query -> onNavigateToCopilot() },
-            themeStyle = AppThemeStyle.MATERIAL,
-            onAnimStatusChange = {
-                searchOverlayAnimStatus = it
-                val mappedStatus = when (it) {
-                    me.joxquin.notivas.ui.dashboard.components.search.SearchAnimStatus.EXPANDED -> me.joxquin.notivas.ui.components.miuix.SearchStatus.Status.EXPANDED
-                    me.joxquin.notivas.ui.dashboard.components.search.SearchAnimStatus.EXPANDING -> me.joxquin.notivas.ui.components.miuix.SearchStatus.Status.EXPANDING
-                    me.joxquin.notivas.ui.dashboard.components.search.SearchAnimStatus.COLLAPSING -> me.joxquin.notivas.ui.components.miuix.SearchStatus.Status.COLLAPSING
-                    me.joxquin.notivas.ui.dashboard.components.search.SearchAnimStatus.COLLAPSED -> me.joxquin.notivas.ui.components.miuix.SearchStatus.Status.COLLAPSED
-                }
-                if (searchStatus.current != mappedStatus) {
-                    viewModel.updateSearchStatus(searchStatus.copy(current = mappedStatus))
-                }
-            }
-        )
-
-        // Submenú Rápido de Opciones y Gestión de Tarea
-        me.joxquin.notivas.ui.dashboard.components.AssignmentQuickSubmenuSheet(
-            assignmentUi = selectedAssignmentForSubmenu,
-            themeStyle = AppThemeStyle.MATERIAL,
-            onDismissRequest = { selectedAssignmentForSubmenu = null },
-            onOpenDraftScreen = { assignment ->
-                selectedAssignmentForSubmenu = null
-                viewModel.openDraft(assignment)
-                onOpenAssignmentDraft?.invoke(assignment)
-            },
-            onMarkCompleted = { assignmentId ->
-                viewModel.markAssignmentCompleted(assignmentId, true)
-            }
-        )
-
-        QuickReloginSheet(
-            universityUrl = universityUrl,
-            onDismiss = { viewModel.closeQuickRelogin() },
-            onSuccess = { cookies, csrfToken ->
-                viewModel.onReloginSuccess(cookies, csrfToken)
-            },
-            themeStyle = AppThemeStyle.MATERIAL,
-            backdrop = null,
-            show = themeStyle != AppThemeStyle.MIUIX && showQuickRelogin
-        )
-    }
 }

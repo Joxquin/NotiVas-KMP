@@ -36,7 +36,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import androidx.compose.foundation.layout.PaddingValues
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -54,7 +53,6 @@ private val HTML_NBSP_REGEX = Regex("&nbsp;")
 fun ForosCardItem(
     topic: CanvasDiscussionTopic,
     onClick: () -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val nowMs = remember { DateTimeUtil.nowEpochMillis() }
@@ -90,17 +88,13 @@ fun ForosCardItem(
     val hasPoints = points != null && points > 0
     val isGraded = score != null
 
-    val cardBg = if (themeStyle == AppThemeStyle.MIUIX) {
-        if (isExpired) MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.7f) else MiuixTheme.colorScheme.surfaceContainer
-    } else {
-        if (isExpired) MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.8f) else MaterialTheme.colorScheme.surfaceContainer
-    }
+    val cardBg = if (isExpired) MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.7f) else MiuixTheme.colorScheme.surfaceContainer
 
-    val primaryColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val verifiedColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-    val errorColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.error else MaterialTheme.colorScheme.error
-    val errorContainerColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.errorContainer
-    val onErrorContainerColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onErrorContainer
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val verifiedColor = MiuixTheme.colorScheme.primary
+    val errorColor = MiuixTheme.colorScheme.error
+    val errorContainerColor = MiuixTheme.colorScheme.errorContainer
+    val onErrorContainerColor = MiuixTheme.colorScheme.onErrorContainer
     val authorName = topic.author?.displayName ?: topic.userName ?: stringResource(Res.string.foros_author_default)
     val repliesCount = topic.discussionSubentryCount ?: 0
 
@@ -129,7 +123,7 @@ fun ForosCardItem(
             ) {
                 Surface(
                     shape = RoundedCornerShape(6.dp),
-                    color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.weight(1f, fill = false)
                 ) {
                     Text(
@@ -180,7 +174,7 @@ fun ForosCardItem(
                 } else {
                     Surface(
                         shape = RoundedCornerShape(9999.dp),
-                        color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHighest
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
                             text = stringResource(Res.string.foro_formative),
@@ -188,7 +182,7 @@ fun ForosCardItem(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium
                             ),
-                            color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
                         )
                     }
@@ -203,7 +197,7 @@ fun ForosCardItem(
                     fontWeight = FontWeight.Bold,
                     lineHeight = 20.sp
                 ),
-                color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
+                color = MiuixTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -212,7 +206,7 @@ fun ForosCardItem(
             Text(
                 text = cleanMessage,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
-                color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -221,7 +215,7 @@ fun ForosCardItem(
             if (isGraded && score != null) {
                 Surface(
                     shape = RoundedCornerShape(10.dp),
-                    color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -248,7 +242,7 @@ fun ForosCardItem(
                             Text(
                                 text = stringResource(Res.string.foro_score_obtained),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             Text(
                                 text = "$score / ${points ?: score} pts",
@@ -293,13 +287,13 @@ fun ForosCardItem(
                     Icon(
                         imageVector = Icons.Default.Forum,
                         contentDescription = null,
-                        tint = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.outline,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = stringResource(Res.string.foro_replies_count, repliesCount),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
 
@@ -311,13 +305,13 @@ fun ForosCardItem(
                     Icon(
                         imageVector = Icons.Default.AccountCircle,
                         contentDescription = null,
-                        tint = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.outline,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = authorName,
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -335,7 +329,7 @@ fun ForosCardItem(
                 if (!isExpired) {
                     Surface(
                         shape = RoundedCornerShape(9999.dp),
-                        color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -351,7 +345,7 @@ fun ForosCardItem(
                             Text(
                                 text = stringResource(Res.string.foro_available_to_participate),
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+                                color = MiuixTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -359,7 +353,7 @@ fun ForosCardItem(
                     Text(
                         text = stringResource(Res.string.foro_closed_status),
                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.outline
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
 
@@ -381,12 +375,12 @@ fun ForosCardItem(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             ),
-                            color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+                            color = MiuixTheme.colorScheme.onPrimary
                         )
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                             contentDescription = null,
-                            tint = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary,
+                            tint = MiuixTheme.colorScheme.onPrimary,
                             modifier = Modifier.size(14.dp)
                         )
                     }
@@ -395,27 +389,13 @@ fun ForosCardItem(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = cardBg),
-            insideMargin = PaddingValues(16.dp),
-            pressFeedbackType = PressFeedbackType.Sink,
-            onClick = onClick
-        ) {
-            cardContent()
-        }
-    } else {
-        Card(
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = cardBg),
-            modifier = modifier
-                .fillMaxWidth()
-                .clickable(onClick = onClick)
-        ) {
-            Box(modifier = Modifier.padding(16.dp)) {
-                cardContent()
-            }
-        }
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = cardBg),
+        insideMargin = PaddingValues(16.dp),
+        pressFeedbackType = PressFeedbackType.Sink,
+        onClick = onClick
+    ) {
+        cardContent()
     }
 }

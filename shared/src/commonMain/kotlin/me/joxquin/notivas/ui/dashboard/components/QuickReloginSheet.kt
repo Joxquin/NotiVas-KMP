@@ -38,7 +38,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.close
 import me.joxquin.notivas.shared.resources.session_expired_banner_title
@@ -59,7 +58,6 @@ fun QuickReloginSheet(
     universityUrl: String,
     onDismiss: () -> Unit,
     onSuccess: (cookies: String, csrfToken: String?) -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
     show: Boolean = true
 ) {
@@ -74,146 +72,51 @@ fun QuickReloginSheet(
     }
     val displayUrl = universityUrl.removePrefix("https://").removePrefix("http://")
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = show,
-            backdrop = backdrop,
-            title = stringResource(Res.string.session_expired_banner_title),
-            summary = displayUrl,
-            onDismissRequest = onDismiss,
-        ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.End
+    GlassDialog(
+        show = show,
+        backdrop = backdrop,
+        title = stringResource(Res.string.session_expired_banner_title),
+        summary = displayUrl,
+        onDismissRequest = onDismiss,
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.End
+            ) {
+                AnimatedVisibility(
+                    visible = isLoading,
+                    enter = fadeIn(),
+                    exit = fadeOut()
                 ) {
-                    AnimatedVisibility(
-                        visible = isLoading,
-                        enter = fadeIn(),
-                        exit = fadeOut()
-                    ) {
-                        MiuixCircularProgressIndicator(modifier = Modifier.size(20.dp))
-                    }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    MiuixIconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                        MiuixIcon(
-                            imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-                            contentDescription = stringResource(Res.string.close)
-                        )
-                    }
+                    MiuixCircularProgressIndicator(modifier = Modifier.size(20.dp))
                 }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(360.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .background(MiuixTheme.colorScheme.surfaceContainer)
-                ) {
-                    CanvasLoginWebView(
-                        url = formattedLoginUrl,
-                        onLoginSuccess = { cookies, csrfToken ->
-                            if (show) onSuccess(cookies, csrfToken)
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                        onPageStarted = { if (show) isLoading = true },
-                        onPageFinished = { if (show) isLoading = false }
+                Spacer(modifier = Modifier.width(12.dp))
+                MiuixIconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
+                    MiuixIcon(
+                        imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                        contentDescription = stringResource(Res.string.close)
                     )
                 }
             }
-        }
-    } else if (show) {
-        Dialog(
-            onDismissRequest = onDismiss,
-            properties = DialogProperties(
-                usePlatformDefaultWidth = false,
-                dismissOnBackPress = true,
-                dismissOnClickOutside = false
-            )
-        ) {
-            Surface(
+
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.95f)
-                    .fillMaxHeight(0.88f)
-                    .clip(RoundedCornerShape(24.dp)),
-                color = MaterialTheme.colorScheme.surface,
-                tonalElevation = 6.dp
+                    .fillMaxWidth()
+                    .height(360.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MiuixTheme.colorScheme.surfaceContainer)
             ) {
-                Column(
-                    modifier = Modifier.fillMaxSize()
-                ) {
-                    // Header Bar
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(Res.string.session_expired_banner_title),
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = displayUrl,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                        }
-
-                        IconButton(onClick = onDismiss) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(Res.string.close),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-
-                    AnimatedVisibility(
-                        visible = isLoading,
-                        enter = fadeIn(),
-                        exit = fadeOut()
-                    ) {
-                        LinearProgressIndicator(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(2.dp),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-
-                    // WebView Container
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
-                            .padding(horizontal = 12.dp, vertical = 8.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
-                        CanvasLoginWebView(
-                            url = formattedLoginUrl,
-                            onLoginSuccess = onSuccess,
-                            modifier = Modifier.fillMaxSize(),
-                            onPageStarted = { isLoading = true },
-                            onPageFinished = { isLoading = false }
-                        )
-                    }
-                }
+                CanvasLoginWebView(
+                    url = formattedLoginUrl,
+                    onLoginSuccess = { cookies, csrfToken ->
+                        if (show) onSuccess(cookies, csrfToken)
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                    onPageStarted = { if (show) isLoading = true },
+                    onPageFinished = { if (show) isLoading = false }
+                )
             }
         }
     }

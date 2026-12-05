@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -43,7 +42,6 @@ import me.joxquin.notivas.shared.resources.*
 @Composable
 fun ForoDetailHeroCard(
     topic: CanvasDiscussionTopic,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val nowMs = DateTimeUtil.nowEpochMillis()
@@ -90,277 +88,138 @@ fun ForoDetailHeroCard(
     val defaultAuthor = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foros_author_default)
     val authorName = topic.author?.displayName ?: topic.userName ?: defaultAuthor
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val dueColor = when {
-            isExpired -> MiuixTheme.colorScheme.error
-            isUrgent -> MiuixTheme.colorScheme.secondary
-            else -> MiuixTheme.colorScheme.onSurfaceVariantSummary
-        }
-        Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = MiuixTheme.colorScheme.surfaceContainer),
-            modifier = modifier.fillMaxWidth()
+    val dueColor = when {
+        isExpired -> MiuixTheme.colorScheme.error
+        isUrgent -> MiuixTheme.colorScheme.secondary
+        else -> MiuixTheme.colorScheme.onSurfaceVariantSummary
+    }
+    Card(
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = MiuixTheme.colorScheme.surfaceContainer),
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            // Fila 1: Badges de Curso y Puntaje
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Fila 1: Badges de Curso y Puntaje
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    val points = topic.assignment?.pointsPossible
-                    if (points != null && points > 0) {
-                        Surface(
-                            shape = RoundedCornerShape(9999.dp),
-                            color = MiuixTheme.colorScheme.primary.copy(alpha = 0.18f),
-                            modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Grade,
-                                    contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.primary,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = "${points.toInt()} Pts • Calificado",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                                    color = MiuixTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Fila 2: Título Principal
-                Text(
-                    text = topic.title,
-                    style = MiuixTheme.textStyles.title1.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
-                    color = MiuixTheme.colorScheme.onSurface,
-                    lineHeight = 24.sp
-                )
-
-                // Fila 3: Datos del Docente / Autor y Fecha
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
+                val points = topic.assignment?.pointsPossible
+                if (points != null && points > 0) {
                     Surface(
-                        shape = CircleShape,
-                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier.size(38.dp)
+                        shape = RoundedCornerShape(9999.dp),
+                        color = MiuixTheme.colorScheme.primary.copy(alpha = 0.18f),
+                        modifier = Modifier.clip(RoundedCornerShape(9999.dp))
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Grade,
+                                contentDescription = null,
+                                tint = MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.size(13.dp)
+                            )
                             Text(
-                                text = authorInitials,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                text = "${points.toInt()} Pts • Calificado",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
                                 color = MiuixTheme.colorScheme.primary
                             )
                         }
                     }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = authorName,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MiuixTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Icon(
-                                imageVector = Icons.Default.Verified,
-                                contentDescription = stringResource(Res.string.cd_verified),
-                                tint = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-
-                        Spacer(Modifier.height(2.dp))
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = "Docente Canvas",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                            Text(
-                                text = "•",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Schedule,
-                                    contentDescription = null,
-                                    tint = dueColor,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Text(
-                                    text = dueText,
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontSize = 11.sp,
-                                        fontWeight = if (isExpired || isUrgent) FontWeight.Bold else FontWeight.Normal
-                                    ),
-                                    color = dueColor
-                                )
-                            }
-                        }
-                    }
                 }
             }
-        }
-    } else {
-        // Material Design 3
-        val dueColor = when {
-            isExpired -> MaterialTheme.colorScheme.error
-            isUrgent -> MaterialTheme.colorScheme.tertiary
-            else -> MaterialTheme.colorScheme.onSurfaceVariant
-        }
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+
+            // Fila 2: Título Principal
+            Text(
+                text = topic.title,
+                style = MiuixTheme.textStyles.title1.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
+                color = MiuixTheme.colorScheme.onSurface,
+                lineHeight = 24.sp
+            )
+
+            // Fila 3: Datos del Docente / Autor y Fecha
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    shape = CircleShape,
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.size(38.dp)
                 ) {
-                    val points = topic.assignment?.pointsPossible
-                    if (points != null && points > 0) {
-                        Surface(
-                            shape = RoundedCornerShape(9999.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Grade,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Text(
-                                    text = "${points.toInt()} Pts • Calificado",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
-                            }
-                        }
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = authorInitials,
+                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            color = MiuixTheme.colorScheme.primary
+                        )
                     }
                 }
 
-                Text(
-                    text = topic.title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    lineHeight = 24.sp
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        modifier = Modifier.size(38.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Text(
-                                text = authorInitials,
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
+                        Text(
+                            text = authorName,
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MiuixTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(
+                            imageVector = Icons.Default.Verified,
+                            contentDescription = stringResource(Res.string.cd_verified),
+                            tint = MiuixTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp)
+                        )
                     }
 
-                    Column(modifier = Modifier.weight(1f)) {
+                    Spacer(Modifier.height(2.dp))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = "Docente Canvas",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
+                        Text(
+                            text = "•",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
-                            Text(
-                                text = authorName,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
                             Icon(
-                                imageVector = Icons.Default.Verified,
-                                contentDescription = stringResource(Res.string.cd_verified),
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-
-                        Spacer(Modifier.height(2.dp))
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Text(
-                                text = "Docente Canvas",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                imageVector = Icons.Default.Schedule,
+                                contentDescription = null,
+                                tint = dueColor,
+                                modifier = Modifier.size(12.dp)
                             )
                             Text(
-                                text = "•",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                text = dueText,
+                                style = MaterialTheme.typography.bodySmall.copy(
+                                    fontSize = 11.sp,
+                                    fontWeight = if (isExpired || isUrgent) FontWeight.Bold else FontWeight.Normal
+                                ),
+                                color = dueColor
                             )
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(3.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Schedule,
-                                    contentDescription = null,
-                                    tint = dueColor,
-                                    modifier = Modifier.size(12.dp)
-                                )
-                                Text(
-                                    text = dueText,
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontSize = 11.sp,
-                                        fontWeight = if (isExpired || isUrgent) FontWeight.Bold else FontWeight.Normal
-                                    ),
-                                    color = dueColor
-                                )
-                            }
                         }
                     }
                 }

@@ -7,8 +7,6 @@ import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 
-import me.joxquin.notivas.data.local.AppThemeStyle
-
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
     small = RoundedCornerShape(8.dp),
@@ -21,15 +19,8 @@ val AppShapes = Shapes(
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true, // Monet activado por defecto
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     content: @Composable () -> Unit
 ) {
-    val effectiveThemeStyle = if (themeStyle == AppThemeStyle.MIUIX && !isMiuixThemeSupported()) {
-        AppThemeStyle.MATERIAL
-    } else {
-        themeStyle
-    }
-
     val dynamicColors = dynamicColorSchemeOrDefault(darkTheme, dynamicColor)
     val colorScheme = dynamicColors ?: if (darkTheme) WarmDarkColorScheme else WarmLightColorScheme
 

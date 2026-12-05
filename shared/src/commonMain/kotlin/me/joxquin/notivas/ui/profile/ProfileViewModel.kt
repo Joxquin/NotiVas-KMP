@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.joxquin.notivas.background.BackgroundSyncScheduler
 import me.joxquin.notivas.data.local.AppLanguage
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.local.PreferencesManager
 import me.joxquin.notivas.data.model.AuthMode
 import me.joxquin.notivas.data.model.UserProfile
@@ -45,7 +44,6 @@ data class ProfileUiState(
     val isVerifyingToken: Boolean = false,
     val lastSyncAgoText: String = "hace 5 min",
     val dynamicColorEnabled: Boolean = true,
-    val themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val googleDriveConnected: Boolean = false,
     val googleDriveEmail: String? = null,
@@ -148,7 +146,6 @@ class ProfileViewModel(
         _isLoadingBalance,
         _isVerifyingToken,
         preferencesManager.dynamicColorEnabled,
-        preferencesManager.themeStyle,
         preferencesManager.authMode,
         preferencesManager.appLanguage,
         preferencesManager.googleDriveConnected,
@@ -190,18 +187,17 @@ class ProfileViewModel(
             isLoadingBalance = args[19] as Boolean,
             isVerifyingToken = args[20] as Boolean,
             dynamicColorEnabled = args[21] as Boolean,
-            themeStyle = args[22] as AppThemeStyle,
-            authMode = args[23] as AuthMode,
-            appLanguage = args[24] as AppLanguage,
-            googleDriveConnected = args[25] as Boolean,
-            googleDriveEmail = args[26] as String?,
-            googleDriveLastSyncTimestamp = args[27] as Long,
-            googleDriveCacheSize = args[28] as String,
-            currentToken = args[29] as String?,
-            autoRenewToken = args[30] as Boolean,
-            tokenExpiresAt = args[31] as Long,
-            isGeneratingToken = args[32] as Boolean,
-            isUpdatingToken = args[33] as Boolean
+            authMode = args[22] as AuthMode,
+            appLanguage = args[23] as AppLanguage,
+            googleDriveConnected = args[24] as Boolean,
+            googleDriveEmail = args[25] as String?,
+            googleDriveLastSyncTimestamp = args[26] as Long,
+            googleDriveCacheSize = args[27] as String,
+            currentToken = args[28] as String?,
+            autoRenewToken = args[29] as Boolean,
+            tokenExpiresAt = args[30] as Long,
+            isGeneratingToken = args[31] as Boolean,
+            isUpdatingToken = args[32] as Boolean
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProfileUiState())
 
@@ -266,10 +262,6 @@ class ProfileViewModel(
 
     fun setDynamicColorEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesManager.setDynamicColorEnabled(enabled) }
-    }
-
-    fun setThemeStyle(style: AppThemeStyle) {
-        viewModelScope.launch { preferencesManager.setThemeStyle(style) }
     }
 
     fun setNotif24h(enabled: Boolean) {

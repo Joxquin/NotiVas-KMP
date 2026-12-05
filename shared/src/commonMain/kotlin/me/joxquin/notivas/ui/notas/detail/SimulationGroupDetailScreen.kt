@@ -61,7 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.SimulationGroup
 import me.joxquin.notivas.data.model.SimulationItem
 import me.joxquin.notivas.shared.resources.*
@@ -97,7 +96,6 @@ fun SimulationGroupDetailScreen(
     groupId: Long,
     courseId: Long,
     viewModel: NotasViewModel,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -126,7 +124,7 @@ fun SimulationGroupDetailScreen(
     var itemToDelete by remember { mutableStateOf<SimulationItem?>(null) }
 
     val lazyListState = rememberLazyListState()
-    val backdrop = if (themeStyle == AppThemeStyle.MIUIX) rememberMiuixBlurBackdrop() else null
+    val backdrop = rememberMiuixBlurBackdrop()
 
     // Dialogs
     EditGroupDialog(
@@ -136,122 +134,49 @@ fun SimulationGroupDetailScreen(
             viewModel.updateSimulationGroup(updatedGroup)
             showEditDialog = false
         },
-        themeStyle = themeStyle,
+
         show = showEditDialog,
         backdrop = backdrop,
     )
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassConfirmDialog(
-            show = showDeleteConfirmDialog,
-            title = stringResource(Res.string.group_dialog_delete_title),
-            summary = stringResource(Res.string.group_dialog_delete_message, group.name),
-            cancelLabel = stringResource(Res.string.cancel),
-            confirmLabel = stringResource(Res.string.group_dialog_delete_confirm),
-            onDismissRequest = { showDeleteConfirmDialog = false },
-            onConfirm = {
-                if (!isDeleted) {
-                    isDeleted = true
-                    showDeleteConfirmDialog = false
-                    viewModel.deleteSimulationGroup(group)
-                    onBack()
-                }
-            },
-            confirmRole = GlassDialogButtonRole.Destructive,
-            backdrop = backdrop,
-        )
-    } else if (showDeleteConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { showDeleteConfirmDialog = false },
-            title = {
-                Text(
-                    text = stringResource(Res.string.group_dialog_delete_title),
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(text = stringResource(Res.string.group_dialog_delete_message, group.name))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (!isDeleted) {
-                            isDeleted = true
-                            showDeleteConfirmDialog = false
-                            viewModel.deleteSimulationGroup(group)
-                            onBack()
-                        }
-                    }
-                ) {
-                    Text(
-                        text = stringResource(Res.string.group_dialog_delete_confirm),
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteConfirmDialog = false }) {
-                    Text(text = stringResource(Res.string.cancel))
-                }
+    GlassConfirmDialog(
+        show = showDeleteConfirmDialog,
+        title = stringResource(Res.string.group_dialog_delete_title),
+        summary = stringResource(Res.string.group_dialog_delete_message, group.name),
+        cancelLabel = stringResource(Res.string.cancel),
+        confirmLabel = stringResource(Res.string.group_dialog_delete_confirm),
+        onDismissRequest = { showDeleteConfirmDialog = false },
+        onConfirm = {
+            if (!isDeleted) {
+                isDeleted = true
+                showDeleteConfirmDialog = false
+                viewModel.deleteSimulationGroup(group)
+                onBack()
             }
-        )
-    }
+        },
+        confirmRole = GlassDialogButtonRole.Destructive,
+        backdrop = backdrop,
+    )
 
     val itemToDeleteTarget = itemToDelete
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassConfirmDialog(
-            show = itemToDeleteTarget != null,
-            title = stringResource(Res.string.group_item_delete_confirm_title),
-            summary = itemToDeleteTarget?.name?.let {
-                stringResource(Res.string.group_item_delete_confirm_message, it)
-            },
-            cancelLabel = stringResource(Res.string.cancel),
-            confirmLabel = stringResource(Res.string.delete),
-            onDismissRequest = { itemToDelete = null },
-            onConfirm = {
-                if (itemToDeleteTarget != null) {
-                    viewModel.deleteSimulationItem(itemToDeleteTarget)
-                    itemToDelete = null
-                }
-            },
-            confirmRole = GlassDialogButtonRole.Destructive,
-            backdrop = backdrop,
-        )
-    } else if (itemToDeleteTarget != null) {
-        val targetItem = itemToDeleteTarget
-        AlertDialog(
-            onDismissRequest = { itemToDelete = null },
-            title = {
-                Text(
-                    text = stringResource(Res.string.group_item_delete_confirm_title),
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(text = stringResource(Res.string.group_item_delete_confirm_message, targetItem.name))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteSimulationItem(targetItem)
-                        itemToDelete = null
-                    }
-                ) {
-                    Text(
-                        text = stringResource(Res.string.delete),
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { itemToDelete = null }) {
-                    Text(text = stringResource(Res.string.cancel))
-                }
+    GlassConfirmDialog(
+        show = itemToDeleteTarget != null,
+        title = stringResource(Res.string.group_item_delete_confirm_title),
+        summary = itemToDeleteTarget?.name?.let {
+            stringResource(Res.string.group_item_delete_confirm_message, it)
+        },
+        cancelLabel = stringResource(Res.string.cancel),
+        confirmLabel = stringResource(Res.string.delete),
+        onDismissRequest = { itemToDelete = null },
+        onConfirm = {
+            if (itemToDeleteTarget != null) {
+                viewModel.deleteSimulationItem(itemToDeleteTarget)
+                itemToDelete = null
             }
-        )
-    }
+        },
+        confirmRole = GlassDialogButtonRole.Destructive,
+        backdrop = backdrop,
+    )
 
     AddAssignmentDialog(
         groupName = group.name,
@@ -265,7 +190,7 @@ fun SimulationGroupDetailScreen(
             viewModel.addPlaceholderItemToGroup(group.id, name, initialScore)
             showAddAssignmentDialog = false
         },
-        themeStyle = themeStyle,
+
         show = showAddAssignmentDialog,
         backdrop = backdrop,
     )
@@ -285,7 +210,7 @@ fun SimulationGroupDetailScreen(
                 selectedItemForLink = null
             }
         },
-        themeStyle = themeStyle,
+
         show = selectedItemForLink != null,
         backdrop = backdrop,
     )
@@ -295,293 +220,82 @@ fun SimulationGroupDetailScreen(
     val contributionPts = (groupModel.groupAverage * (group.weightPercentage / 100f))
     val formattedContribution = ((contributionPts * 10f).roundToInt() / 10f).toString()
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
+    val scrollBehavior = MiuixScrollBehavior()
 
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = group.name,
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        },
-                        actions = {
-                            GlassIconButton(
-                                onClick = { showEditDialog = true },
-                                backdrop = backdrop
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Edit,
-                                    contentDescription = stringResource(Res.string.cd_edit),
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            GlassIconButton(
-                                onClick = { showDeleteConfirmDialog = true },
-                                backdrop = backdrop
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.DeleteOutline,
-                                    contentDescription = stringResource(Res.string.delete),
-                                    tint = MiuixTheme.colorScheme.error,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = innerPadding,
-                extraTop = 8.dp,
-                extraStart = 0.dp,
-                extraEnd = 0.dp,
-                extraBottom = 24.dp
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(MiuixTheme.colorScheme.surface)
-                    .miuixBackdropModifier(backdrop)
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
             ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    // Header de Métricas del Grupo
-                    item {
-                        Card(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                            insideMargin = PaddingValues(16.dp)
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = stringResource(Res.string.group_detail_weight_badge, weightPct),
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MiuixTheme.colorScheme.primary
-                                    )
-                                    Text(
-                                        text = "${items.size} entregables",
-                                        fontSize = 12.sp,
-                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                    )
-                                }
-
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                                            .padding(12.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(Res.string.group_detail_avg_label),
-                                            fontSize = 11.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                        Text(
-                                            text = "$formattedAvg / 20",
-                                            fontSize = 22.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MiuixTheme.colorScheme.primary
-                                        )
-                                    }
-
-                                    Column(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(12.dp))
-                                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                                            .padding(12.dp)
-                                    ) {
-                                        Text(
-                                            text = stringResource(Res.string.group_detail_contribution_label),
-                                            fontSize = 11.sp,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                        Text(
-                                            text = "+$formattedContribution pts",
-                                            fontSize = 22.sp,
-                                            fontWeight = FontWeight.Bold,
-                                            color = MiuixTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-
-                    // Título de Sección y Botón Agregar Entregable
-                    item {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SmallTitle(text = stringResource(Res.string.group_detail_items_header))
-                            top.yukonga.miuix.kmp.basic.TextButton(
-                                text = stringResource(Res.string.group_detail_add_item),
-                                onClick = { showAddAssignmentDialog = true },
-                                colors = ButtonDefaults.textButtonColorsPrimary()
-                            )
-                        }
-                    }
-
-                    // Lista de Entregables
-                    if (items.isEmpty()) {
-                        item {
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                                insideMargin = PaddingValues(24.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Assignment,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                        modifier = Modifier.size(36.dp)
-                                    )
-                                    Text(
-                                        text = "No hay entregables en este grupo",
-                                        fontSize = 14.sp,
-                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        items(items, key = { it.id }) { item ->
-                            GroupItemMiuixCard(
-                                item = item,
-                                onUpdateScore = { score -> viewModel.updateSimulationItemScore(item.id, score) },
-                                onLink = { selectedItemForLink = item },
-                                onDelete = { itemToDelete = item }
-                            )
-                        }
-                    }
-
-                    item {
-                        Spacer(Modifier.height(16.dp))
-                    }
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(
-                            top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
-                            bottom = 24.dp
-                        )
-                )
-            }
-        }
-    } else {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = group.name,
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
+                MiuixPageTopAppBar(
+                    title = group.name,
+                    scrollBehavior = scrollBehavior,
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+                        BackNavigationIcon(onClick = onBack)
                     },
                     actions = {
-                        IconButton(onClick = { showEditDialog = true }) {
+                        GlassIconButton(
+                            onClick = { showEditDialog = true },
+                            backdrop = backdrop
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.Edit,
                                 contentDescription = stringResource(Res.string.cd_edit),
-                                tint = MaterialTheme.colorScheme.onSurface
+                                tint = MiuixTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
-                        IconButton(onClick = { showDeleteConfirmDialog = true }) {
+                        GlassIconButton(
+                            onClick = { showDeleteConfirmDialog = true },
+                            backdrop = backdrop
+                        ) {
                             Icon(
                                 imageVector = Icons.Default.DeleteOutline,
                                 contentDescription = stringResource(Res.string.delete),
-                                tint = MaterialTheme.colorScheme.error
+                                tint = MiuixTheme.colorScheme.error,
+                                modifier = Modifier.size(20.dp)
                             )
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
+                    }
                 )
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
+            }
+        },
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = innerPadding,
+            extraTop = 8.dp,
+            extraStart = 0.dp,
+            extraEnd = 0.dp,
+            extraBottom = 24.dp
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MiuixTheme.colorScheme.surface)
+                .miuixBackdropModifier(backdrop)
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = 120.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // Métricas Header
+                // Header de Métricas del Grupo
                 item {
-                    ElevatedCard(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp)
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
+                        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                        insideMargin = PaddingValues(16.dp)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -589,14 +303,14 @@ fun SimulationGroupDetailScreen(
                             ) {
                                 Text(
                                     text = stringResource(Res.string.group_detail_weight_badge, weightPct),
-                                    style = MaterialTheme.typography.labelMedium,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MiuixTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = "${items.size} entregables",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    fontSize = 12.sp,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
                             }
 
@@ -608,19 +322,19 @@ fun SimulationGroupDetailScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
                                         .padding(12.dp)
-                                    ) {
+                                ) {
                                     Text(
                                         text = stringResource(Res.string.group_detail_avg_label),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        fontSize = 11.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                     Text(
                                         text = "$formattedAvg / 20",
-                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontSize = 22.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
+                                        color = MiuixTheme.colorScheme.primary
                                     )
                                 }
 
@@ -628,19 +342,19 @@ fun SimulationGroupDetailScreen(
                                     modifier = Modifier
                                         .weight(1f)
                                         .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
                                         .padding(12.dp)
                                 ) {
                                     Text(
                                         text = stringResource(Res.string.group_detail_contribution_label),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        fontSize = 11.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                     Text(
                                         text = "+$formattedContribution pts",
-                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontSize = 22.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MiuixTheme.colorScheme.onSurface
                                     )
                                 }
                             }
@@ -648,61 +362,56 @@ fun SimulationGroupDetailScreen(
                     }
                 }
 
-                // Header de Entregables
+                // Título de Sección y Botón Agregar Entregable
                 item {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = stringResource(Res.string.group_detail_items_header),
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        FilledTonalButton(
+                        SmallTitle(text = stringResource(Res.string.group_detail_items_header))
+                        top.yukonga.miuix.kmp.basic.TextButton(
+                            text = stringResource(Res.string.group_detail_add_item),
                             onClick = { showAddAssignmentDialog = true },
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.size(6.dp))
-                            Text(stringResource(Res.string.group_detail_add_item))
-                        }
+                            colors = ButtonDefaults.textButtonColorsPrimary()
+                        )
                     }
                 }
 
-                // Items
+                // Lista de Entregables
                 if (items.isEmpty()) {
                     item {
-                        ElevatedCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(16.dp)
+                        Card(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            insideMargin = PaddingValues(24.dp)
                         ) {
                             Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(28.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Assignment,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                     modifier = Modifier.size(36.dp)
                                 )
                                 Text(
                                     text = "No hay entregables en este grupo",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    fontSize = 14.sp,
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
                             }
                         }
                     }
                 } else {
                     items(items, key = { it.id }) { item ->
-                        GroupItemMaterialCard(
+                        GroupItemMiuixCard(
                             item = item,
                             onUpdateScore = { score -> viewModel.updateSimulationItemScore(item.id, score) },
                             onLink = { selectedItemForLink = item },
@@ -715,6 +424,16 @@ fun SimulationGroupDetailScreen(
                     Spacer(Modifier.height(16.dp))
                 }
             }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(
+                        top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 68.dp,
+                        bottom = 24.dp
+                    )
+            )
         }
     }
 }
@@ -827,118 +546,6 @@ private fun GroupItemMiuixCard(
                         imageVector = Icons.Default.DeleteOutline,
                         contentDescription = stringResource(Res.string.delete),
                         tint = MiuixTheme.colorScheme.error,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun GroupItemMaterialCard(
-    item: SimulationItem,
-    onUpdateScore: (Float) -> Unit,
-    onLink: () -> Unit,
-    onDelete: () -> Unit
-) {
-    var sliderValue by remember(item.simulatedScore) { mutableFloatStateOf(item.simulatedScore) }
-    val maxScore = item.maxScore.coerceAtLeast(1f)
-    val formattedScore = ((sliderValue * 10f).roundToInt() / 10f).toString()
-
-    ElevatedCard(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Row(
-                        modifier = Modifier.padding(top = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        if (item.canvasAssignmentId != null) {
-                            Text(
-                                text = stringResource(Res.string.group_item_linked_canvas),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        } else {
-                            Text(
-                                text = "Sin vincular a Canvas",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-
-                Text(
-                    text = "$formattedScore / ${maxScore.roundToInt()} pts",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            // Slider
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Slider(
-                    value = sliderValue,
-                    onValueChange = {
-                        val rounded = (it * 2f).roundToInt() / 2f
-                        sliderValue = rounded
-                        onUpdateScore(rounded)
-                    },
-                    valueRange = 0f..maxScore,
-                    modifier = Modifier.weight(1f)
-                )
-            }
-
-            // Acciones
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (item.canvasAssignmentId == null) {
-                    TextButton(onClick = onLink) {
-                        Icon(Icons.Default.Link, contentDescription = null, modifier = Modifier.size(14.dp))
-                        Spacer(Modifier.size(4.dp))
-                        Text(
-                            text = "Vincular",
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(
-                        imageVector = Icons.Default.DeleteOutline,
-                        contentDescription = stringResource(Res.string.delete),
-                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)
                     )
                 }

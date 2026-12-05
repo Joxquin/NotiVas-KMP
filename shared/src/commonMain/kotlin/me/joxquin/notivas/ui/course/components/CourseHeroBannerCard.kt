@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.dashboard.miuix.components.MiuixCourseCoverPlaceholder
@@ -44,28 +43,20 @@ fun CourseHeroBannerCard(
     avancePercentage: Int,
     completedModulesCount: Int,
     totalModulesCount: Int,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
 
-    val cardColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer
-    else MaterialTheme.colorScheme.surfaceContainer
+    val cardColor = MiuixTheme.colorScheme.surfaceContainer
 
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface
-    else MaterialTheme.colorScheme.onSurface
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
 
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary
-    else MaterialTheme.colorScheme.onSurfaceVariant
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.primary
+    val primaryColor = MiuixTheme.colorScheme.primary
 
-    val metricPillBg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh
-    else MaterialTheme.colorScheme.surfaceContainerHigh
+    val metricPillBg = MiuixTheme.colorScheme.surfaceContainerHigh
 
-    val borderColor = if (isMiuix) MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.5f)
-    else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+    val borderColor = MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.5f)
 
     val cardContent = @Composable {
         Box(
@@ -156,25 +147,13 @@ fun CourseHeroBannerCard(
         }
     }
 
-    if (isMiuix) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = cardColor),
-            insideMargin = PaddingValues(0.dp),
-            pressFeedbackType = PressFeedbackType.None
-        ) {
-            cardContent()
-        }
-    } else {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp))
-                .background(cardColor)
-                .border(1.dp, borderColor, RoundedCornerShape(24.dp))
-        ) {
-            cardContent()
-        }
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = cardColor),
+        insideMargin = PaddingValues(0.dp),
+        pressFeedbackType = PressFeedbackType.None
+    ) {
+        cardContent()
     }
 }
 

@@ -35,7 +35,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.CourseDetailSkeleton
 import me.joxquin.notivas.ui.components.miuix.BackNavigationIcon
@@ -63,7 +62,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @Composable
 fun CourseDetailScreen(
     viewModel: CourseDetailViewModel,
-    themeStyle: AppThemeStyle,
     onBack: () -> Unit,
     onNavigateToAssignmentDraft: (Long, String) -> Unit = { _, _ -> },
     onNavigateToForoDetail: (Long) -> Unit = {},
@@ -77,178 +75,68 @@ fun CourseDetailScreen(
     val uiState by viewModel.uiState.collectAsState()
     val uriHandler = LocalUriHandler.current
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-        val listState = rememberLazyListState()
-        val blurBackdrop = rememberMiuixBlurBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
+    val listState = rememberLazyListState()
+    val blurBackdrop = rememberMiuixBlurBackdrop()
 
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            modifier = modifier.fillMaxSize(),
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = blurBackdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = shortenCourseSubtitle(uiState.course?.name).ifBlank { stringResource(Res.string.course_detail_screen_title) },
-                        subtitle = (uiState.course?.courseCode ?: "").uppercase(),
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        },
-                        actions = {
-                            MiuixTopAppBarAction(
-                                onClick = { viewModel.loadCourseDetail(isRefresh = true) },
-                                backdrop = blurBackdrop
-                            ) {
-                                top.yukonga.miuix.kmp.basic.Icon(
-                                    imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
-                                    contentDescription = stringResource(Res.string.cd_refresh),
-                                    tint = MiuixTheme.colorScheme.onBackground
-                                )
-                            }
-                        }
-                    )
-                }
-            }
-        ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = innerPadding,
-                extraTop = 8.dp,
-                extraBottom = 24.dp
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .miuixBackdropModifier(blurBackdrop)
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = blurBackdrop,
+                scrollBehavior = scrollBehavior
             ) {
-                // Esqueleto con brillo mientras carga y fundido hacia el contenido real (antes, una rueda sola).
-                Crossfade(
-                    targetState = uiState.isLoading,
-                    animationSpec = tween(durationMillis = 320),
-                    label = "courseDetailMiuix"
-                ) { loading ->
-                    if (loading) {
-                        CourseDetailSkeleton(themeStyle = AppThemeStyle.MIUIX, contentPadding = contentPadding)
-                    } else Box(modifier = Modifier.fillMaxSize()) {
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = contentPadding,
-                            overscrollEffect = null,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .miuixPageScrollModifiers(scrollBehavior),
-                            verticalArrangement = Arrangement.spacedBy(18.dp)
-                        ) {
-                            // 1. Course Hero Banner Card
-                            item {
-                                CourseHeroBannerCard(
-                                    course = uiState.course,
-                                    departmentTag = uiState.departmentTag,
-                                    promedioFormatted = uiState.promedioFormatted,
-                                    avancePercentage = uiState.avancePercentage,
-                                    completedModulesCount = uiState.completedModulesCount,
-                                    totalModulesCount = uiState.totalModulesCount,
-                                    themeStyle = AppThemeStyle.MIUIX
-                                )
-                            }
-
-                            // 2. Preguntas rápidas al Copiloto sobre este curso
-                            item {
-                                CourseCopilotPromptCard(
-                                    courseName = uiState.course?.name.orEmpty(),
-                                    themeStyle = AppThemeStyle.MIUIX,
-                                    onAsk = onNavigateToCopilot
-                                )
-                            }
-
-                            // 3. Ruta de Aprendizaje (Tarjeta única interactiva con semana activa incrustada)
-                            item {
-                                CourseLearningRoadmapCard(
-                                    activeModule = uiState.activeModule ?: uiState.modules.firstOrNull(),
-                                    totalModulesCount = uiState.totalModulesCount,
-                                    themeStyle = AppThemeStyle.MIUIX,
-                                    onClick = onNavigateToAllModules,
-                                    onItemClick = { item ->
-                                        viewModel.openItem(
-                                            item = item,
-                                            uriHandler = uriHandler,
-                                            onNavigateToAssignmentDraft = onNavigateToAssignmentDraft,
-                                            onNavigateToForoDetail = onNavigateToForoDetail
-                                        )
-                                    }
-                                )
-                            }
-                        }
-
-                        VerticalScrollBar(
-                            adapter = rememberScrollBarAdapter(listState),
-                            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                            trackPadding = contentPadding
-                        )
-                    }
-                }
-            }
-        }
-    } else {
-        // ─── ARQUITECTURA MATERIAL DESIGN 3 ──────────────────────────────────
-        Scaffold(
-            modifier = modifier.fillMaxSize(),
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = shortenCourseSubtitle(uiState.course?.name).ifBlank { stringResource(Res.string.course_detail_screen_title) },
-                            fontSize = 18.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    },
+                MiuixPageTopAppBar(
+                    title = shortenCourseSubtitle(uiState.course?.name).ifBlank { stringResource(Res.string.course_detail_screen_title) },
+                    subtitle = (uiState.course?.courseCode ?: "").uppercase(),
+                    scrollBehavior = scrollBehavior,
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
+                        BackNavigationIcon(onClick = onBack)
                     },
                     actions = {
-                        IconButton(onClick = { viewModel.loadCourseDetail(isRefresh = true) }) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
+                        MiuixTopAppBarAction(
+                            onClick = { viewModel.loadCourseDetail(isRefresh = true) },
+                            backdrop = blurBackdrop
+                        ) {
+                            top.yukonga.miuix.kmp.basic.Icon(
+                                imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                 contentDescription = stringResource(Res.string.cd_refresh),
-                                tint = MaterialTheme.colorScheme.onSurface
+                                tint = MiuixTheme.colorScheme.onBackground
                             )
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
+                    }
                 )
-            },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) { paddingValues ->
-            val listPadding = PaddingValues(
-                top = paddingValues.calculateTopPadding() + 8.dp,
-                bottom = paddingValues.calculateBottomPadding() + 24.dp,
-                start = 16.dp,
-                end = 16.dp
-            )
+            }
+        }
+    ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = innerPadding,
+            extraTop = 8.dp,
+            extraBottom = 24.dp
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropModifier(blurBackdrop)
+        ) {
+            // Esqueleto con brillo mientras carga y fundido hacia el contenido real (antes, una rueda sola).
             Crossfade(
                 targetState = uiState.isLoading,
                 animationSpec = tween(durationMillis = 320),
-                label = "courseDetailMaterial"
+                label = "courseDetailMiuix"
             ) { loading ->
                 if (loading) {
-                    CourseDetailSkeleton(themeStyle = AppThemeStyle.MATERIAL, contentPadding = listPadding)
-                } else {
+                    CourseDetailSkeleton(contentPadding = contentPadding)
+                } else Box(modifier = Modifier.fillMaxSize()) {
                     LazyColumn(
-                        contentPadding = listPadding,
-                        modifier = Modifier.fillMaxSize(),
+                        state = listState,
+                        contentPadding = contentPadding,
+                        overscrollEffect = null,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .miuixPageScrollModifiers(scrollBehavior),
                         verticalArrangement = Arrangement.spacedBy(18.dp)
                     ) {
                         // 1. Course Hero Banner Card
@@ -260,7 +148,7 @@ fun CourseDetailScreen(
                                 avancePercentage = uiState.avancePercentage,
                                 completedModulesCount = uiState.completedModulesCount,
                                 totalModulesCount = uiState.totalModulesCount,
-                                themeStyle = AppThemeStyle.MATERIAL
+
                             )
                         }
 
@@ -268,7 +156,7 @@ fun CourseDetailScreen(
                         item {
                             CourseCopilotPromptCard(
                                 courseName = uiState.course?.name.orEmpty(),
-                                themeStyle = AppThemeStyle.MATERIAL,
+
                                 onAsk = onNavigateToCopilot
                             )
                         }
@@ -278,7 +166,7 @@ fun CourseDetailScreen(
                             CourseLearningRoadmapCard(
                                 activeModule = uiState.activeModule ?: uiState.modules.firstOrNull(),
                                 totalModulesCount = uiState.totalModulesCount,
-                                themeStyle = AppThemeStyle.MATERIAL,
+
                                 onClick = onNavigateToAllModules,
                                 onItemClick = { item ->
                                     viewModel.openItem(
@@ -291,6 +179,12 @@ fun CourseDetailScreen(
                             )
                         }
                     }
+
+                    VerticalScrollBar(
+                        adapter = rememberScrollBarAdapter(listState),
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                        trackPadding = contentPadding
+                    )
                 }
             }
         }

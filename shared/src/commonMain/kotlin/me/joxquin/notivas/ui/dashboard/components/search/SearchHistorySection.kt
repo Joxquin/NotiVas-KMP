@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.search_clear_history
 import me.joxquin.notivas.shared.resources.search_copilot_card_subtitle
@@ -66,14 +65,12 @@ fun SearchHistorySection(
     onRemoveQuery: (String) -> Unit,
     onClearHistory: () -> Unit,
     onAskAi: () -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val containerHigh = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val containerHigh = MiuixTheme.colorScheme.surfaceContainerHigh
 
     Column(
         modifier = modifier
@@ -89,18 +86,10 @@ fun SearchHistorySection(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isMiuix) {
-                        SmallTitle(
-                            text = stringResource(Res.string.search_recent_title).uppercase(),
-                            modifier = Modifier.padding(start = 2.dp)
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(Res.string.search_recent_title),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = onSurfaceColor
-                        )
-                    }
+                    SmallTitle(
+                        text = stringResource(Res.string.search_recent_title).uppercase(),
+                        modifier = Modifier.padding(start = 2.dp)
+                    )
 
                     Text(
                         text = stringResource(Res.string.search_clear_history),
@@ -122,7 +111,6 @@ fun SearchHistorySection(
                         SearchChip(
                             text = term,
                             leadingIcon = Icons.Default.History,
-                            isMiuix = isMiuix,
                             onClick = { onSelectQuery(term) },
                             onDelete = { onRemoveQuery(term) }
                         )
@@ -132,105 +120,54 @@ fun SearchHistorySection(
         }
 
         // ─── 2. Acceso Directo Copilot IA ────────────────────────────────────
-        if (isMiuix) {
-            MiuixCard(
-                modifier = Modifier.fillMaxWidth(),
-                colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                insideMargin = androidx.compose.foundation.layout.PaddingValues(14.dp),
-                pressFeedbackType = PressFeedbackType.Sink,
-                onClick = onAskAi
+        MiuixCard(
+            modifier = Modifier.fillMaxWidth(),
+            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+            insideMargin = androidx.compose.foundation.layout.PaddingValues(14.dp),
+            pressFeedbackType = PressFeedbackType.Sink,
+            onClick = onAskAi
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Box(
+                    modifier = Modifier
+                        .size(36.dp)
+                        .squircleSurface(
+                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                            cornerRadius = 10.dp
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                cornerRadius = 10.dp
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = primaryColor,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.search_copilot_card_title),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = onSurfaceColor
-                        )
-                        Text(
-                            text = stringResource(Res.string.search_copilot_card_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = onVariantColor
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.AutoAwesome,
+                        contentDescription = null,
+                        tint = primaryColor,
+                        modifier = Modifier.size(18.dp)
+                    )
                 }
-            }
-        } else {
-            Card(
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onAskAi)
-            ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(Res.string.search_copilot_card_title),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = onSurfaceColor
-                        )
-                        Text(
-                            text = stringResource(Res.string.search_copilot_card_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = onVariantColor
-                        )
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(Res.string.search_copilot_card_title),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        color = onSurfaceColor
+                    )
+                    Text(
+                        text = stringResource(Res.string.search_copilot_card_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = onVariantColor
+                    )
                 }
             }
         }
 
         // ─── 3. Sugerencias Rápidas y Filtros ─────────────────────────────────
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (isMiuix) {
-                SmallTitle(
-                    text = stringResource(Res.string.search_quick_suggestions).uppercase(),
-                    modifier = Modifier.padding(start = 2.dp)
-                )
-            } else {
-                Text(
-                    text = stringResource(Res.string.search_quick_suggestions),
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                    color = onSurfaceColor
-                )
-            }
+            SmallTitle(
+                text = stringResource(Res.string.search_quick_suggestions).uppercase(),
+                modifier = Modifier.padding(start = 2.dp)
+            )
 
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -240,31 +177,26 @@ fun SearchHistorySection(
                 QuickFilterChip(
                     label = stringResource(Res.string.search_filter_pending_tasks),
                     icon = Icons.Outlined.Assignment,
-                    isMiuix = isMiuix,
                     onClick = { onSelectQuery("tarea") }
                 )
                 QuickFilterChip(
                     label = stringResource(Res.string.search_filter_term_courses),
                     icon = Icons.Outlined.School,
-                    isMiuix = isMiuix,
                     onClick = { onSelectQuery("curso") }
                 )
                 QuickFilterChip(
                     label = stringResource(Res.string.search_quick_filter_forums),
                     icon = Icons.Default.Forum,
-                    isMiuix = isMiuix,
                     onClick = { onSelectQuery("foro") }
                 )
                 QuickFilterChip(
                     label = stringResource(Res.string.search_quick_filter_materials),
                     icon = Icons.Outlined.Description,
-                    isMiuix = isMiuix,
                     onClick = { onSelectQuery("semana") }
                 )
                 QuickFilterChip(
                     label = stringResource(Res.string.search_filter_labs),
                     icon = Icons.Outlined.Assignment,
-                    isMiuix = isMiuix,
                     onClick = { onSelectQuery("laboratorio") }
                 )
             }
@@ -276,13 +208,12 @@ fun SearchHistorySection(
 private fun SearchChip(
     text: String,
     leadingIcon: ImageVector,
-    isMiuix: Boolean,
     onClick: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
-    val contentColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val variantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+    val containerColor = MiuixTheme.colorScheme.surfaceContainerHigh
+    val contentColor = MiuixTheme.colorScheme.onSurface
+    val variantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
     Surface(
         shape = RoundedCornerShape(9999.dp),
@@ -329,12 +260,11 @@ private fun SearchChip(
 private fun QuickFilterChip(
     label: String,
     icon: ImageVector,
-    isMiuix: Boolean,
     onClick: () -> Unit
 ) {
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow
-    val contentColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+    val containerColor = MiuixTheme.colorScheme.surfaceContainer
+    val contentColor = MiuixTheme.colorScheme.onSurface
+    val primaryColor = MiuixTheme.colorScheme.primary
 
     Surface(
         shape = RoundedCornerShape(12.dp),

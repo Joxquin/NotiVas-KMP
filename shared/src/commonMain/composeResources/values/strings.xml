@@ -22,7 +22,6 @@
     <string name="cd_configure">Set up</string>
     <string name="cd_copy_formula">Copy formula</string>
     <string name="cd_copy_message">Copy message</string>
-    <string name="cd_expand">Expand</string>
     <string name="cd_edit">Edit</string>
     <string name="cd_connection_error">Connection error</string>
     <string name="cd_formula">Formula</string>
@@ -39,7 +38,6 @@
     <string name="copilot_regenerate">Regenerate</string>
     <string name="copilot_disclaimer">NotiVas Copilot is an AI and can make mistakes.</string>
     <string name="copilot_sources_canvas_format">Canvas LMS sources (%1$d)</string>
-    <string name="copilot_sources_consulted_format">Sources consulted (%1$d)</string>
     <string name="copilot_chip_web_label">Search the web</string>
     <string name="copilot_chip_web_prompt">Search the web for academic sources and recent articles on this topic for my report.</string>
     <string name="copilot_chip_papers_label">Find theses and papers</string>
@@ -88,18 +86,8 @@
 
     <!-- Visual System & Themes -->
     <string name="settings_theme_section_title">VISUAL SYSTEM AND THEMES</string>
-    <string name="settings_theme_title">Design Style</string>
-    <string name="settings_theme_summary">Active visual experience</string>
-    <string name="settings_theme_dialog_title">Design Style</string>
-    <string name="settings_theme_dialog_desc">Select the UI visual engine and tokens for the application:</string>
-    <string name="theme_material">Material Design 3</string>
-    <string name="theme_material_desc">Expressive M3 tokens &amp; Monet dynamic palette</string>
-    <string name="theme_miuix">HyperOS Miuix</string>
-    <string name="theme_miuix_desc">Xiaomi HyperOS Miuix components, Squircle &amp; Glass</string>
-    <string name="theme_miuix_unsupported_hint">Requires Android 13 or higher</string>
     <string name="dynamic_color_title">Dynamic color (Monet)</string>
     <string name="dynamic_color_summary_on">Adaptive palette from wallpaper</string>
-    <string name="dynamic_color_summary_off">Default Stitch palette</string>
 
     <!-- Notifications -->
     <string name="settings_notif_section_title">NOTIFICATIONS &amp; REMINDERS</string>
@@ -230,7 +218,6 @@
     <string name="hero_status_no_data">No grades yet</string>
 
     <!-- Forums / Foros -->
-    <string name="foros_title">Academic Forums</string>
     <string name="foros_subtitle_format">Canvas LMS • %1$d active</string>
     <string name="foros_loading">Loading academic forums from Canvas LMS...</string>
     <string name="foro_detail_title">Forum Detail</string>
@@ -261,9 +248,7 @@
     <string name="copilot_title">Copilot AI</string>
     <string name="copilot_new_chat">New Chat</string>
     <string name="copilot_history_title">Chat History</string>
-    <string name="copilot_input_placeholder">Ask anything about your courses, homework, or schedule...</string>
     <string name="copilot_send">Send</string>
-    <string name="copilot_hero_subtitle">Your AI academic copilot with direct Canvas LMS context</string>
     <string name="copilot_error_overloaded">The %1$s AI is overloaded right now. Wait a few seconds and tap Regenerate.</string>
     <string name="copilot_error_rate_limited">Your %1$s key hit its usage limit. Wait a minute or check your quota.</string>
     <string name="copilot_error_timeout">The AI took too long to answer. Tap Regenerate to try again.</string>
@@ -337,9 +322,6 @@
     <string name="bento_archived_count">%1$d Archived</string>
 
     <!-- Utilidades Settings Submenu -->
-    <string name="groups_menu_import_catalog">Import from official catalog</string>
-    <string name="groups_menu_import_json">Import JSON file (Storage)</string>
-    <string name="groups_menu_export_json">Export JSON file (Storage)</string>
     <string name="groups_menu_reset_groups">Reset all groups</string>
 
     <!-- Copilot extras -->
@@ -347,7 +329,6 @@
     <string name="copilot_courses_synced">%1$d synced courses</string>
     <string name="copilot_hero_description">University assistant live-connected to your Canvas LMS assignments, rubrics, and grade simulator.</string>
     <string name="copilot_suggestions_header">QUICK SUGGESTIONS</string>
-    <string name="copilot_suggestions_label">Suggestions</string>
     <string name="copilot_suggestion_urgent_q">What tasks are due for submission this week?</string>
     <string name="copilot_suggestion_rubrics_q">What are the requirements and rubrics for my next assignment?</string>
     <string name="copilot_suggestion_final_exam_q">What score do I need on the final exam to pass my courses?</string>
@@ -390,19 +371,15 @@
     <string name="course_up_to_date">On track</string>
 
     <!-- Additional Copilot Strings -->
-    <string name="copilot_topbar_title">Academic Copilot</string>
-    <string name="copilot_topbar_subtitle">AI Assistant for your courses</string>
     <string name="copilot_warning_disabled_title">Copilot Disabled</string>
     <string name="copilot_warning_disabled_desc">Enable NotiVas Copilot in Settings</string>
     <string name="copilot_warning_apikey_title">API Key Required</string>
     <string name="copilot_warning_apikey_desc">Configure your OpenRouter Key in Settings</string>
     <string name="copilot_warning_btn_settings">Settings</string>
     <string name="copilot_input_placeholder_miuix">Ask Copilot or use @course...</string>
-    <string name="copilot_mention_course">Mention course</string>
 
     <!-- Foros Filter Bottom Sheet & Sort Options -->
     <string name="foros_filter_sheet_title">Filters &amp; Sorting</string>
-    <string name="foros_filter_sheet_subtitle">Customize your forum discussions list</string>
     <string name="foros_filter_section_category">Category &amp; Status</string>
     <string name="foros_filter_section_subject">Filter by Subject</string>
     <string name="foros_filter_selected_course">Selected Course</string>

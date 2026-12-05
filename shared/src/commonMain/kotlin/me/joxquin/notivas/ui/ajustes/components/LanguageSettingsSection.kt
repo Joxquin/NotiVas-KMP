@@ -34,7 +34,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.joxquin.notivas.data.local.AppLanguage
-import me.joxquin.notivas.data.local.AppThemeStyle
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.settings_language_section_title
@@ -59,7 +58,6 @@ import me.joxquin.notivas.shared.resources.*
 fun LanguageSettingsSection(
     appLanguage: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
     modifier: Modifier = Modifier
 ) {
@@ -184,133 +182,24 @@ fun LanguageSettingsSection(
         )
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Column(modifier = modifier.fillMaxWidth()) {
-            SmallTitle(text = stringResource(Res.string.settings_language_section_title))
-            MiuixCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp)
-            ) {
-                GlassDropdownPreference(
-                    title = stringResource(Res.string.settings_language_title),
-                    summary = currentLanguageLabel,
-                    items = languageOptions.map { languageLabels[it] ?: it.displayName },
-                    selectedIndex = selectedLanguageIndex,
-                    onSelectedIndexChange = { index ->
-                        val newLang = languageOptions[index]
-                        onLanguageChange(newLang)
-                    },
-                    backdrop = backdrop
-                )
-            }
-        }
-    } else {
-        Card(
-            shape = RoundedCornerShape(26.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            ),
-            modifier = modifier
+    Column(modifier = modifier.fillMaxWidth()) {
+        SmallTitle(text = stringResource(Res.string.settings_language_section_title))
+        MiuixCard(
+            modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 6.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Header
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(bottom = 4.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Language,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Text(
-                        text = stringResource(Res.string.settings_language_title),
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
-                // Selector de Idioma (Fila clickeable tipo preferencia Material)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { showMaterialLanguageDialog = true }
-                        .padding(vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            modifier = Modifier.size(40.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Default.Translate,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.Center
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.settings_language_title),
-                                style = MaterialTheme.typography.bodyLarge.copy(
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = currentLanguageLabel,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.padding(start = 8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.change),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.SemiBold
-                            ),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
-                    }
-                }
-            }
+            GlassDropdownPreference(
+                title = stringResource(Res.string.settings_language_title),
+                summary = currentLanguageLabel,
+                items = languageOptions.map { languageLabels[it] ?: it.displayName },
+                selectedIndex = selectedLanguageIndex,
+                onSelectedIndexChange = { index ->
+                    val newLang = languageOptions[index]
+                    onLanguageChange(newLang)
+                },
+                backdrop = backdrop
+            )
         }
     }
 }

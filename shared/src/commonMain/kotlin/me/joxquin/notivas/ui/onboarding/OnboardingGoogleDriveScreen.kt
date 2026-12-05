@@ -57,7 +57,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material.icons.outlined.Sync
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.close
 import me.joxquin.notivas.shared.resources.drive_auth_error_title
@@ -97,7 +96,6 @@ fun OnboardingGoogleDriveScreen(
     onBack: () -> Unit,
     onSaveGoogleAuth: (accessToken: String, refreshToken: String?, userEmail: String?) -> Unit,
     modifier: Modifier = Modifier,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL
 ) {
     var connectedEmail by remember { mutableStateOf<String?>(null) }
     var authErrorMsg by remember { mutableStateOf<String?>(null) }
@@ -326,137 +324,59 @@ fun OnboardingGoogleDriveScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = showSkipWarningDialog,
-            backdrop = null,
-            title = stringResource(Res.string.onboarding_skip_dialog_title),
-            summary = stringResource(Res.string.onboarding_skip_dialog_desc),
-            onDismissRequest = { showSkipWarningDialog = false },
-        ) {
-            GlassDialogActions {
-                GlassDialogButton(
-                    onClick = {
-                        if (showSkipWarningDialog) {
-                            showSkipWarningDialog = false
-                            onFinish()
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Primary,
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.onboarding_skip_dialog_btn_confirm),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
-                GlassDialogButton(
-                    onClick = { showSkipWarningDialog = false },
-                    modifier = Modifier.weight(1f),
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.onboarding_skip_dialog_btn_cancel),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
+    GlassDialog(
+        show = showSkipWarningDialog,
+        backdrop = null,
+        title = stringResource(Res.string.onboarding_skip_dialog_title),
+        summary = stringResource(Res.string.onboarding_skip_dialog_desc),
+        onDismissRequest = { showSkipWarningDialog = false },
+    ) {
+        GlassDialogActions {
+            GlassDialogButton(
+                onClick = {
+                    if (showSkipWarningDialog) {
+                        showSkipWarningDialog = false
+                        onFinish()
+                    }
+                },
+                modifier = Modifier.weight(1f),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.onboarding_skip_dialog_btn_confirm),
+                    style = MiuixTheme.textStyles.button,
+                )
+            }
+            GlassDialogButton(
+                onClick = { showSkipWarningDialog = false },
+                modifier = Modifier.weight(1f),
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.onboarding_skip_dialog_btn_cancel),
+                    style = MiuixTheme.textStyles.button,
+                )
             }
         }
+    }
 
-        GlassDialog(
-            show = authErrorMsg != null,
-            backdrop = null,
-            title = stringResource(Res.string.drive_auth_error_title),
-            summary = authErrorMsg,
-            onDismissRequest = { authErrorMsg = null },
-        ) {
-            GlassDialogActions {
-                GlassDialogButton(
-                    onClick = { authErrorMsg = null },
-                    modifier = Modifier.weight(1f),
-                    role = GlassDialogButtonRole.Primary,
-                ) {
-                    MiuixText(
-                        text = stringResource(Res.string.close),
-                        style = MiuixTheme.textStyles.button,
-                    )
-                }
+    GlassDialog(
+        show = authErrorMsg != null,
+        backdrop = null,
+        title = stringResource(Res.string.drive_auth_error_title),
+        summary = authErrorMsg,
+        onDismissRequest = { authErrorMsg = null },
+    ) {
+        GlassDialogActions {
+            GlassDialogButton(
+                onClick = { authErrorMsg = null },
+                modifier = Modifier.weight(1f),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                MiuixText(
+                    text = stringResource(Res.string.close),
+                    style = MiuixTheme.textStyles.button,
+                )
             }
-        }
-    } else {
-        // Diálogo informativo sobre el modo de funcionamiento sin cuenta vinculada
-        if (showSkipWarningDialog) {
-            AlertDialog(
-                onDismissRequest = { showSkipWarningDialog = false },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.CloudOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_skip_dialog_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_skip_dialog_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                confirmButton = {
-                    Button(
-                        onClick = {
-                            showSkipWarningDialog = false
-                            onFinish()
-                        }
-                    ) {
-                        Text(stringResource(Res.string.onboarding_skip_dialog_btn_confirm))
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { showSkipWarningDialog = false }
-                    ) {
-                        Text(stringResource(Res.string.onboarding_skip_dialog_btn_cancel))
-                    }
-                }
-            )
-        }
-
-        if (authErrorMsg != null) {
-            AlertDialog(
-                onDismissRequest = { authErrorMsg = null },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Default.CloudOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.drive_auth_error_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                },
-                text = {
-                    Text(
-                        text = authErrorMsg ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                confirmButton = {
-                    TextButton(onClick = { authErrorMsg = null }) {
-                        Text(stringResource(Res.string.close))
-                    }
-                }
-            )
         }
     }
 }

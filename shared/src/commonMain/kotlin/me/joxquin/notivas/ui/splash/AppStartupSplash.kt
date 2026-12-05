@@ -35,7 +35,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.ui.components.brand.NotiVasBrandLogo
 import me.joxquin.notivas.ui.components.brand.NotiVasOutlineLogo
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -59,23 +58,13 @@ private enum class SplashPhase {
  */
 @Composable
 fun AppStartupSplash(
-    themeStyle: AppThemeStyle,
     isDataReady: Boolean,
     onSplashFinished: () -> Unit,
     targetLogoBounds: Rect? = null,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val backgroundColor = if (isMiuix) {
-        MiuixTheme.colorScheme.surface
-    } else {
-        MaterialTheme.colorScheme.surface
-    }
-    val primaryColor = if (isMiuix) {
-        MiuixTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    val backgroundColor = MiuixTheme.colorScheme.surface
+    val primaryColor = MiuixTheme.colorScheme.primary
 
     var phase by remember { mutableStateOf(SplashPhase.HOLD) }
 
@@ -190,8 +179,8 @@ fun AppStartupSplash(
         val finalScaleTarget = targetLogoSizePx / startLogoSizePx
 
         // Fallbacks deterministas en caso de que la medición aún no haya emitido
-        val fallbackTargetX = with(density) { (if (isMiuix) 28.dp else 36.dp).toPx() }
-        val fallbackTargetY = statusBarTopPx + with(density) { (if (isMiuix) 44.dp else 32.dp).toPx() }
+        val fallbackTargetX = with(density) { (28.dp).toPx() }
+        val fallbackTargetY = statusBarTopPx + with(density) { (44.dp).toPx() }
 
         // Destino medido exactamente en ventana a partir del TopAppBar
         val measuredTargetX = targetLogoBounds?.center?.x ?: fallbackTargetX

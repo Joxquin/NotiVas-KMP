@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.session_expired_banner_action
 import me.joxquin.notivas.shared.resources.session_expired_banner_desc
@@ -42,7 +41,6 @@ import me.joxquin.notivas.util.DateTimeUtil
 @Composable
 fun SessionExpiredBanner(
     onReconnect: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     modifier: Modifier = Modifier,
     title: String? = null,
     description: String? = null
@@ -50,99 +48,45 @@ fun SessionExpiredBanner(
     // Por defecto avisa de sesion vencida; con title/description sirve para avisar antes del vencimiento.
     val bannerTitle = title ?: stringResource(Res.string.session_expired_banner_title)
     val bannerDescription = description ?: stringResource(Res.string.session_expired_banner_desc)
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer),
-            insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            onClick = onReconnect
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer),
+        insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        onClick = onReconnect
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MiuixTheme.colorScheme.error,
-                    modifier = Modifier.size(24.dp)
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+                tint = MiuixTheme.colorScheme.error,
+                modifier = Modifier.size(24.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                MiuixText(
+                    text = bannerTitle,
+                    style = MiuixTheme.textStyles.title2,
+                    color = MiuixTheme.colorScheme.onErrorContainer
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    MiuixText(
-                        text = bannerTitle,
-                        style = MiuixTheme.textStyles.title2,
-                        color = MiuixTheme.colorScheme.onErrorContainer
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    MiuixText(
-                        text = bannerDescription,
-                        style = MiuixTheme.textStyles.body2,
-                        color = MiuixTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                MiuixTextButton(
-                    text = stringResource(Res.string.session_expired_banner_action),
-                    onClick = onReconnect,
-                    colors = MiuixButtonDefaults.textButtonColors(
-                        color = MiuixTheme.colorScheme.error,
-                        textColor = MiuixTheme.colorScheme.onErrorContainer
-                    )
+                Spacer(modifier = Modifier.height(2.dp))
+                MiuixText(
+                    text = bannerDescription,
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
                 )
             }
-        }
-    } else {
-        Surface(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .clickable(onClick = onReconnect),
-            shape = RoundedCornerShape(16.dp),
-            color = MaterialTheme.colorScheme.errorContainer,
-            contentColor = MaterialTheme.colorScheme.onErrorContainer
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(24.dp)
+            Spacer(modifier = Modifier.width(8.dp))
+            MiuixTextButton(
+                text = stringResource(Res.string.session_expired_banner_action),
+                onClick = onReconnect,
+                colors = MiuixButtonDefaults.textButtonColors(
+                    color = MiuixTheme.colorScheme.error,
+                    textColor = MiuixTheme.colorScheme.onErrorContainer
                 )
-                Spacer(modifier = Modifier.width(12.dp))
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = bannerTitle,
-                        style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onErrorContainer
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = bannerDescription,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f)
-                    )
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-                FilledTonalButton(
-                    onClick = onReconnect,
-                    colors = ButtonDefaults.filledTonalButtonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = stringResource(Res.string.session_expired_banner_action),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                }
-            }
+            )
         }
     }
 }

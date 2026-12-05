@@ -49,7 +49,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.back
 import me.joxquin.notivas.shared.resources.licenses_close
@@ -94,7 +93,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AjustesLicensesScreen(
-    themeStyle: AppThemeStyle,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     lazyListState: LazyListState = rememberLazyListState()
@@ -141,182 +139,106 @@ fun AjustesLicensesScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-        val isWideScreen = LocalIsWideScreen.current
+    val scrollBehavior = MiuixScrollBehavior()
+    val isWideScreen = LocalIsWideScreen.current
 
-        MiuixScaffold(
-            popupHost = {},
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = title,
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = paddingValues,
-                extraTop = 8.dp,
-                extraStart = 0.dp,
-                extraEnd = 0.dp,
-                extraBottom = if (isWideScreen) 24.dp else 32.dp
-            )
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = lazyListState,
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixBackdropModifier(backdrop)
-                        .miuixPageScrollModifiers(scrollBehavior)
-                ) {
-                    item {
-                        SmallTitle(text = stringResource(Res.string.licenses_app_section))
+    MiuixScaffold(
+        popupHost = {},
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
+            ) {
+                MiuixPageTopAppBar(
+                    title = title,
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        BackNavigationIcon(onClick = onBack)
                     }
-
-                    groupedCardItems(
-                        keyPrefix = "license_app",
-                        items = listOf(
-                            CardItem("app") {
-                                ArrowPreference(
-                                    title = stringResource(appEntry.nameRes),
-                                    summary = licenseSummaryText(appEntry.version, appEntry.kind),
-                                    onClick = { openLicense(appEntry) }
-                                )
-                            }
-                        )
-                    )
-
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        SmallTitle(text = stringResource(Res.string.licenses_open_source_section))
-                    }
-
-                    openSourceLicenseSections.forEach { section ->
-                        item {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            SmallTitle(text = stringResource(section.category.titleRes))
-                        }
-
-                        groupedCardItems(
-                            keyPrefix = "license_${section.category.name}",
-                            items = section.entries.mapIndexed { index, entry ->
-                                CardItem("${index}_${entry.url}") {
-                                    ArrowPreference(
-                                        title = stringResource(entry.nameRes),
-                                        summary = licenseSummaryText(entry.version, entry.kind),
-                                        onClick = { openLicense(entry) }
-                                    )
-                                }
-                            }
-                        )
-                    }
-
-                    item {
-                        Spacer(modifier = Modifier.height(16.dp))
-                        MiuixText(
-                            text = stringResource(Res.string.licenses_footer_note),
-                            fontSize = 12.sp,
-                            lineHeight = 17.sp,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                        )
-                    }
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight(),
-                    trackPadding = contentPadding
                 )
             }
-        }
-    } else {
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleLarge
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                )
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
+        },
+        modifier = modifier.fillMaxSize()
+    ) { paddingValues ->
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = paddingValues,
+            extraTop = 8.dp,
+            extraStart = 0.dp,
+            extraEnd = 0.dp,
+            extraBottom = if (isWideScreen) 24.dp else 32.dp
+        )
+
+        Box(modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = lazyListState,
-                contentPadding = PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = paddingValues.calculateBottomPadding() + 32.dp
-                ),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxSize()
+                contentPadding = contentPadding,
+                overscrollEffect = null,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixBackdropModifier(backdrop)
+                    .miuixPageScrollModifiers(scrollBehavior)
             ) {
                 item {
-                    MaterialLicenseSection(
-                        title = stringResource(Res.string.licenses_app_section),
-                        entries = listOf(appEntry),
-                        onEntryClick = { openLicense(it) }
-                    )
+                    SmallTitle(text = stringResource(Res.string.licenses_app_section))
                 }
 
-                item {
-                    Text(
-                        text = stringResource(Res.string.licenses_open_source_section),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp)
+                groupedCardItems(
+                    keyPrefix = "license_app",
+                    items = listOf(
+                        CardItem("app") {
+                            ArrowPreference(
+                                title = stringResource(appEntry.nameRes),
+                                summary = licenseSummaryText(appEntry.version, appEntry.kind),
+                                onClick = { openLicense(appEntry) }
+                            )
+                        }
                     )
+                )
+
+                item {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    SmallTitle(text = stringResource(Res.string.licenses_open_source_section))
                 }
 
                 openSourceLicenseSections.forEach { section ->
                     item {
-                        MaterialLicenseSection(
-                            title = stringResource(section.category.titleRes),
-                            entries = section.entries,
-                            onEntryClick = { openLicense(it) }
-                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                        SmallTitle(text = stringResource(section.category.titleRes))
                     }
+
+                    groupedCardItems(
+                        keyPrefix = "license_${section.category.name}",
+                        items = section.entries.mapIndexed { index, entry ->
+                            CardItem("${index}_${entry.url}") {
+                                ArrowPreference(
+                                    title = stringResource(entry.nameRes),
+                                    summary = licenseSummaryText(entry.version, entry.kind),
+                                    onClick = { openLicense(entry) }
+                                )
+                            }
+                        }
+                    )
                 }
 
                 item {
-                    Text(
+                    Spacer(modifier = Modifier.height(16.dp))
+                    MiuixText(
                         text = stringResource(Res.string.licenses_footer_note),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
                     )
                 }
             }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight(),
+                trackPadding = contentPadding
+            )
         }
     }
 
@@ -324,99 +246,43 @@ fun AjustesLicensesScreen(
     val dialogSummary = if (entry != null) licenseSummaryText(entry.version, entry.kind) else null
     val dialogText = entry?.let { licenseTexts[it.kind.assetPath] }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = showDialog,
-            backdrop = backdrop,
-            onDismissRequest = { showDialog = false },
-            title = if (entry != null) stringResource(entry.nameRes) else null,
-            summary = dialogSummary,
+    GlassDialog(
+        show = showDialog,
+        backdrop = backdrop,
+        onDismissRequest = { showDialog = false },
+        title = if (entry != null) stringResource(entry.nameRes) else null,
+        summary = dialogSummary,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                LicenseTextView(
-                    text = dialogText,
-                    loadFailed = loadFailed
-                )
-                GlassDialogActions {
-                    GlassDialogButton(
-                        onClick = { entry?.let { openUrl(it.url) } },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.licenses_open_github),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
-                    GlassDialogButton(
-                        onClick = { showDialog = false },
-                        modifier = Modifier.weight(1f),
-                        role = GlassDialogButtonRole.Primary,
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.licenses_close),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
+            LicenseTextView(
+                text = dialogText,
+                loadFailed = loadFailed
+            )
+            GlassDialogActions {
+                GlassDialogButton(
+                    onClick = { entry?.let { openUrl(it.url) } },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.licenses_open_github),
+                        style = MiuixTheme.textStyles.button,
+                    )
+                }
+                GlassDialogButton(
+                    onClick = { showDialog = false },
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Primary,
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.licenses_close),
+                        style = MiuixTheme.textStyles.button,
+                    )
                 }
             }
         }
-    } else if (showDialog && entry != null) {
-        AlertDialog(
-            onDismissRequest = { showDialog = false },
-            title = {
-                Text(
-                    text = stringResource(entry.nameRes),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                )
-            },
-            text = {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(
-                        text = dialogSummary.orEmpty(),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    when {
-                        dialogText != null -> Text(
-                            text = dialogText,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        loadFailed -> Text(
-                            text = stringResource(Res.string.licenses_load_error),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error
-                        )
-
-                        else -> Text(
-                            text = stringResource(Res.string.licenses_loading),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showDialog = false }) {
-                    Text(text = stringResource(Res.string.licenses_close))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { openUrl(entry.url) }) {
-                    Text(text = stringResource(Res.string.licenses_open_github))
-                }
-            }
-        )
     }
 }
 
@@ -459,74 +325,6 @@ private fun LicenseTextView(
                 fontSize = 12.sp,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
             )
-        }
-    }
-}
-
-@Composable
-private fun MaterialLicenseSection(
-    title: String,
-    entries: List<LicenseEntry>,
-    onEntryClick: (LicenseEntry) -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelMedium.copy(
-                fontWeight = FontWeight.Bold,
-                letterSpacing = 1.sp
-            ),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp)
-        )
-        Card(
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            ),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                entries.forEach { entry ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onEntryClick(entry) }
-                            .padding(vertical = 10.dp)
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(entry.nameRes),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = licenseSummaryText(entry.version, entry.kind),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowForwardIos,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.size(14.dp)
-                        )
-                    }
-                }
-            }
         }
     }
 }

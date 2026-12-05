@@ -58,7 +58,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.back
 import me.joxquin.notivas.shared.resources.no_tasks_for_selected_day
@@ -94,7 +93,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 @Composable
 fun ScheduleScreen(
     viewModel: DashboardViewModel,
-    themeStyle: AppThemeStyle,
     onBack: () -> Unit,
     onAssignmentClick: (AssignmentUiModel) -> Unit,
     lazyListState: LazyListState = rememberLazyListState(),
@@ -136,227 +134,64 @@ fun ScheduleScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val backdrop = rememberMiuixBlurBackdrop()
-        val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBlurBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
 
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = stringResource(Res.string.schedule_screen_title),
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(innerPadding)
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .miuixBackdropModifier(backdrop)
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
             ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // ─── 1. Selector de Mes y Días Semanales (Estilo Stitch) ────────────
-                    item {
-                        MiuixCard(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                            insideMargin = PaddingValues(16.dp),
-                            pressFeedbackType = PressFeedbackType.None
-                        ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = monthYearText,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MiuixTheme.colorScheme.onSurface
-                                    )
-                                }
-
-                                // Tira horizontal de los 7 días
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    weeklySchedule.forEach { day ->
-                                        val isSelected = day.date == effectiveDate
-                                        ScheduleDayPill(
-                                            day = day,
-                                            isSelected = isSelected,
-                                            isMiuix = true,
-                                            onClick = { viewModel.selectDate(day.date) }
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                MiuixPageTopAppBar(
+                    title = stringResource(Res.string.schedule_screen_title),
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        BackNavigationIcon(onClick = onBack)
                     }
-
-                    // ─── 2. Lista de Tareas y Cronograma de Horas del Día ───────────────
-                    if (dayAssignments.isEmpty()) {
-                        item {
-                            MiuixCard(
-                                modifier = Modifier.fillMaxWidth(),
-                                colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                                insideMargin = PaddingValues(32.dp),
-                                pressFeedbackType = PressFeedbackType.None
-                            ) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CalendarMonth,
-                                        contentDescription = null,
-                                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                        modifier = Modifier.size(36.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(Res.string.no_tasks_for_selected_day),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        items(dayAssignments, key = { it.assignment.id }) { item ->
-                            ScheduleAssignmentTimelineCard(
-                                item = item,
-                                isMiuix = true,
-                                onClick = { onAssignmentClick(item) }
-                            )
-                        }
-                    }
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding
                 )
             }
-        }
-    } else {
-        // Material Design 3 Expressive Scaffold
-        val topAppBarContainerColor by animateColorAsState(
-            targetValue = if (isScrolled) MaterialTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surface,
-            animationSpec = tween(durationMillis = 250),
-            label = "scheduleTopBarColor"
-        )
-
-        Scaffold(
-            topBar = {
-                Surface(
-                    color = topAppBarContainerColor,
-                    shadowElevation = if (isScrolled) 2.dp else 0.dp
-                ) {
-                    @OptIn(ExperimentalMaterial3Api::class)
-                    TopAppBar(
-                        title = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(34.dp)
-                                        .clip(RoundedCornerShape(10.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CalendarMonth,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                                Column {
-                                    Text(
-                                        text = stringResource(Res.string.schedule_screen_title),
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = "Planificador y entregas",
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        },
-                        navigationIcon = {
-                            IconButton(onClick = onBack) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(Res.string.back),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        },
-                        colors = TopAppBarDefaults.topAppBarColors(
-                            containerColor = topAppBarContainerColor,
-                            scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                        )
-                    )
-                }
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
+        },
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(innerPadding)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropModifier(backdrop)
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = 120.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ─── 1. Selector de Días Semanales (Card Material 3) ────────────────
+                // ─── 1. Selector de Mes y Días Semanales (Estilo Stitch) ────────────
                 item {
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                        modifier = Modifier.fillMaxWidth()
+                    MiuixCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                        insideMargin = PaddingValues(16.dp),
+                        pressFeedbackType = PressFeedbackType.None
                     ) {
-                        Column(
-                            modifier = Modifier.fillMaxWidth().padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Text(
-                                text = monthYearText,
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = monthYearText,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MiuixTheme.colorScheme.onSurface
+                                )
+                            }
 
+                            // Tira horizontal de los 7 días
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -367,7 +202,6 @@ fun ScheduleScreen(
                                     ScheduleDayPill(
                                         day = day,
                                         isSelected = isSelected,
-                                        isMiuix = false,
                                         onClick = { viewModel.selectDate(day.date) }
                                     )
                                 }
@@ -376,29 +210,30 @@ fun ScheduleScreen(
                     }
                 }
 
-                // ─── 2. Tareas del Día ──────────────────────────────────────────────
+                // ─── 2. Lista de Tareas y Cronograma de Horas del Día ───────────────
                 if (dayAssignments.isEmpty()) {
                     item {
-                        Card(
-                            shape = RoundedCornerShape(20.dp),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
+                        MiuixCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            insideMargin = PaddingValues(32.dp),
+                            pressFeedbackType = PressFeedbackType.None
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxWidth().padding(32.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.CalendarMonth,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                     modifier = Modifier.size(36.dp)
                                 )
                                 Text(
                                     text = stringResource(Res.string.no_tasks_for_selected_day),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
                             }
                         }
@@ -407,12 +242,17 @@ fun ScheduleScreen(
                     items(dayAssignments, key = { it.assignment.id }) { item ->
                         ScheduleAssignmentTimelineCard(
                             item = item,
-                            isMiuix = false,
                             onClick = { onAssignmentClick(item) }
                         )
                     }
                 }
             }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                trackPadding = contentPadding
+            )
         }
     }
 }
@@ -421,12 +261,11 @@ fun ScheduleScreen(
 private fun ScheduleDayPill(
     day: DaySchedule,
     isSelected: Boolean,
-    isMiuix: Boolean,
     onClick: () -> Unit
 ) {
-    val activeBgColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val activeTextColor = if (isMiuix) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
-    val inactiveTextColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+    val activeBgColor = MiuixTheme.colorScheme.primary
+    val activeTextColor = MiuixTheme.colorScheme.onPrimary
+    val inactiveTextColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -447,7 +286,7 @@ private fun ScheduleDayPill(
             text = day.dayNumber.toString(),
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = if (isSelected) activeTextColor else (if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface)
+            color = if (isSelected) activeTextColor else (MiuixTheme.colorScheme.onSurface)
         )
         Spacer(Modifier.height(4.dp))
         Box(
@@ -456,7 +295,7 @@ private fun ScheduleDayPill(
                 .clip(CircleShape)
                 .background(
                     if (day.taskCount > 0) {
-                        if (isSelected) activeTextColor else (if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary)
+                        if (isSelected) activeTextColor else (MiuixTheme.colorScheme.primary)
                     } else Color.Transparent
                 )
         )
@@ -466,7 +305,6 @@ private fun ScheduleDayPill(
 @Composable
 private fun ScheduleAssignmentTimelineCard(
     item: AssignmentUiModel,
-    isMiuix: Boolean,
     onClick: () -> Unit
 ) {
     val dueRaw = item.assignment.dueAt ?: item.assignment.lockAt ?: ""
@@ -483,11 +321,11 @@ private fun ScheduleAssignmentTimelineCard(
         stringResource(Res.string.schedule_upcoming_status)
     }
 
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val containerColor = MiuixTheme.colorScheme.surfaceContainer
     val accentColor = if (isCompleted) {
-        if (isMiuix) MiuixTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
+        MiuixTheme.colorScheme.secondary
     } else {
-        if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+        MiuixTheme.colorScheme.primary
     }
 
     Row(
@@ -503,7 +341,7 @@ private fun ScheduleAssignmentTimelineCard(
             Text(
                 text = timeFormatted,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
             )
         }
 
@@ -534,7 +372,7 @@ private fun ScheduleAssignmentTimelineCard(
                     Text(
                         text = item.assignment.name,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                        color = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
+                        color = MiuixTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -547,7 +385,7 @@ private fun ScheduleAssignmentTimelineCard(
                         Text(
                             text = item.courseName,
                             style = MaterialTheme.typography.bodySmall,
-                            color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false)
@@ -556,7 +394,7 @@ private fun ScheduleAssignmentTimelineCard(
                             modifier = Modifier
                                 .size(3.dp)
                                 .clip(CircleShape)
-                                .background(if (isMiuix) MiuixTheme.colorScheme.dividerLine else MaterialTheme.colorScheme.outlineVariant)
+                                .background(MiuixTheme.colorScheme.dividerLine)
                         )
                         Text(
                             text = statusLabel,
@@ -571,7 +409,7 @@ private fun ScheduleAssignmentTimelineCard(
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
                     contentDescription = null,
-                    tint = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantActions else MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                     modifier = Modifier.size(16.dp)
                 )
             }

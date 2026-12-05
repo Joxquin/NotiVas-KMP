@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.onboarding_login_sso
 import me.joxquin.notivas.shared.resources.onboarding_token_switch_btn
@@ -68,7 +67,6 @@ fun OnboardingWebLoginScreen(
     onLoginSuccess: (cookies: String, csrfToken: String?, generateStudentToken: Boolean) -> Unit,
     onUseManualToken: () -> Unit,
     onBack: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL
 ) {
     var isLoading by remember { mutableStateOf(true) }
     var pendingLoginCredentials by remember { mutableStateOf<Pair<String, String?>?>(null) }
@@ -209,98 +207,45 @@ fun OnboardingWebLoginScreen(
         }
 
         // Diálogo de consentimiento para generar el token de estudiante permanente
-        if (themeStyle == AppThemeStyle.MIUIX) {
-            val creds = pendingLoginCredentials
-            GlassDialog(
-                show = creds != null,
-                backdrop = null,
-                title = stringResource(Res.string.onboarding_token_dialog_title),
-                summary = stringResource(Res.string.onboarding_token_dialog_desc),
-                onDismissRequest = { pendingLoginCredentials = null },
-            ) {
-                GlassDialogActions {
-                    GlassDialogButton(
-                        onClick = {
-                            if (creds != null) {
-                                pendingLoginCredentials = null
-                                onLoginSuccess(creds.first, creds.second, true)
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                        role = GlassDialogButtonRole.Primary,
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.onboarding_token_dialog_btn_generate),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
-                    GlassDialogButton(
-                        onClick = {
-                            if (creds != null) {
-                                pendingLoginCredentials = null
-                                onLoginSuccess(creds.first, creds.second, false)
-                            }
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.onboarding_token_dialog_btn_cookies),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
+        val creds = pendingLoginCredentials
+        GlassDialog(
+            show = creds != null,
+            backdrop = null,
+            title = stringResource(Res.string.onboarding_token_dialog_title),
+            summary = stringResource(Res.string.onboarding_token_dialog_desc),
+            onDismissRequest = { pendingLoginCredentials = null },
+        ) {
+            GlassDialogActions {
+                GlassDialogButton(
+                    onClick = {
+                        if (creds != null) {
+                            pendingLoginCredentials = null
+                            onLoginSuccess(creds.first, creds.second, true)
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Primary,
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.onboarding_token_dialog_btn_generate),
+                        style = MiuixTheme.textStyles.button,
+                    )
+                }
+                GlassDialogButton(
+                    onClick = {
+                        if (creds != null) {
+                            pendingLoginCredentials = null
+                            onLoginSuccess(creds.first, creds.second, false)
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.onboarding_token_dialog_btn_cookies),
+                        style = MiuixTheme.textStyles.button,
+                    )
                 }
             }
-        } else if (pendingLoginCredentials != null) {
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { pendingLoginCredentials = null },
-                icon = {
-                    Icon(
-                        imageVector = Icons.Outlined.Key,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary
-                    )
-                },
-                title = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_token_dialog_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                text = {
-                    Text(
-                        text = stringResource(Res.string.onboarding_token_dialog_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                },
-                confirmButton = {
-                    androidx.compose.material3.Button(
-                        onClick = {
-                            val creds = pendingLoginCredentials
-                            pendingLoginCredentials = null
-                            if (creds != null) {
-                                onLoginSuccess(creds.first, creds.second, true)
-                            }
-                        }
-                    ) {
-                        Text(stringResource(Res.string.onboarding_token_dialog_btn_generate))
-                    }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            val creds = pendingLoginCredentials
-                            pendingLoginCredentials = null
-                            if (creds != null) {
-                                onLoginSuccess(creds.first, creds.second, false)
-                            }
-                        }
-                    ) {
-                        Text(stringResource(Res.string.onboarding_token_dialog_btn_cookies))
-                    }
-                }
-            )
         }
     }
 }

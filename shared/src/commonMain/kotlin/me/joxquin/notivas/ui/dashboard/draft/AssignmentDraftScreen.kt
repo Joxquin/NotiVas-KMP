@@ -51,7 +51,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.ui.components.BackHandler
@@ -111,7 +110,6 @@ fun AssignmentDraftScreen(
     assignmentUi: AssignmentUiModel,
     onBack: () -> Unit,
     viewModel: me.joxquin.notivas.ui.dashboard.DashboardViewModel? = null,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     lazyListState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier
 ) {
@@ -200,7 +198,7 @@ fun AssignmentDraftScreen(
         viewModel?.closeTemplatePicker()
     }
 
-    val backdrop = if (themeStyle == AppThemeStyle.MIUIX) rememberMiuixBlurBackdrop() else null
+    val backdrop = rememberMiuixBlurBackdrop()
 
     me.joxquin.notivas.ui.dashboard.components.draft.ModuleTemplatePickerSheet(
         show = showTemplatePicker,
@@ -208,7 +206,7 @@ fun AssignmentDraftScreen(
         templates = courseTemplates,
         isLoading = isLoadingTemplates,
         currentModuleName = currentAssignmentModuleName,
-        themeStyle = themeStyle,
+
         backdrop = backdrop,
         onSelectTemplate = { selectedCandidate ->
             viewModel?.startOrCloneDraft(
@@ -220,345 +218,89 @@ fun AssignmentDraftScreen(
         onDismissRequest = handleDismissTemplatePicker
     )
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-        val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
-        val menuAnchor = rememberGlassPopupAnchor()
-        var showMenu by remember { mutableStateOf(false) }
+    val scrollBehavior = MiuixScrollBehavior()
+    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
+    val menuAnchor = rememberGlassPopupAnchor()
+    var showMenu by remember { mutableStateOf(false) }
 
-        Box(modifier = modifier.fillMaxSize()) {
-            top.yukonga.miuix.kmp.basic.Scaffold(
-                popupHost = {},
-                topBar = {
-                    MiuixBlurredBar(
-                        backdrop = backdrop,
-                        scrollBehavior = scrollBehavior
-                    ) {
-                        MiuixPageTopAppBar(
-                            title = stringResource(Res.string.assignment_detail_title),
-                            largeTitle = assignment.name,
-                            subtitle = shortenCourseSubtitle(courseName.ifBlank { "Canvas LMS" }),
-                            scrollBehavior = scrollBehavior,
-                            navigationIcon = {
-                                BackNavigationIcon(onClick = onBack)
-                            },
-                            actions = {
-                                GlassIconButton(
-                                    onClick = { showMenu = true },
-                                    backdrop = backdrop,
-                                    modifier = Modifier.glassPopupAnchor(
-                                        anchor = menuAnchor,
-                                        cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
-                                    ),
-                                ) {
-                                    top.yukonga.miuix.kmp.basic.Icon(
-                                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
-                                        contentDescription = stringResource(Res.string.assignment_detail_tab_options),
-                                        modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
-                                        tint = MiuixTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-                        )
-                    }
-                },
-                modifier = Modifier.fillMaxSize()
-            ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(innerPadding)
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .miuixBackdropModifier(backdrop)
-            ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // 1. Encabezado Hero del Detalle de Tarea
-                    item(key = "task_hero") {
-                        AssignmentDetailHeroCard(
-                            assignment = assignment,
-                            courseName = courseName,
-                            themeStyle = themeStyle
-                        )
-                    }
-
-                    // 2. Tarjeta de Evaluación Quiz o Entrega Directa
-                    item(key = "task_submission") {
-                        if (assignment.isQuiz) {
-                            AssignmentQuizCard(
-                                assignment = assignment,
-                                themeStyle = themeStyle,
-                                onOpenCanvas = onOpenCanvas
-                            )
-                        } else {
-                            AssignmentSubmissionCard(
-                                assignment = assignment,
-                                courseName = courseName,
-                                themeStyle = themeStyle,
-                                viewModel = viewModel,
-                                draftInfo = draftInfo,
-                                backdrop = backdrop,
-                                onStartDraft = handleStartDraft,
-                                onExploreTemplates = handleExploreTemplates,
-                                onCancelDraft = handleCancelDraft,
-                                onOpenDocs = handleOpenDocs,
-                                onSubmitDraftToCanvas = handleSubmitDraftToCanvas,
-                                onSubmitSuccess = {
-                                    viewModel?.refreshData()
-                                }
-                            )
-                        }
-                    }
-
-                    // 3. Consigna de Canvas (Lazy granular: cada sección se renderiza solo al ser visible)
-                    if (consignaSections.isNotEmpty()) {
-                        item(key = "task_consigna_header") {
-                            ConsignaHeaderTitle(themeStyle = themeStyle)
-                        }
-                        itemsIndexed(
-                            items = consignaSections,
-                            key = { index, section -> "consigna_miuix_${index}_${section.title.hashCode()}" }
-                        ) { _, section ->
-                            ConsignaSectionItem(
-                                section = section,
-                                themeStyle = themeStyle,
-                                baseUrl = baseUrl,
-                                token = token,
-                                cookies = cookies
-                            )
-                        }
-                    } else if (!assignment.isQuiz) {
-                        item(key = "task_consigna_header") {
-                            ConsignaHeaderTitle(themeStyle = themeStyle)
-                        }
-                        item(key = "task_consigna_empty") {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .squircleSurface(MiuixTheme.colorScheme.surfaceContainer, 16.dp)
-                                    .squircleBorder(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.08f), 16.dp)
-                                    .padding(16.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(Res.string.task_no_instructions),
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                    fontSize = 13.sp
-                                )
-                            }
-                        }
-                    }
-
-
-                    item {
-                        Spacer(Modifier.height(8.dp))
-                    }
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding
-                )
-            }
-        }
-
-        GlassTransformPopup(
-            show = showMenu,
-            onDismissRequest = { showMenu = false },
-            anchor = menuAnchor,
-            backdrop = backdrop,
-            anchorContent = {
-                top.yukonga.miuix.kmp.basic.Icon(
-                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
-                    contentDescription = null,
-                    modifier = Modifier.size(28.dp),
-                    tint = MiuixTheme.colorScheme.onSurface,
-                )
-            },
-            gap = 0.dp,
-        ) {
-            GlassPopupItem(
-                text = stringResource(Res.string.task_menu_open_canvas),
-                icon = Icons.Default.Language,
-                onClick = {
-                    showMenu = false
-                    onOpenCanvas()
-                }
-            )
-            if (!assignment.isQuiz) {
-                GlassPopupItem(
-                    text = stringResource(Res.string.task_menu_explore_templates),
-                    icon = Icons.Default.LibraryBooks,
-                    onClick = {
-                        showMenu = false
-                        handleExploreTemplates()
-                    }
-                )
-            }
-            GlassPopupItem(
-                text = stringResource(Res.string.task_menu_copy_canvas_link),
-                icon = Icons.Default.ContentCopy,
-                onClick = {
-                    showMenu = false
-                    assignment.htmlUrl?.let { url ->
-                        clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(url))
-                    }
-                }
-            )
-        }
-    }
-} else {
-        val topAppBarContainerColor by animateColorAsState(
-            targetValue = if (isScrolled) {
-                MaterialTheme.colorScheme.surfaceContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-            animationSpec = tween(durationMillis = 250),
-            label = "assignmentDetailMaterialTopBarColor"
-        )
-
-        Scaffold(
+    Box(modifier = modifier.fillMaxSize()) {
+        top.yukonga.miuix.kmp.basic.Scaffold(
+            popupHost = {},
             topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.assignment_detail_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = shortenCourseSubtitle(courseName.ifBlank { "Canvas LMS" }),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                            )
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    actions = {
-                        var menuExpanded by remember { mutableStateOf(false) }
-                        val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
-
-                        Box {
-                            IconButton(onClick = { menuExpanded = true }) {
-                                Icon(
-                                    imageVector = Icons.Default.Tune,
-                                    contentDescription = stringResource(Res.string.assignment_detail_tab_options),
-                                    tint = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-
-                            DropdownMenu(
-                                expanded = menuExpanded,
-                                onDismissRequest = { menuExpanded = false }
+                MiuixBlurredBar(
+                    backdrop = backdrop,
+                    scrollBehavior = scrollBehavior
+                ) {
+                    MiuixPageTopAppBar(
+                        title = stringResource(Res.string.assignment_detail_title),
+                        largeTitle = assignment.name,
+                        subtitle = shortenCourseSubtitle(courseName.ifBlank { "Canvas LMS" }),
+                        scrollBehavior = scrollBehavior,
+                        navigationIcon = {
+                            BackNavigationIcon(onClick = onBack)
+                        },
+                        actions = {
+                            GlassIconButton(
+                                onClick = { showMenu = true },
+                                backdrop = backdrop,
+                                modifier = Modifier.glassPopupAnchor(
+                                    anchor = menuAnchor,
+                                    cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
+                                ),
                             ) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.task_menu_open_canvas)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.OpenInBrowser,
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        onOpenCanvas()
-                                    }
-                                )
-                                if (!assignment.isQuiz) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(Res.string.task_menu_explore_templates)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Default.FolderOpen,
-                                                contentDescription = null
-                                            )
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            handleExploreTemplates()
-                                        }
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(Res.string.task_menu_copy_canvas_link)) },
-                                    leadingIcon = {
-                                        Icon(
-                                            imageVector = Icons.Default.ContentCopy,
-                                            contentDescription = null
-                                        )
-                                    },
-                                    onClick = {
-                                        menuExpanded = false
-                                        assignment.htmlUrl?.let { url ->
-                                            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(url))
-                                        }
-                                    }
+                                top.yukonga.miuix.kmp.basic.Icon(
+                                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
+                                    contentDescription = stringResource(Res.string.assignment_detail_tab_options),
+                                    modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
+                                    tint = MiuixTheme.colorScheme.onSurface
                                 )
                             }
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = topAppBarContainerColor,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
                     )
-                )
+                }
             },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier
+            modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(innerPadding)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropModifier(backdrop)
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = innerPadding.calculateTopPadding() + 8.dp,
-                    bottom = innerPadding.calculateBottomPadding() + 24.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 // 1. Encabezado Hero del Detalle de Tarea
-                item(key = "task_hero_material") {
+                item(key = "task_hero") {
                     AssignmentDetailHeroCard(
                         assignment = assignment,
                         courseName = courseName,
-                        themeStyle = themeStyle
+
                     )
                 }
 
                 // 2. Tarjeta de Evaluación Quiz o Entrega Directa
-                item(key = "task_submission_material") {
+                item(key = "task_submission") {
                     if (assignment.isQuiz) {
                         AssignmentQuizCard(
                             assignment = assignment,
-                            themeStyle = themeStyle,
+
                             onOpenCanvas = onOpenCanvas
                         )
                     } else {
                         AssignmentSubmissionCard(
                             assignment = assignment,
                             courseName = courseName,
-                            themeStyle = themeStyle,
+
                             viewModel = viewModel,
                             draftInfo = draftInfo,
+                            backdrop = backdrop,
                             onStartDraft = handleStartDraft,
                             onExploreTemplates = handleExploreTemplates,
                             onCancelDraft = handleCancelDraft,
@@ -573,36 +315,36 @@ fun AssignmentDraftScreen(
 
                 // 3. Consigna de Canvas (Lazy granular: cada sección se renderiza solo al ser visible)
                 if (consignaSections.isNotEmpty()) {
-                    item(key = "task_consigna_header_material") {
-                        ConsignaHeaderTitle(themeStyle = themeStyle)
+                    item(key = "task_consigna_header") {
+                        ConsignaHeaderTitle()
                     }
                     itemsIndexed(
                         items = consignaSections,
-                        key = { index, section -> "consigna_mat_${index}_${section.title.hashCode()}" }
+                        key = { index, section -> "consigna_miuix_${index}_${section.title.hashCode()}" }
                     ) { _, section ->
                         ConsignaSectionItem(
                             section = section,
-                            themeStyle = themeStyle,
+
                             baseUrl = baseUrl,
                             token = token,
                             cookies = cookies
                         )
                     }
                 } else if (!assignment.isQuiz) {
-                    item(key = "task_consigna_header_material") {
-                        ConsignaHeaderTitle(themeStyle = themeStyle)
+                    item(key = "task_consigna_header") {
+                        ConsignaHeaderTitle()
                     }
-                    item(key = "task_consigna_empty_material") {
+                    item(key = "task_consigna_empty") {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
+                                .squircleSurface(MiuixTheme.colorScheme.surfaceContainer, 16.dp)
+                                .squircleBorder(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.08f), 16.dp)
                                 .padding(16.dp)
                         ) {
                             Text(
                                 text = stringResource(Res.string.task_no_instructions),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 fontSize = 13.sp
                             )
                         }
@@ -614,6 +356,58 @@ fun AssignmentDraftScreen(
                     Spacer(Modifier.height(8.dp))
                 }
             }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                trackPadding = contentPadding
+            )
         }
     }
+
+    GlassTransformPopup(
+        show = showMenu,
+        onDismissRequest = { showMenu = false },
+        anchor = menuAnchor,
+        backdrop = backdrop,
+        anchorContent = {
+            top.yukonga.miuix.kmp.basic.Icon(
+                imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
+                contentDescription = null,
+                modifier = Modifier.size(28.dp),
+                tint = MiuixTheme.colorScheme.onSurface,
+            )
+        },
+        gap = 0.dp,
+    ) {
+        GlassPopupItem(
+            text = stringResource(Res.string.task_menu_open_canvas),
+            icon = Icons.Default.Language,
+            onClick = {
+                showMenu = false
+                onOpenCanvas()
+            }
+        )
+        if (!assignment.isQuiz) {
+            GlassPopupItem(
+                text = stringResource(Res.string.task_menu_explore_templates),
+                icon = Icons.Default.LibraryBooks,
+                onClick = {
+                    showMenu = false
+                    handleExploreTemplates()
+                }
+            )
+        }
+        GlassPopupItem(
+            text = stringResource(Res.string.task_menu_copy_canvas_link),
+            icon = Icons.Default.ContentCopy,
+            onClick = {
+                showMenu = false
+                assignment.htmlUrl?.let { url ->
+                    clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(url))
+                }
+            }
+        )
+    }
+        }
 }
