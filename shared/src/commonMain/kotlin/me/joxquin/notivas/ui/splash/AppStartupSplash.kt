@@ -237,16 +237,14 @@ fun AppStartupSplash(
             1f
         }
 
-        // Crossfade por capas: el outline vectorial se dibuja encima del logo relleno y alcanza
-        // opacidad completa antes de que el relleno empiece a desvanecerse. La cobertura visual
-        // nunca baja de 1, evitando el instante de fondo vacío entre ambas representaciones.
-        val filledAlpha = (1f - ((currentMorph - 0.5f) * 2f)).coerceIn(0f, 1f)
-        val outlineAlpha = if (phase == SplashPhase.HOLD) {
-            0f
-        } else if (phase == SplashPhase.SCALE_DOWN) {
-            (currentMorph * 2f).coerceIn(0f, 1f)
-        } else {
-            breathAlpha.coerceIn(0f, 1f)
+        // Relevo instantáneo entre representaciones: el logo relleno permanece opaco durante
+        // toda la reducción y el vector aparece completo en el mismo instante en que termina.
+        // Así no hay fundido ni un fotograma mostrando únicamente el fondo.
+        val filledAlpha = if (currentMorph < 1f) 1f else 0f
+        val outlineAlpha = when {
+            phase == SplashPhase.HOLD -> 0f
+            phase == SplashPhase.SCALE_DOWN -> if (currentMorph >= 1f) 1f else 0f
+            else -> breathAlpha.coerceIn(0f, 1f)
         }
 
         Box(
