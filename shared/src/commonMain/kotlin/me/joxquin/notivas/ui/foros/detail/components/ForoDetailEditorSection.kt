@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import androidx.compose.material.icons.filled.Lock
 import org.jetbrains.compose.resources.stringResource
@@ -76,7 +75,6 @@ fun ForoDetailEditorSection(
     isPublishing: Boolean = false,
     onPublishToCanvas: () -> Unit = {},
     onOpenCopilotAssistant: () -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -88,12 +86,12 @@ fun ForoDetailEditorSection(
     val charCount = draftText.length
     val isWordCountMet = wordCount >= 150
 
-    val primaryColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val successColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
-    val onSurface = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariant = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val cardBg = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainer
-    val editorBg = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLow
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val successColor = MiuixTheme.colorScheme.primary
+    val onSurface = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariant = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val cardBg = MiuixTheme.colorScheme.surfaceContainer
+    val editorBg = MiuixTheme.colorScheme.surfaceContainerHigh
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -200,13 +198,13 @@ fun ForoDetailEditorSection(
                                 Icon(
                                     imageVector = Icons.Default.AutoAwesome,
                                     contentDescription = null,
-                                    tint = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary,
+                                    tint = MiuixTheme.colorScheme.onPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Text(
                                     text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_copilot_btn_structure),
                                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+                                    color = MiuixTheme.colorScheme.onPrimary
                                 )
                             }
                         }
@@ -237,10 +235,10 @@ fun ForoDetailEditorSection(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        FormatIconButton(icon = Icons.Default.FormatBold, onClick = { onDraftChange("$draftText **negrita**") }, themeStyle = themeStyle)
-                        FormatIconButton(icon = Icons.Default.FormatItalic, onClick = { onDraftChange("$draftText *cursiva*") }, themeStyle = themeStyle)
-                        FormatIconButton(icon = Icons.Default.Code, onClick = { onDraftChange("$draftText ```codigo```") }, themeStyle = themeStyle)
-                        FormatIconButton(icon = Icons.Default.Functions, onClick = { onDraftChange("$draftText O(n log n)") }, themeStyle = themeStyle)
+                        FormatIconButton(icon = Icons.Default.FormatBold, onClick = { onDraftChange("$draftText **negrita**") })
+                        FormatIconButton(icon = Icons.Default.FormatItalic, onClick = { onDraftChange("$draftText *cursiva*") })
+                        FormatIconButton(icon = Icons.Default.Code, onClick = { onDraftChange("$draftText ```codigo```") })
+                        FormatIconButton(icon = Icons.Default.Functions, onClick = { onDraftChange("$draftText O(n log n)") })
                     }
 
                     Row(
@@ -379,14 +377,14 @@ fun ForoDetailEditorSection(
 
             val canPublish = !isExpired && !isPublishing && draftText.isNotBlank()
             val publishBtnBg = if (!canPublish) {
-                if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
+                MiuixTheme.colorScheme.surfaceContainerHigh
             } else {
                 primaryColor
             }
             val publishBtnTextColor = if (!canPublish) {
                 onSurfaceVariant
             } else {
-                if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+                MiuixTheme.colorScheme.onPrimary
             }
 
             Surface(
@@ -445,10 +443,9 @@ fun ForoDetailEditorSection(
 private fun FormatIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     onClick: () -> Unit,
-    themeStyle: AppThemeStyle
 ) {
-    val bg = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
-    val onSurface = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+    val bg = MiuixTheme.colorScheme.surfaceContainerHigh
+    val onSurface = MiuixTheme.colorScheme.onSurface
 
     Surface(
         shape = RoundedCornerShape(8.dp),

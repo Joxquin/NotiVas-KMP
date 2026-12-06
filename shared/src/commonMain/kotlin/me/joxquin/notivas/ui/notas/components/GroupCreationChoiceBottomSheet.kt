@@ -32,7 +32,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.miuix.GlassSheetHeaderAction
 import org.jetbrains.compose.resources.stringResource
@@ -55,10 +54,8 @@ fun GroupCreationChoiceBottomSheet(
     onSelectManual: () -> Unit,
     onSelectGitHub: () -> Unit,
     onSelectCopilot: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
     var pendingSelection by remember { mutableStateOf<(() -> Unit)?>(null) }
     val choiceScrollState = rememberScrollState()
     val headerScrollOffset = remember(choiceScrollState) {
@@ -77,7 +74,7 @@ fun GroupCreationChoiceBottomSheet(
             Text(
                 text = stringResource(Res.string.groups_create_choice_desc),
                 fontSize = 13.sp,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 modifier = Modifier.padding(bottom = 4.dp)
             )
 
@@ -87,7 +84,7 @@ fun GroupCreationChoiceBottomSheet(
                 subtitle = stringResource(Res.string.groups_create_copilot_desc),
                 icon = Icons.Outlined.AutoAwesome,
                 isFeatured = true,
-                themeStyle = themeStyle,
+
                 onClick = {
                     pendingSelection = { onSelectCopilot() }
                     onDismiss()
@@ -100,7 +97,7 @@ fun GroupCreationChoiceBottomSheet(
                 subtitle = stringResource(Res.string.groups_create_github_desc),
                 icon = Icons.Outlined.CloudDownload,
                 isFeatured = false,
-                themeStyle = themeStyle,
+
                 onClick = {
                     pendingSelection = { onSelectGitHub() }
                     onDismiss()
@@ -113,7 +110,7 @@ fun GroupCreationChoiceBottomSheet(
                 subtitle = stringResource(Res.string.groups_create_manual_desc),
                 icon = Icons.Outlined.AddCircleOutline,
                 isFeatured = false,
-                themeStyle = themeStyle,
+
                 onClick = {
                     pendingSelection = { onSelectManual() }
                     onDismiss()
@@ -128,42 +125,28 @@ fun GroupCreationChoiceBottomSheet(
         action?.invoke()
     }
 
-    if (isMiuix) {
-        GlassBottomSheet(
-            title = stringResource(Res.string.groups_create_choice_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            backdrop = backdrop,
-            progressiveBlur = true,
-            scrollOffset = { headerScrollOffset.value },
-            onDismissFinished = finishSelection,
-            startAction = {
-                val dismissState = LocalDismissState.current
-                GlassSheetHeaderAction(
-                    onClick = { dismissState?.invoke() ?: onDismiss() },
-                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-                    contentDescription = stringResource(Res.string.close),
-                )
-            },
-            content = { innerPadding ->
-                Box(Modifier.padding(innerPadding)) {
-                    sheetContent()
-                }
+    GlassBottomSheet(
+        title = stringResource(Res.string.groups_create_choice_title),
+        show = show,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop,
+        progressiveBlur = true,
+        scrollOffset = { headerScrollOffset.value },
+        onDismissFinished = finishSelection,
+        startAction = {
+            val dismissState = LocalDismissState.current
+            GlassSheetHeaderAction(
+                onClick = { dismissState?.invoke() ?: onDismiss() },
+                imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                contentDescription = stringResource(Res.string.close),
+            )
+        },
+        content = { innerPadding ->
+            Box(Modifier.padding(innerPadding)) {
+                sheetContent()
             }
-        )
-    } else {
-        val backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow
-        val dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-        WindowBottomSheet(
-            title = stringResource(Res.string.groups_create_choice_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            onDismissFinished = finishSelection,
-            backgroundColor = backgroundColor,
-            dragHandleColor = dragHandleColor,
-            content = sheetContent
-        )
-    }
+        }
+    )
 }
 
 @Composable
@@ -172,28 +155,14 @@ private fun CreationOptionCard(
     subtitle: String,
     icon: ImageVector,
     isFeatured: Boolean,
-    themeStyle: AppThemeStyle,
     onClick: () -> Unit
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val cardColor = if (isMiuix) {
-        if (isFeatured) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surfaceContainer
-    } else {
-        if (isFeatured) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer
-    }
-    val iconBgColor = if (isMiuix) {
-        if (isFeatured) MiuixTheme.colorScheme.primary.copy(alpha = 0.15f) else MiuixTheme.colorScheme.surfaceContainerHigh
-    } else {
-        if (isFeatured) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f) else MaterialTheme.colorScheme.surfaceContainerHigh
-    }
-    val iconTintColor = if (isMiuix) {
-        if (isFeatured) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
-    } else {
-        if (isFeatured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-    }
-    val titleColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val subtitleColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val arrowColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+    val cardColor = if (isFeatured) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surfaceContainer
+    val iconBgColor = if (isFeatured) MiuixTheme.colorScheme.primary.copy(alpha = 0.15f) else MiuixTheme.colorScheme.surfaceContainerHigh
+    val iconTintColor = if (isFeatured) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+    val titleColor = MiuixTheme.colorScheme.onSurface
+    val subtitleColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val arrowColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
     Card(
         modifier = Modifier.fillMaxWidth(),

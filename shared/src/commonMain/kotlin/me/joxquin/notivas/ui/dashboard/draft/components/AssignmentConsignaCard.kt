@@ -62,7 +62,6 @@ import coil3.network.NetworkHeaders
 import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.di.AppModule
 import me.joxquin.notivas.shared.resources.*
@@ -147,7 +146,6 @@ data class ConsignaSection(
 @Composable
 fun AssignmentConsignaCard(
     assignment: Assignment,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
@@ -165,34 +163,25 @@ fun AssignmentConsignaCard(
         }
     }
 
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val onPrimaryColor = if (isMiuix) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val errorContainerColor = if (isMiuix) MiuixTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.errorContainer
-    val onErrorContainerColor = if (isMiuix) MiuixTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onErrorContainer
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val onPrimaryColor = MiuixTheme.colorScheme.onPrimary
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val errorContainerColor = MiuixTheme.colorScheme.errorContainer
+    val onErrorContainerColor = MiuixTheme.colorScheme.onErrorContainer
 
     Column(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        ConsignaHeaderTitle(themeStyle = themeStyle)
+        ConsignaHeaderTitle()
 
         if (sections.isEmpty()) {
-            val emptyBoxModifier = if (isMiuix) {
-                Modifier
-                    .fillMaxWidth()
-                    .squircleSurface(MiuixTheme.colorScheme.surfaceContainer, 16.dp)
-                    .squircleBorder(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.08f), 16.dp)
-                    .padding(16.dp)
-            } else {
-                Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f))
-                    .padding(16.dp)
-            }
+            val emptyBoxModifier = Modifier
+    .fillMaxWidth()
+    .squircleSurface(MiuixTheme.colorScheme.surfaceContainer, 16.dp)
+    .squircleBorder(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.08f), 16.dp)
+    .padding(16.dp)
             Box(modifier = emptyBoxModifier) {
                 Text(
                     text = stringResource(Res.string.task_no_instructions),
@@ -204,7 +193,7 @@ fun AssignmentConsignaCard(
             for (section in sections) {
                 ConsignaSectionItem(
                     section = section,
-                    themeStyle = themeStyle,
+
                     baseUrl = baseUrl,
                     token = token,
                     cookies = cookies
@@ -216,12 +205,10 @@ fun AssignmentConsignaCard(
 
 @Composable
 fun ConsignaHeaderTitle(
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
 
     Row(
         modifier = modifier,
@@ -234,40 +221,30 @@ fun ConsignaHeaderTitle(
             tint = primaryColor,
             modifier = Modifier.size(20.dp)
         )
-        if (isMiuix) {
-            MiuixText(
-                text = stringResource(Res.string.task_consigna_title),
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Bold,
-                color = onSurfaceColor
-            )
-        } else {
-            Text(
-                text = stringResource(Res.string.task_consigna_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
-                color = onSurfaceColor
-            )
-        }
+        MiuixText(
+            text = stringResource(Res.string.task_consigna_title),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = onSurfaceColor
+        )
     }
 }
 
 @Composable
 fun ConsignaSectionItem(
     section: ConsignaSection,
-    themeStyle: AppThemeStyle,
     baseUrl: String?,
     token: String? = null,
     cookies: String? = null,
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val onPrimaryColor = if (isMiuix) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val errorContainerColor = if (isMiuix) MiuixTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.errorContainer
-    val onErrorContainerColor = if (isMiuix) MiuixTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onErrorContainer
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val onPrimaryColor = MiuixTheme.colorScheme.onPrimary
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val errorContainerColor = MiuixTheme.colorScheme.errorContainer
+    val onErrorContainerColor = MiuixTheme.colorScheme.onErrorContainer
 
     val icon = when (section.iconType) {
         ConsignaIconType.CAPACITY -> Icons.Default.School
@@ -278,492 +255,253 @@ fun ConsignaSectionItem(
     }
 
 
-                if (isMiuix) {
-                    Box(
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .squircleSurface(
+                            color = MiuixTheme.colorScheme.surfaceContainer,
+                            cornerRadius = 18.dp
+                        )
+                        .squircleBorder(
+                            width = 1.dp,
+                            color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
+                            cornerRadius = 18.dp
+                        )
+                ) {
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.surfaceContainer,
-                                cornerRadius = 18.dp
-                            )
-                            .squircleBorder(
-                                width = 1.dp,
-                                color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
-                                cornerRadius = 18.dp
-                            )
+                            .height(IntrinsicSize.Min)
                     ) {
-                        Row(
+                        // Línea lateral de acento Monet
+                        Box(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min)
+                                .width(4.dp)
+                                .fillMaxHeight()
+                                .background(primaryColor)
+                        )
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            // Línea lateral de acento Monet
-                            Box(
-                                modifier = Modifier
-                                    .width(4.dp)
-                                    .fillMaxHeight()
-                                    .background(primaryColor)
-                            )
-
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                            // Encabezado de la Sección con Icono
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                // Encabezado de la Sección con Icono
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = primaryColor.copy(alpha = 0.12f),
+                                    modifier = Modifier.size(32.dp)
                                 ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = primaryColor.copy(alpha = 0.12f),
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            if (!section.iconUrl.isNullOrBlank()) {
-                                                val headerImageRequest = rememberConsignaImageRequest(
-                                                    imageUrl = section.iconUrl,
-                                                    baseUrl = baseUrl,
-                                                    token = token,
-                                                    cookies = cookies
-                                                )
-                                                AsyncImage(
-                                                    model = headerImageRequest,
-                                                    contentDescription = section.title,
-                                                    contentScale = ContentScale.Fit,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            } else {
-                                                Icon(
-                                                    imageVector = icon,
-                                                    contentDescription = null,
-                                                    tint = primaryColor,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                    MiuixText(
-                                        text = section.title,
-                                        fontSize = 15.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = onSurfaceColor
-                                    )
-                                }
-
-                                // Texto introductorio / cuerpo
-                                if (section.introText.isNotBlank()) {
-                                    RichConsignaText(
-                                        markdown = section.introText,
-                                        onSurfaceColor = onSurfaceColor,
-                                        onSurfaceVariantColor = onSurfaceVariantColor,
-                                        primaryColor = primaryColor,
-                                        uriHandler = uriHandler
-                                    )
-                                }
-
-                                // Botón interactivo para Descargar Guía / Archivo
-                                section.downloadLink?.let { (label, url) ->
-                                    Box(
-                                        modifier = Modifier
-                                            .squircleSurface(primaryColor, 12.dp)
-                                            .clickable {
-                                                try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                            }
-                                            .padding(horizontal = 14.dp, vertical = 9.dp)
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Download,
-                                                contentDescription = null,
-                                                tint = onPrimaryColor,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            MiuixText(
-                                                text = label.ifBlank { "Descargar Guia de Laboratorio" },
-                                                fontSize = 13.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = onPrimaryColor
-                                            )
-                                        }
-                                    }
-                                }
-
-                                // Imagenes de la consigna
-                                if (section.imageUrls.isNotEmpty()) {
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        for (imageUrl in section.imageUrls) {
-                                            ConsignaImageItem(
-                                                imageUrl = imageUrl,
+                                    Box(contentAlignment = Alignment.Center) {
+                                        if (!section.iconUrl.isNullOrBlank()) {
+                                            val headerImageRequest = rememberConsignaImageRequest(
+                                                imageUrl = section.iconUrl,
                                                 baseUrl = baseUrl,
                                                 token = token,
-                                                cookies = cookies,
-                                                backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                                onOpenUrl = { url ->
-                                                    try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                                }
+                                                cookies = cookies
                                             )
-                                        }
-                                    }
-                                }
-
-                                // Lista de viñetas estructuradas
-                                if (section.bullets.isNotEmpty()) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        for (bullet in section.bullets) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.Top,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                if (!bullet.index.isNullOrBlank()) {
-                                                    MiuixText(
-                                                        text = bullet.index,
-                                                        fontSize = 13.5.sp,
-                                                        fontWeight = FontWeight.Bold,
-                                                        color = if (bullet.isHighlighted) errorContainerColor else primaryColor,
-                                                        modifier = Modifier.widthIn(min = 22.dp)
-                                                    )
-                                                } else {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .padding(top = 7.dp)
-                                                            .size(5.dp)
-                                                            .clip(CircleShape)
-                                                            .background(if (bullet.isHighlighted) errorContainerColor else primaryColor)
-                                                    )
-                                                }
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    if (bullet.isHighlighted) {
-                                                        if (bullet.label.isNotBlank()) {
-                                                            MiuixText(
-                                                                text = bullet.label + ":",
-                                                                fontSize = 13.sp,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = onSurfaceColor
-                                                            )
-                                                        }
-                                                        Spacer(Modifier.height(2.dp))
-                                                        Surface(
-                                                            shape = RoundedCornerShape(6.dp),
-                                                            color = errorContainerColor
-                                                        ) {
-                                                            MiuixText(
-                                                                text = bullet.value,
-                                                                fontSize = 12.sp,
-                                                                fontWeight = FontWeight.Bold,
-                                                                color = onErrorContainerColor,
-                                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                                            )
-                                                        }
-                                                    } else {
-                                                        val fullBulletMarkdown = if (bullet.label.isNotBlank()) {
-                                                            "**${bullet.label}:** ${bullet.value}"
-                                                        } else {
-                                                            bullet.value
-                                                        }
-                                                        RichConsignaText(
-                                                            markdown = fullBulletMarkdown,
-                                                            onSurfaceColor = onSurfaceColor,
-                                                            onSurfaceVariantColor = onSurfaceVariantColor,
-                                                            primaryColor = primaryColor,
-                                                            uriHandler = uriHandler
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // Notas de pie / Párrafos de cierre (Fecha límite, Docente, etc.)
-                                if (section.footerNotes.isNotEmpty()) {
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                                    ) {
-                                        for (note in section.footerNotes) {
-                                            RichConsignaText(
-                                                markdown = note,
-                                                onSurfaceColor = onSurfaceColor,
-                                                onSurfaceVariantColor = onSurfaceVariantColor,
-                                                primaryColor = primaryColor,
-                                                uriHandler = uriHandler
+                                            AsyncImage(
+                                                model = headerImageRequest,
+                                                contentDescription = section.title,
+                                                contentScale = ContentScale.Fit,
+                                                modifier = Modifier.size(20.dp)
                                             )
-                                        }
-                                    }
-                                }
-
-                                // Enlaces secundarios (ej. Foro de consultas)
-                                if (section.otherLinks.isNotEmpty()) {
-                                    for ((label, url) in section.otherLinks) {
-                                        Row(
-                                            modifier = Modifier
-                                                .clickable {
-                                                    try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                                }
-                                                .padding(vertical = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
+                                        } else {
                                             Icon(
-                                                imageVector = Icons.Default.OpenInNew,
+                                                imageVector = icon,
                                                 contentDescription = null,
                                                 tint = primaryColor,
-                                                modifier = Modifier.size(14.dp)
+                                                modifier = Modifier.size(18.dp)
                                             )
-                                            MiuixText(
-                                                text = label,
-                                                fontSize = 12.sp,
-                                                fontWeight = FontWeight.SemiBold,
-                                                color = primaryColor
-                                            )
+                                        }
+                                    }
+                                }
+                                MiuixText(
+                                    text = section.title,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = onSurfaceColor
+                                )
+                            }
+
+                            // Texto introductorio / cuerpo
+                            if (section.introText.isNotBlank()) {
+                                RichConsignaText(
+                                    markdown = section.introText,
+                                    onSurfaceColor = onSurfaceColor,
+                                    onSurfaceVariantColor = onSurfaceVariantColor,
+                                    primaryColor = primaryColor,
+                                    uriHandler = uriHandler
+                                )
+                            }
+
+                            // Botón interactivo para Descargar Guía / Archivo
+                            section.downloadLink?.let { (label, url) ->
+                                Box(
+                                    modifier = Modifier
+                                        .squircleSurface(primaryColor, 12.dp)
+                                        .clickable {
+                                            try { uriHandler.openUri(url) } catch (_: Exception) {}
+                                        }
+                                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Default.Download,
+                                            contentDescription = null,
+                                            tint = onPrimaryColor,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        MiuixText(
+                                            text = label.ifBlank { "Descargar Guia de Laboratorio" },
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = onPrimaryColor
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Imagenes de la consigna
+                            if (section.imageUrls.isNotEmpty()) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    for (imageUrl in section.imageUrls) {
+                                        ConsignaImageItem(
+                                            imageUrl = imageUrl,
+                                            baseUrl = baseUrl,
+                                            token = token,
+                                            cookies = cookies,
+                                            backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                            onOpenUrl = { url ->
+                                                try { uriHandler.openUri(url) } catch (_: Exception) {}
+                                            }
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Lista de viñetas estructuradas
+                            if (section.bullets.isNotEmpty()) {
+                                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    for (bullet in section.bullets) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.Top,
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            if (!bullet.index.isNullOrBlank()) {
+                                                MiuixText(
+                                                    text = bullet.index,
+                                                    fontSize = 13.5.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (bullet.isHighlighted) errorContainerColor else primaryColor,
+                                                    modifier = Modifier.widthIn(min = 22.dp)
+                                                )
+                                            } else {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .padding(top = 7.dp)
+                                                        .size(5.dp)
+                                                        .clip(CircleShape)
+                                                        .background(if (bullet.isHighlighted) errorContainerColor else primaryColor)
+                                                )
+                                            }
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                if (bullet.isHighlighted) {
+                                                    if (bullet.label.isNotBlank()) {
+                                                        MiuixText(
+                                                            text = bullet.label + ":",
+                                                            fontSize = 13.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = onSurfaceColor
+                                                        )
+                                                    }
+                                                    Spacer(Modifier.height(2.dp))
+                                                    Surface(
+                                                        shape = RoundedCornerShape(6.dp),
+                                                        color = errorContainerColor
+                                                    ) {
+                                                        MiuixText(
+                                                            text = bullet.value,
+                                                            fontSize = 12.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = onErrorContainerColor,
+                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                                        )
+                                                    }
+                                                } else {
+                                                    val fullBulletMarkdown = if (bullet.label.isNotBlank()) {
+                                                        "**${bullet.label}:** ${bullet.value}"
+                                                    } else {
+                                                        bullet.value
+                                                    }
+                                                    RichConsignaText(
+                                                        markdown = fullBulletMarkdown,
+                                                        onSurfaceColor = onSurfaceColor,
+                                                        onSurfaceVariantColor = onSurfaceVariantColor,
+                                                        primaryColor = primaryColor,
+                                                        uriHandler = uriHandler
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
                             }
-                        }
-                    }
-                } else {
-                    // Material Design 3
-                    Card(
-                        shape = RoundedCornerShape(18.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Min)
-                        ) {
-                            // Línea lateral de acento Monet
-                            Box(
-                                modifier = Modifier
-                                    .width(4.dp)
-                                    .fillMaxHeight()
-                                    .background(primaryColor)
-                            )
 
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            // Notas de pie / Párrafos de cierre (Fecha límite, Docente, etc.)
+                            if (section.footerNotes.isNotEmpty()) {
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
                                 ) {
-                                    Surface(
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = primaryColor.copy(alpha = 0.12f),
-                                        modifier = Modifier.size(32.dp)
-                                    ) {
-                                        Box(contentAlignment = Alignment.Center) {
-                                            if (!section.iconUrl.isNullOrBlank()) {
-                                                val headerImageRequest = rememberConsignaImageRequest(
-                                                    imageUrl = section.iconUrl,
-                                                    baseUrl = baseUrl,
-                                                    token = token,
-                                                    cookies = cookies
-                                                )
-                                                AsyncImage(
-                                                    model = headerImageRequest,
-                                                    contentDescription = section.title,
-                                                    contentScale = ContentScale.Fit,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            } else {
-                                                Icon(
-                                                    imageVector = icon,
-                                                    contentDescription = null,
-                                                    tint = primaryColor,
-                                                    modifier = Modifier.size(18.dp)
-                                                )
+                                    for (note in section.footerNotes) {
+                                        RichConsignaText(
+                                            markdown = note,
+                                            onSurfaceColor = onSurfaceColor,
+                                            onSurfaceVariantColor = onSurfaceVariantColor,
+                                            primaryColor = primaryColor,
+                                            uriHandler = uriHandler
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Enlaces secundarios (ej. Foro de consultas)
+                            if (section.otherLinks.isNotEmpty()) {
+                                for ((label, url) in section.otherLinks) {
+                                    Row(
+                                        modifier = Modifier
+                                            .clickable {
+                                                try { uriHandler.openUri(url) } catch (_: Exception) {}
                                             }
-                                        }
-                                    }
-                                    Text(
-                                        text = section.title,
-                                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
-                                        color = onSurfaceColor
-                                    )
-                                }
-
-                                if (section.introText.isNotBlank()) {
-                                    RichConsignaText(
-                                        markdown = section.introText,
-                                        onSurfaceColor = onSurfaceColor,
-                                        onSurfaceVariantColor = onSurfaceVariantColor,
-                                        primaryColor = primaryColor,
-                                        uriHandler = uriHandler
-                                    )
-                                }
-
-                                section.downloadLink?.let { (label, url) ->
-                                    Surface(
-                                        shape = RoundedCornerShape(12.dp),
-                                        color = primaryColor,
-                                        modifier = Modifier.clickable {
-                                            try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                        }
+                                            .padding(vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        Row(
-                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.Download,
-                                                contentDescription = null,
-                                                tint = onPrimaryColor,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Text(
-                                                text = label.ifBlank { "Descargar Guia de Laboratorio" },
-                                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                                                color = onPrimaryColor
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (section.imageUrls.isNotEmpty()) {
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        for (imageUrl in section.imageUrls) {
-                                            ConsignaImageItem(
-                                                imageUrl = imageUrl,
-                                                baseUrl = baseUrl,
-                                                token = token,
-                                                cookies = cookies,
-                                                backgroundColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                                onOpenUrl = { url ->
-                                                    try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                                }
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (section.bullets.isNotEmpty()) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        for (bullet in section.bullets) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth(),
-                                                verticalAlignment = Alignment.Top,
-                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                            ) {
-                                                if (!bullet.index.isNullOrBlank()) {
-                                                    Text(
-                                                        text = bullet.index,
-                                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                                            fontSize = 13.5.sp,
-                                                            fontWeight = FontWeight.Bold
-                                                        ),
-                                                        color = if (bullet.isHighlighted) errorContainerColor else primaryColor,
-                                                        modifier = Modifier.widthIn(min = 22.dp)
-                                                    )
-                                                } else {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .padding(top = 7.dp)
-                                                            .size(5.dp)
-                                                            .clip(CircleShape)
-                                                            .background(if (bullet.isHighlighted) errorContainerColor else primaryColor)
-                                                    )
-                                                }
-                                                Column(modifier = Modifier.weight(1f)) {
-                                                    if (bullet.isHighlighted) {
-                                                        if (bullet.label.isNotBlank()) {
-                                                            Text(
-                                                                text = bullet.label + ":",
-                                                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.Bold),
-                                                                color = onSurfaceColor
-                                                            )
-                                                        }
-                                                        Spacer(Modifier.height(2.dp))
-                                                        Surface(
-                                                            shape = RoundedCornerShape(6.dp),
-                                                            color = errorContainerColor
-                                                        ) {
-                                                            Text(
-                                                                text = bullet.value,
-                                                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
-                                                                color = onErrorContainerColor,
-                                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                                            )
-                                                        }
-                                                    } else {
-                                                        val fullBulletMarkdown = if (bullet.label.isNotBlank()) {
-                                                            "**${bullet.label}:** ${bullet.value}"
-                                                        } else {
-                                                            bullet.value
-                                                        }
-                                                        RichConsignaText(
-                                                            markdown = fullBulletMarkdown,
-                                                            onSurfaceColor = onSurfaceColor,
-                                                            onSurfaceVariantColor = onSurfaceVariantColor,
-                                                            primaryColor = primaryColor,
-                                                            uriHandler = uriHandler
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-
-                                if (section.footerNotes.isNotEmpty()) {
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp)
-                                    ) {
-                                        for (note in section.footerNotes) {
-                                            RichConsignaText(
-                                                markdown = note,
-                                                onSurfaceColor = onSurfaceColor,
-                                                onSurfaceVariantColor = onSurfaceVariantColor,
-                                                primaryColor = primaryColor,
-                                                uriHandler = uriHandler
-                                            )
-                                        }
-                                    }
-                                }
-
-                                if (section.otherLinks.isNotEmpty()) {
-                                    for ((label, url) in section.otherLinks) {
-                                        Row(
-                                            modifier = Modifier
-                                                .clickable {
-                                                    try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                                }
-                                                .padding(vertical = 4.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                        ) {
-                                            Icon(
-                                                imageVector = Icons.Default.OpenInNew,
-                                                contentDescription = null,
-                                                tint = primaryColor,
-                                                modifier = Modifier.size(14.dp)
-                                            )
-                                            Text(
-                                                text = label,
-                                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
-                                                color = primaryColor
-                                            )
-                                        }
+                                        Icon(
+                                            imageVector = Icons.Default.OpenInNew,
+                                            contentDescription = null,
+                                            tint = primaryColor,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                        MiuixText(
+                                            text = label,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = primaryColor
+                                        )
                                     }
                                 }
                             }

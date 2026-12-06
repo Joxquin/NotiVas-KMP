@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +53,6 @@ private val COURSE_PROMPT_CHIPS = listOf(
 @Composable
 fun CourseCopilotPromptCard(
     courseName: String,
-    themeStyle: AppThemeStyle,
     onAsk: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -62,95 +60,49 @@ fun CourseCopilotPromptCard(
         stringResource(chip.label) to stringResource(chip.prompt, courseName)
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-            insideMargin = PaddingValues(16.dp),
-            pressFeedbackType = PressFeedbackType.None
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MiuixIcon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    MiuixText(
-                        text = stringResource(Res.string.course_copilot_card_title),
-                        style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.SemiBold),
-                        color = MiuixTheme.colorScheme.onSurface
-                    )
-                }
-                MiuixText(
-                    text = stringResource(Res.string.course_copilot_card_subtitle),
-                    style = MiuixTheme.textStyles.body2,
-                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        insideMargin = PaddingValues(16.dp),
+        pressFeedbackType = PressFeedbackType.None
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                MiuixIcon(
+                    imageVector = Icons.Default.AutoAwesome,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
                 )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    chips.forEach { (label, prompt) ->
-                        MiuixText(
-                            text = label,
-                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium),
-                            color = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                                .clickable { onAsk(prompt) }
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
-                    }
-                }
+                MiuixText(
+                    text = stringResource(Res.string.course_copilot_card_title),
+                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.SemiBold),
+                    color = MiuixTheme.colorScheme.onSurface
+                )
             }
-        }
-    } else {
-        Card(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
-        ) {
-            Column(
-                modifier = Modifier.padding(16.dp),
+            MiuixText(
+                text = stringResource(Res.string.course_copilot_card_subtitle),
+                style = MiuixTheme.textStyles.body2,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+            )
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(20.dp)
+                chips.forEach { (label, prompt) ->
+                    MiuixText(
+                        text = label,
+                        style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium),
+                        color = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                            .clickable { onAsk(prompt) }
+                            .padding(horizontal = 14.dp, vertical = 8.dp)
                     )
-                    Text(
-                        text = stringResource(Res.string.course_copilot_card_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-                Text(
-                    text = stringResource(Res.string.course_copilot_card_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                FlowRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    chips.forEach { (label, prompt) ->
-                        SuggestionChip(
-                            onClick = { onAsk(prompt) },
-                            label = { Text(text = label) }
-                        )
-                    }
                 }
             }
         }

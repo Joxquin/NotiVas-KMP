@@ -5,9 +5,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.unit.dp
-
-import me.joxquin.notivas.data.local.AppThemeStyle
+import me.joxquin.notivas.ui.components.miuix.LocalMiuixBlurEnabled
 
 val AppShapes = Shapes(
     extraSmall = RoundedCornerShape(4.dp),
@@ -21,15 +21,9 @@ val AppShapes = Shapes(
 fun AppTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true, // Monet activado por defecto
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
+    blurEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val effectiveThemeStyle = if (themeStyle == AppThemeStyle.MIUIX && !isMiuixThemeSupported()) {
-        AppThemeStyle.MATERIAL
-    } else {
-        themeStyle
-    }
-
     val dynamicColors = dynamicColorSchemeOrDefault(darkTheme, dynamicColor)
     val colorScheme = dynamicColors ?: if (darkTheme) WarmDarkColorScheme else WarmLightColorScheme
 
@@ -71,7 +65,9 @@ fun AppTheme(
             top.yukonga.miuix.kmp.theme.MiuixTheme(
                 colors = alignedColors
             ) {
-                content()
+                CompositionLocalProvider(LocalMiuixBlurEnabled provides blurEnabled) {
+                    content()
+                }
             }
         }
     }

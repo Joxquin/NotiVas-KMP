@@ -29,7 +29,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.local.CopilotProvider
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.cancel
@@ -83,7 +82,6 @@ fun CopilotProviderPickerDialog(
     currentProvider: CopilotProvider,
     onProviderSelected: (CopilotProvider) -> Unit,
     onDismiss: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
 ) {
     val providerOptions = listOf(
@@ -91,164 +89,77 @@ fun CopilotProviderPickerDialog(
         CopilotProvider.GOOGLE_AI_STUDIO to ("Google AI Studio" to "aistudio.google.com (Gemini Oficial)")
     )
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = visible,
-            backdrop = backdrop,
-            title = stringResource(Res.string.copilot_provider_dialog_title),
-            summary = stringResource(Res.string.copilot_provider_dialog_desc),
-            onDismissRequest = onDismiss,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                providerOptions.forEach { (provider, info) ->
-                    val (title, subtitle) = info
-                    val isSelected = provider == currentProvider
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.defaultColors(
-                            color = if (isSelected) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surfaceContainerHigh
-                        ),
-                        pressFeedbackType = PressFeedbackType.Sink,
-                        onClick = {
-                            if (visible) {
-                                onProviderSelected(provider)
-                                onDismiss()
-                            }
+    GlassDialog(
+        show = visible,
+        backdrop = backdrop,
+        title = stringResource(Res.string.copilot_provider_dialog_title),
+        summary = stringResource(Res.string.copilot_provider_dialog_desc),
+        onDismissRequest = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            providerOptions.forEach { (provider, info) ->
+                val (title, subtitle) = info
+                val isSelected = provider == currentProvider
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.defaultColors(
+                        color = if (isSelected) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surfaceContainerHigh
+                    ),
+                    pressFeedbackType = PressFeedbackType.Sink,
+                    onClick = {
+                        if (visible) {
+                            onProviderSelected(provider)
+                            onDismiss()
                         }
+                    }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            MiuixRadioButton(
-                                selected = isSelected,
-                                onClick = {
-                                    if (visible) {
-                                        onProviderSelected(provider)
-                                        onDismiss()
-                                    }
+                        MiuixRadioButton(
+                            selected = isSelected,
+                            onClick = {
+                                if (visible) {
+                                    onProviderSelected(provider)
+                                    onDismiss()
                                 }
-                            )
-                            Column {
-                                MiuixText(
-                                    text = title,
-                                    style = MiuixTheme.textStyles.body1.copy(
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                    ),
-                                    color = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
-                                )
-                                MiuixText(
-                                    text = subtitle,
-                                    style = MiuixTheme.textStyles.body2,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                )
                             }
+                        )
+                        Column {
+                            MiuixText(
+                                text = title,
+                                style = MiuixTheme.textStyles.body1.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                ),
+                                color = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
+                            )
+                            MiuixText(
+                                text = subtitle,
+                                style = MiuixTheme.textStyles.body2,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            )
                         }
                     }
                 }
-                GlassDialogActions {
-                    GlassDialogButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.close),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
+            }
+            GlassDialogActions {
+                GlassDialogButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onDismiss,
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.close),
+                        style = MiuixTheme.textStyles.button,
+                    )
                 }
             }
         }
     }
 
-    if (themeStyle != AppThemeStyle.MIUIX && visible) {
-        val containerColor = MaterialTheme.colorScheme.surfaceContainer
-
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(Res.string.copilot_provider_dialog_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(Res.string.copilot_provider_dialog_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-
-                    providerOptions.forEach { (provider, info) ->
-                        val (title, subtitle) = info
-                        val isSelected = provider == currentProvider
-
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    onProviderSelected(provider)
-                                    onDismiss()
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
-                            ) {
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
-                                        onProviderSelected(provider)
-                                        onDismiss()
-                                    }
-                                )
-                                Column {
-                                    Text(
-                                        text = title,
-                                        style = MaterialTheme.typography.bodyLarge.copy(
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                        ),
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) {
-                    Text(stringResource(Res.string.close))
-                }
-            },
-            containerColor = containerColor
-        )
-    }
 }
 
 @Composable
@@ -258,153 +169,73 @@ fun CopilotModelPickerDialog(
     currentModel: String,
     onModelSelected: (String) -> Unit,
     onDismiss: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
 ) {
     val models = if (provider == CopilotProvider.OPENROUTER) OPENROUTER_MODELS else GOOGLE_AI_STUDIO_MODELS
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = visible,
-            backdrop = backdrop,
-            title = stringResource(Res.string.openrouter_model_dialog_title),
-            summary = stringResource(Res.string.openrouter_model_dialog_desc),
-            onDismissRequest = onDismiss,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                models.forEach { (modelId, label) ->
-                    val isSelected = modelId == currentModel
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.defaultColors(
-                            color = if (isSelected) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surfaceContainerHigh
-                        ),
-                        pressFeedbackType = PressFeedbackType.Sink,
-                        onClick = {
-                            if (visible) {
-                                onModelSelected(modelId)
-                                onDismiss()
-                            }
-                        }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            MiuixRadioButton(
-                                selected = isSelected,
-                                onClick = {
-                                    if (visible) {
-                                        onModelSelected(modelId)
-                                        onDismiss()
-                                    }
-                                }
-                            )
-                            MiuixText(
-                                text = label,
-                                style = MiuixTheme.textStyles.body1.copy(
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                ),
-                                color = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
-                            )
+    GlassDialog(
+        show = visible,
+        backdrop = backdrop,
+        title = stringResource(Res.string.openrouter_model_dialog_title),
+        summary = stringResource(Res.string.openrouter_model_dialog_desc),
+        onDismissRequest = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            models.forEach { (modelId, label) ->
+                val isSelected = modelId == currentModel
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.defaultColors(
+                        color = if (isSelected) MiuixTheme.colorScheme.surfaceContainerHighest else MiuixTheme.colorScheme.surfaceContainerHigh
+                    ),
+                    pressFeedbackType = PressFeedbackType.Sink,
+                    onClick = {
+                        if (visible) {
+                            onModelSelected(modelId)
+                            onDismiss()
                         }
                     }
-                }
-                GlassDialogActions {
-                    GlassDialogButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
+                        MiuixRadioButton(
+                            selected = isSelected,
+                            onClick = {
+                                if (visible) {
+                                    onModelSelected(modelId)
+                                    onDismiss()
+                                }
+                            }
+                        )
                         MiuixText(
-                            text = stringResource(Res.string.close),
-                            style = MiuixTheme.textStyles.button,
+                            text = label,
+                            style = MiuixTheme.textStyles.body1.copy(
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                            ),
+                            color = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
                         )
                     }
+                }
+            }
+            GlassDialogActions {
+                GlassDialogButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onDismiss,
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.close),
+                        style = MiuixTheme.textStyles.button,
+                    )
                 }
             }
         }
     }
 
-    if (themeStyle != AppThemeStyle.MIUIX && visible) {
-        val containerColor = MaterialTheme.colorScheme.surfaceContainer
-
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Psychology,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(Res.string.openrouter_model_dialog_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(Res.string.openrouter_model_dialog_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 4.dp)
-                    )
-
-                    models.forEach { (modelId, label) ->
-                        val isSelected = modelId == currentModel
-
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .clickable {
-                                    onModelSelected(modelId)
-                                    onDismiss()
-                                }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                RadioButton(
-                                    selected = isSelected,
-                                    onClick = {
-                                        onModelSelected(modelId)
-                                        onDismiss()
-                                    }
-                                )
-                                Text(
-                                    text = label,
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                    ),
-                                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {},
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) {
-                    Text(stringResource(Res.string.close))
-                }
-            },
-            containerColor = containerColor
-        )
-    }
 }
 
 @Composable
@@ -413,116 +244,56 @@ fun CopilotCustomInstructionsDialog(
     initialInstructions: String,
     onSaveInstructions: (String) -> Unit,
     onDismiss: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
 ) {
     var instructionsText by remember(initialInstructions, visible) {
         mutableStateOf(initialInstructions)
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = visible,
-            backdrop = backdrop,
-            title = stringResource(Res.string.copilot_custom_instructions_title),
-            summary = stringResource(Res.string.copilot_custom_instructions_desc),
-            onDismissRequest = onDismiss,
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                MiuixTextField(
-                    value = instructionsText,
-                    onValueChange = { instructionsText = it },
-                    label = stringResource(Res.string.copilot_custom_instructions_title),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(130.dp),
-                    colors = MiuixTextFieldDefaults.textFieldColors()
-                )
-                GlassDialogActions {
-                    GlassDialogButton(
-                        modifier = Modifier.weight(1f),
-                        onClick = onDismiss,
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.cancel),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
-                    GlassDialogButton(
-                        modifier = Modifier.weight(1f),
-                        role = GlassDialogButtonRole.Primary,
-                        onClick = {
-                            if (visible) {
-                                onSaveInstructions(instructionsText.trim())
-                                onDismiss()
-                            }
-                        },
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.save),
-                            style = MiuixTheme.textStyles.button,
-                        )
-                    }
+    GlassDialog(
+        show = visible,
+        backdrop = backdrop,
+        title = stringResource(Res.string.copilot_custom_instructions_title),
+        summary = stringResource(Res.string.copilot_custom_instructions_desc),
+        onDismissRequest = onDismiss,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            MiuixTextField(
+                value = instructionsText,
+                onValueChange = { instructionsText = it },
+                label = stringResource(Res.string.copilot_custom_instructions_title),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(130.dp),
+                colors = MiuixTextFieldDefaults.textFieldColors()
+            )
+            GlassDialogActions {
+                GlassDialogButton(
+                    modifier = Modifier.weight(1f),
+                    onClick = onDismiss,
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.cancel),
+                        style = MiuixTheme.textStyles.button,
+                    )
+                }
+                GlassDialogButton(
+                    modifier = Modifier.weight(1f),
+                    role = GlassDialogButtonRole.Primary,
+                    onClick = {
+                        if (visible) {
+                            onSaveInstructions(instructionsText.trim())
+                            onDismiss()
+                        }
+                    },
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.save),
+                        style = MiuixTheme.textStyles.button,
+                    )
                 }
             }
         }
     }
 
-    if (themeStyle != AppThemeStyle.MIUIX && visible) {
-        val containerColor = MaterialTheme.colorScheme.surfaceContainer
-
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Tune,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(Res.string.copilot_custom_instructions_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(
-                        text = stringResource(Res.string.copilot_custom_instructions_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    OutlinedTextField(
-                        value = instructionsText,
-                        onValueChange = { instructionsText = it },
-                        label = { Text(stringResource(Res.string.copilot_custom_instructions_title)) },
-                        placeholder = { Text(stringResource(Res.string.copilot_custom_instructions_placeholder)) },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(130.dp),
-                        shape = RoundedCornerShape(12.dp)
-                    )
-                }
-            },
-            confirmButton = {
-                androidx.compose.material3.TextButton(
-                    onClick = {
-                        onSaveInstructions(instructionsText.trim())
-                        onDismiss()
-                    }
-                ) {
-                    Text(stringResource(Res.string.save))
-                }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = onDismiss) {
-                    Text(stringResource(Res.string.cancel))
-                }
-            },
-            containerColor = containerColor
-        )
-    }
 }

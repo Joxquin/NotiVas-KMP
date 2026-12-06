@@ -22,7 +22,6 @@
     <string name="cd_configure">Configurar</string>
     <string name="cd_copy_formula">Copiar fórmula</string>
     <string name="cd_copy_message">Copiar mensaje</string>
-    <string name="cd_expand">Desplegar</string>
     <string name="cd_edit">Editar</string>
     <string name="cd_connection_error">Error de conexión</string>
     <string name="cd_formula">Fórmula</string>
@@ -39,7 +38,6 @@
     <string name="copilot_regenerate">Regenerar</string>
     <string name="copilot_disclaimer">NotiVas Copilot es una IA y puede cometer errores.</string>
     <string name="copilot_sources_canvas_format">Fuentes de Canvas LMS (%1$d)</string>
-    <string name="copilot_sources_consulted_format">Fuentes consultadas (%1$d)</string>
     <string name="copilot_chip_web_label">Buscar en la web</string>
     <string name="copilot_chip_web_prompt">Busca en la web fuentes académicas y artículos actualizados sobre este tema para mi informe.</string>
     <string name="copilot_chip_papers_label">Buscar tesis / papers</string>
@@ -88,18 +86,11 @@
 
     <!-- Visual System & Themes -->
     <string name="settings_theme_section_title">SISTEMA VISUAL Y TEMAS</string>
-    <string name="settings_theme_title">Estilo de Diseño</string>
-    <string name="settings_theme_summary">Experiencia visual activa</string>
-    <string name="settings_theme_dialog_title">Estilo de Diseño</string>
-    <string name="settings_theme_dialog_desc">Selecciona el motor de interfaz visual y tokens para la aplicación:</string>
-    <string name="theme_material">Material Design 3</string>
-    <string name="theme_material_desc">Tokens Material 3 Expressive &amp; paleta dinámica Monet</string>
-    <string name="theme_miuix">HyperOS Miuix</string>
-    <string name="theme_miuix_desc">Componentes Xiaomi HyperOS Miuix, Squircle &amp; Glass</string>
-    <string name="theme_miuix_unsupported_hint">Requiere Android 13 o superior</string>
     <string name="dynamic_color_title">Color dinámico (Monet)</string>
     <string name="dynamic_color_summary_on">Extraer paleta del fondo de pantalla</string>
-    <string name="dynamic_color_summary_off">Paleta predeterminada</string>
+    <string name="blur_effect_title">Desenfoque de fondo</string>
+    <string name="blur_effect_summary_on">Las superficies glass difuminan el contenido de detrás</string>
+    <string name="blur_effect_summary_off">Superficies glass sólidas sin desenfoque</string>
 
     <!-- Notifications -->
     <string name="settings_notif_section_title">NOTIFICACIONES Y RECORDATORIOS</string>
@@ -230,7 +221,6 @@
     <string name="hero_status_no_data">Sin notas aún</string>
 
     <!-- Forums / Foros -->
-    <string name="foros_title">Foros Académicos</string>
     <string name="foros_subtitle_format">Canvas LMS • %1$d activos</string>
     <string name="foros_loading">Descargando foros académicos de Canvas LMS...</string>
     <string name="foro_detail_title">Detalle del Foro</string>
@@ -261,9 +251,7 @@
     <string name="copilot_title">Copilot IA</string>
     <string name="copilot_new_chat">Nuevo Chat</string>
     <string name="copilot_history_title">Historial de Conversaciones</string>
-    <string name="copilot_input_placeholder">Pregunta sobre tus tareas, notas o syllabus...</string>
     <string name="copilot_send">Enviar</string>
-    <string name="copilot_hero_subtitle">Tu copiloto académico con contexto directo de Canvas LMS</string>
     <string name="copilot_error_overloaded">La IA de %1$s está saturada en este momento. Espera unos segundos y toca Regenerar.</string>
     <string name="copilot_error_rate_limited">Tu key de %1$s llegó a su límite de uso. Espera un minuto o revisa tu cuota.</string>
     <string name="copilot_error_timeout">La IA tardó demasiado en responder. Toca Regenerar para intentarlo de nuevo.</string>
@@ -337,9 +325,6 @@
     <string name="bento_archived_count">%1$d Archivadas</string>
 
     <!-- Utilidades Settings Submenu -->
-    <string name="groups_menu_import_catalog">Importar desde catálogo oficial</string>
-    <string name="groups_menu_import_json">Importar archivo JSON (Storage)</string>
-    <string name="groups_menu_export_json">Guardar archivo JSON (Storage)</string>
     <string name="groups_menu_reset_groups">Restablecer todos los grupos</string>
 
     <!-- Copilot extras -->
@@ -347,7 +332,6 @@
     <string name="copilot_courses_synced">%1$d cursos sincronizados</string>
     <string name="copilot_hero_description">Asistente universitario conectado en vivo con tus tareas, rúbricas de Canvas LMS y simulador de notas.</string>
     <string name="copilot_suggestions_header">SUGERENCIAS RÁPIDAS</string>
-    <string name="copilot_suggestions_label">Sugerencias</string>
     <string name="copilot_suggestion_urgent_q">¿Qué tareas tengo pendientes de entrega esta semana?</string>
     <string name="copilot_suggestion_rubrics_q">¿Cuáles son las consignas y rúbricas de mi próxima tarea?</string>
     <string name="copilot_suggestion_final_exam_q">¿Cuánto necesito sacar en el examen final para aprobar mis cursos?</string>
@@ -390,19 +374,15 @@
     <string name="course_up_to_date">Al día</string>
 
     <!-- Additional Copilot Strings -->
-    <string name="copilot_topbar_title">Copilot Académico</string>
-    <string name="copilot_topbar_subtitle">Asistente IA para tus cursos</string>
     <string name="copilot_warning_disabled_title">Copilot Desactivado</string>
     <string name="copilot_warning_disabled_desc">Activa NotiVas Copilot en Ajustes</string>
     <string name="copilot_warning_apikey_title">API Key Requerida</string>
     <string name="copilot_warning_apikey_desc">Configura tu OpenRouter Key en Ajustes</string>
     <string name="copilot_warning_btn_settings">Ajustes</string>
     <string name="copilot_input_placeholder_miuix">Pregunta a Copilot o usa @curso...</string>
-    <string name="copilot_mention_course">Mencionar curso</string>
 
     <!-- Foros Filter Bottom Sheet & Sort Options -->
     <string name="foros_filter_sheet_title">Filtros y Ordenamiento</string>
-    <string name="foros_filter_sheet_subtitle">Personaliza la lista de foros</string>
     <string name="foros_filter_section_category">Categoría y Estado</string>
     <string name="foros_filter_section_subject">Filtro por Asignatura</string>
     <string name="foros_filter_selected_course">Curso Seleccionado</string>

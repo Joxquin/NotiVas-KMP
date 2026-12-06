@@ -29,7 +29,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -41,7 +40,6 @@ fun CopilotWarningBanner(
     isCopilotDisabled: Boolean,
     hasApiKey: Boolean,
     onNavigateToSettings: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     modifier: Modifier = Modifier
 ) {
     if (hasApiKey && !isCopilotDisabled) return
@@ -57,151 +55,82 @@ fun CopilotWarningBanner(
         org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.copilot_warning_apikey_desc)
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        // Estilo Stitch Miuix: Squircle Card reactiva a errorContainer
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp)
-                .squircleSurface(
-                    color = MiuixTheme.colorScheme.errorContainer,
-                    cornerRadius = 20.dp
-                )
-                .squircleBorder(
-                    width = 1.dp,
-                    color = MiuixTheme.colorScheme.error.copy(alpha = 0.25f),
-                    cornerRadius = 20.dp
-                )
-                .padding(14.dp)
+    // Estilo Stitch Miuix: Squircle Card reactiva a errorContainer
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .squircleSurface(
+                color = MiuixTheme.colorScheme.errorContainer,
+                cornerRadius = 20.dp
+            )
+            .squircleBorder(
+                width = 1.dp,
+                color = MiuixTheme.colorScheme.error.copy(alpha = 0.25f),
+                cornerRadius = 20.dp
+            )
+            .padding(14.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.weight(1f),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(38.dp)
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.error.copy(alpha = 0.15f),
-                                cornerRadius = 9999.dp
-                            )
-                            .squircleBorder(
-                                width = 1.dp,
-                                color = MiuixTheme.colorScheme.error.copy(alpha = 0.3f),
-                                cornerRadius = 9999.dp
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Key,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.error,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = title,
-                            style = MiuixTheme.textStyles.title2.copy(fontWeight = FontWeight.Bold),
-                            color = MiuixTheme.colorScheme.onErrorContainer
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MiuixTheme.textStyles.footnote1,
-                            color = MiuixTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-
                 Box(
                     modifier = Modifier
+                        .size(38.dp)
                         .squircleSurface(
-                            color = MiuixTheme.colorScheme.error,
+                            color = MiuixTheme.colorScheme.error.copy(alpha = 0.15f),
                             cornerRadius = 9999.dp
                         )
-                        .clickable(onClick = onNavigateToSettings)
-                        .padding(horizontal = 14.dp, vertical = 8.dp)
+                        .squircleBorder(
+                            width = 1.dp,
+                            color = MiuixTheme.colorScheme.error.copy(alpha = 0.3f),
+                            cornerRadius = 9999.dp
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
+                    Icon(
+                        imageVector = Icons.Default.Key,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.error,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.copilot_warning_btn_settings),
-                        style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
-                        color = MiuixTheme.colorScheme.onError
+                        text = title,
+                        style = MiuixTheme.textStyles.title2.copy(fontWeight = FontWeight.Bold),
+                        color = MiuixTheme.colorScheme.onErrorContainer
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MiuixTheme.textStyles.footnote1,
+                        color = MiuixTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
                     )
                 }
             }
-        }
-    } else {
-        // Estilo Material 3 Expressive
-        Card(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 6.dp),
-            shape = RoundedCornerShape(22.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.7f)
-            )
-        ) {
-            Row(
+
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.error,
+                        cornerRadius = 9999.dp
+                    )
+                    .clickable(onClick = onNavigateToSettings)
+                    .padding(horizontal = 14.dp, vertical = 8.dp)
             ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Surface(
-                        shape = CircleShape,
-                        color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(36.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.Key,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onError,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = title,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onErrorContainer
-                        )
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.8f)
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = onNavigateToSettings,
-                    shape = RoundedCornerShape(100.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
-                ) {
-                    Text(
-                        text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.copilot_warning_btn_settings),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
+                Text(
+                    text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.copilot_warning_btn_settings),
+                    style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
+                    color = MiuixTheme.colorScheme.onError
+                )
             }
         }
     }

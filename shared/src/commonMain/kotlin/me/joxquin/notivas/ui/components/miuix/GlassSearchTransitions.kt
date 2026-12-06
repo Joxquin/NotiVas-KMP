@@ -59,7 +59,7 @@ fun Modifier.glassSearchBarTransition(
     barAlpha: () -> Float,
 ): Modifier = miuixGlassSearchBarTransition(
     expanded = expanded,
-    blurEnabled = blurEnabled,
+    blurEnabled = blurEnabled && LocalMiuixBlurEnabled.current,
     barAlpha = barAlpha,
 )
 

@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.dashboard_no_tasks_today
 import me.joxquin.notivas.shared.resources.dashboard_see_all
@@ -55,13 +54,11 @@ fun DashboardTodayTasksSection(
     tasks: List<AssignmentUiModel>,
     onSeeAll: () -> Unit,
     onTaskClick: (AssignmentUiModel) -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier,
     sectionTitle: String? = null
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val primaryColor = MiuixTheme.colorScheme.primary
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -87,35 +84,19 @@ fun DashboardTodayTasksSection(
         }
 
         if (tasks.isEmpty()) {
-            val emptyContainerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow
-            if (isMiuix) {
-                MiuixCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = MiuixCardDefaults.defaultColors(color = emptyContainerColor),
-                    insideMargin = PaddingValues(20.dp),
-                    pressFeedbackType = PressFeedbackType.None
-                ) {
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(Res.string.dashboard_no_tasks_today),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        )
-                    }
-                }
-            } else {
-                Card(
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = emptyContainerColor),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Box(modifier = Modifier.fillMaxWidth().padding(20.dp), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = stringResource(Res.string.dashboard_no_tasks_today),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+            val emptyContainerColor = MiuixTheme.colorScheme.surfaceContainer
+            MiuixCard(
+                modifier = Modifier.fillMaxWidth(),
+                colors = MiuixCardDefaults.defaultColors(color = emptyContainerColor),
+                insideMargin = PaddingValues(20.dp),
+                pressFeedbackType = PressFeedbackType.None
+            ) {
+                Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                    Text(
+                        text = stringResource(Res.string.dashboard_no_tasks_today),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    )
                 }
             }
         } else {
@@ -123,7 +104,6 @@ fun DashboardTodayTasksSection(
                 tasks.take(4).forEach { item ->
                     TodayTaskCard(
                         item = item,
-                        isMiuix = isMiuix,
                         onClick = { onTaskClick(item) }
                     )
                 }
@@ -135,7 +115,6 @@ fun DashboardTodayTasksSection(
 @Composable
 private fun TodayTaskCard(
     item: AssignmentUiModel,
-    isMiuix: Boolean,
     onClick: () -> Unit
 ) {
     val dueRaw = item.assignment.dueAt ?: item.assignment.lockAt ?: ""
@@ -162,51 +141,31 @@ private fun TodayTaskCard(
         stringResource(Res.string.schedule_upcoming_status)
     }
 
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+    val containerColor = MiuixTheme.colorScheme.surfaceContainer
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
     val accentColor = if (isCompleted) {
-        if (isMiuix) MiuixTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
+        MiuixTheme.colorScheme.secondary
     } else {
-        if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+        MiuixTheme.colorScheme.primary
     }
 
-    if (isMiuix) {
-        MiuixCard(
-            modifier = Modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = containerColor),
-            insideMargin = PaddingValues(14.dp),
-            pressFeedbackType = PressFeedbackType.Sink,
-            onClick = onClick
-        ) {
-            TaskCardContent(
-                item = item,
-                timeFormatted = timeFormatted,
-                statusLabel = statusLabel,
-                isCompleted = isCompleted,
-                accentColor = accentColor,
-                onSurfaceColor = onSurfaceColor,
-                onVariantColor = onVariantColor
-            )
-        }
-    } else {
-        Card(
-            shape = RoundedCornerShape(18.dp),
-            colors = CardDefaults.cardColors(containerColor = containerColor),
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)
-        ) {
-            Box(modifier = Modifier.padding(14.dp)) {
-                TaskCardContent(
-                    item = item,
-                    timeFormatted = timeFormatted,
-                    statusLabel = statusLabel,
-                    isCompleted = isCompleted,
-                    accentColor = accentColor,
-                    onSurfaceColor = onSurfaceColor,
-                    onVariantColor = onVariantColor
-                )
-            }
-        }
+    MiuixCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = containerColor),
+        insideMargin = PaddingValues(14.dp),
+        pressFeedbackType = PressFeedbackType.Sink,
+        onClick = onClick
+    ) {
+        TaskCardContent(
+            item = item,
+            timeFormatted = timeFormatted,
+            statusLabel = statusLabel,
+            isCompleted = isCompleted,
+            accentColor = accentColor,
+            onSurfaceColor = onSurfaceColor,
+            onVariantColor = onVariantColor
+        )
     }
 }
 

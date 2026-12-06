@@ -194,11 +194,19 @@ fun miuixPageContentPadding(
 }
 
 /**
+ * Habilita o deshabilita globalmente el desenfoque de todas las superficies glass
+ * (TopAppBar, NavigationBar, BottomSheets, Dialogs, Popups y búsqueda).
+ */
+val LocalMiuixBlurEnabled = staticCompositionLocalOf { true }
+
+/**
  * Backdrop de difuminado reactivo en tiempo real para HyperOS Miuix.
+ * Devuelve null cuando el desenfoque está desactivado o la GPU no soporta shaders,
+ * de modo que los componentes glass caen a su superficie sólida.
  */
 @Composable
 fun rememberMiuixBlurBackdrop(withSurfaceBackground: Boolean = true): LayerBackdrop? {
-    if (!isRuntimeShaderSupported()) return null
+    if (!LocalMiuixBlurEnabled.current || !isRuntimeShaderSupported()) return null
     val surfaceColor = MiuixTheme.colorScheme.surface
     return rememberLayerBackdrop {
         if (withSurfaceBackground) {
@@ -225,7 +233,8 @@ fun MiuixBlurredBar(
     alpha: Float? = null,
     content: @Composable () -> Unit,
 ) {
-    CompositionLocalProvider(LocalMiuixPageBackdrop provides (backdrop.takeIf { blurEnabled })) {
+    val blurActive = blurEnabled && LocalMiuixBlurEnabled.current
+    CompositionLocalProvider(LocalMiuixPageBackdrop provides (backdrop.takeIf { blurActive })) {
         Box(
             modifier = Modifier.fillMaxWidth()
         ) {

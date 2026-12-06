@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -44,224 +43,128 @@ import me.joxquin.notivas.shared.resources.*
 fun CopilotEmptyHeroSection(
     coursesCount: Int,
     currentModel: String,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     modifier: Modifier = Modifier
 ) {
     val modelLabel = currentModel.substringAfterLast("/")
         .replace("-", " ")
         .replaceFirstChar { it.uppercase() }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Emblema AI Orb Flotante (Reactivo al tema Miuix)
+        Box(
+            modifier = Modifier
+                .size(68.dp)
+                .clip(CircleShape)
+                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
+                .border(
+                    1.5.dp,
+                    MiuixTheme.colorScheme.primary.copy(alpha = 0.35f),
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
         ) {
-            // Emblema AI Orb Flotante (Reactivo al tema Miuix)
-            Box(
-                modifier = Modifier
-                    .size(68.dp)
-                    .clip(CircleShape)
-                    .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f))
-                    .border(
-                        1.5.dp,
-                        MiuixTheme.colorScheme.primary.copy(alpha = 0.35f),
-                        CircleShape
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.AutoAwesome,
-                    contentDescription = null,
-                    tint = MiuixTheme.colorScheme.primary,
-                    modifier = Modifier.size(32.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            Text(
-                text = "NotiVas Copilot",
-                style = MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Bold),
-                color = MiuixTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Badges Píldora de Contexto Miuix
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(horizontal = 8.dp)
-            ) {
-                // Badge de Modelo
-                Box(
-                    modifier = Modifier
-                        .squircleSurface(
-                            color = MiuixTheme.colorScheme.surfaceVariant,
-                            cornerRadius = 9999.dp
-                        )
-                        .squircleBorder(
-                            width = 1.dp,
-                            color = MiuixTheme.colorScheme.dividerLine,
-                            cornerRadius = 9999.dp
-                        )
-                        .padding(horizontal = 12.dp, vertical = 5.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(MiuixTheme.colorScheme.primary)
-                        )
-                        Text(
-                            text = stringResource(Res.string.copilot_model_prefix, modelLabel),
-                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
-                            color = MiuixTheme.colorScheme.onSurfaceSecondary
-                        )
-                    }
-                }
-
-                // Badge de Cursos Conectados
-                Box(
-                    modifier = Modifier
-                        .squircleSurface(
-                            color = MiuixTheme.colorScheme.surfaceVariant,
-                            cornerRadius = 9999.dp
-                        )
-                        .squircleBorder(
-                            width = 1.dp,
-                            color = MiuixTheme.colorScheme.dividerLine,
-                            cornerRadius = 9999.dp
-                        )
-                        .padding(horizontal = 12.dp, vertical = 5.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary)
-                        )
-                        Text(
-                            text = stringResource(Res.string.copilot_courses_synced, coursesCount),
-                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
-                            color = MiuixTheme.colorScheme.onSurfaceSecondary
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Text(
-                text = stringResource(Res.string.copilot_hero_description),
-                style = MiuixTheme.textStyles.subtitle,
-                color = MiuixTheme.colorScheme.onSurfaceSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
+            Icon(
+                imageVector = Icons.Default.AutoAwesome,
+                contentDescription = null,
+                tint = MiuixTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp)
             )
         }
-    } else {
-        // Modo Material 3 Expressive
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        Text(
+            text = "NotiVas Copilot",
+            style = MiuixTheme.textStyles.headline1.copy(fontWeight = FontWeight.Bold),
+            color = MiuixTheme.colorScheme.onSurface
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Badges Píldora de Contexto Miuix
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(horizontal = 8.dp)
         ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(64.dp)
+            // Badge de Modelo
+            Box(
+                modifier = Modifier
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.surfaceVariant,
+                        cornerRadius = 9999.dp
+                    )
+                    .squircleBorder(
+                        width = 1.dp,
+                        color = MiuixTheme.colorScheme.dividerLine,
+                        cornerRadius = 9999.dp
+                    )
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Default.AutoAwesome,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(32.dp)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(MiuixTheme.colorScheme.primary)
+                    )
+                    Text(
+                        text = stringResource(Res.string.copilot_model_prefix, modelLabel),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
+                        color = MiuixTheme.colorScheme.onSurfaceSecondary
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.height(12.dp))
-
-            Text(
-                text = "NotiVas Copilot",
-                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
-            )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Badge de Cursos Conectados
+            Box(
+                modifier = Modifier
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.surfaceVariant,
+                        cornerRadius = 9999.dp
+                    )
+                    .squircleBorder(
+                        width = 1.dp,
+                        color = MiuixTheme.colorScheme.dividerLine,
+                        cornerRadius = 9999.dp
+                    )
+                    .padding(horizontal = 12.dp, vertical = 5.dp)
             ) {
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primary)
-                        )
-                        Text(
-                            text = modelLabel,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(100.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.MenuBook,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(12.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.courses_enrolled_format, coursesCount),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(MiuixTheme.colorScheme.primary)
+                    )
+                    Text(
+                        text = stringResource(Res.string.copilot_courses_synced, coursesCount),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
+                        color = MiuixTheme.colorScheme.onSurfaceSecondary
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(Res.string.copilot_hero_subtitle),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
         }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        Text(
+            text = stringResource(Res.string.copilot_hero_description),
+            style = MiuixTheme.textStyles.subtitle,
+            color = MiuixTheme.colorScheme.onSurfaceSecondary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp)
+        )
     }
 }

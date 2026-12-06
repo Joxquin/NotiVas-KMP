@@ -74,7 +74,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.archive_action_empty_trash
@@ -142,7 +141,6 @@ import me.joxquin.notivas.shared.resources.*
 @Composable
 fun TaskHistoryArchiveScreen(
     viewModel: ArchiveViewModel,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     lazyListState: androidx.compose.foundation.lazy.LazyListState = androidx.compose.foundation.lazy.rememberLazyListState(),
     onBack: () -> Unit = {},
     onOpenAssignmentDetail: ((Assignment) -> Unit)? = null,
@@ -150,335 +148,152 @@ fun TaskHistoryArchiveScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val uriHandler = LocalUriHandler.current
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
 
-    if (isMiuix) {
-        val backdrop = rememberMiuixBlurBackdrop()
-        val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBlurBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
 
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = stringResource(Res.string.archive_screen_title),
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(innerPadding)
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .miuixBackdropModifier(backdrop)
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
             ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                // ─── 1. Search & Tab Filter Track ───────────────────────────────
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        // Miuix Native InputField
-                        ArchiveSearchBar(
-                            query = uiState.searchQuery,
-                            onQueryChange = { viewModel.onSearchQueryChanged(it) },
-                            onClear = { viewModel.clearSearch() },
-                            placeholder = stringResource(Res.string.archive_search_placeholder),
-                            isMiuix = true
-                        )
-
-                        // Segmented Tabs Pill Slider
-                        ArchiveSegmentedPillTrack(
-                            activeTab = uiState.activeTab,
-                            submittedCount = uiState.stats.submittedCount,
-                            discardedCount = uiState.stats.discardedCount,
-                            expiredCount = uiState.stats.expiredCount,
-                            isMiuix = true,
-                            onTabSelected = { viewModel.selectTab(it) }
-                        )
-                    }
-                }
-
-                // ─── 2. Resumen & Analítica Micro-Stats Card ───────────────────
-                item {
-                    ArchiveSummaryCard(
-                        stats = uiState.stats,
-                        isMiuix = true
-                    )
-                }
-
-                // ─── 3. Header de Sección ──────────────────────────────────────
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SmallTitle(
-                            text = stringResource(Res.string.archive_section_recents),
-                            modifier = Modifier.weight(1f)
-                        )
-
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                                .padding(horizontal = 10.dp, vertical = 3.dp)
-                        ) {
-                            TextAdaptive(
-                                text = stringResource(Res.string.archive_items_count, uiState.items.size),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                isMiuix = true
-                            )
-                        }
-                    }
-                }
-
-                // ─── 4. Lista de Items de Archivo ──────────────────────────────
-                if (uiState.items.isEmpty()) {
-                    item {
-                        val emptyMsg = when (uiState.activeTab) {
-                            ArchiveTab.SUBMITTED -> stringResource(Res.string.archive_empty_submitted)
-                            ArchiveTab.DISCARDED -> stringResource(Res.string.archive_empty_discarded)
-                            ArchiveTab.EXPIRED -> stringResource(Res.string.archive_empty_expired)
-                        }
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TextAdaptive(
-                                text = emptyMsg,
-                                fontSize = 13.sp,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                isMiuix = true
-                            )
-                        }
-                    }
-                } else {
-                    items(uiState.items, key = { it.id }) { item ->
-                        when (item) {
-                            is ArchiveItem.AssignmentItem -> {
-                                AssignmentArchiveCard(
-                                    item = item,
-                                    isMiuix = true,
-                                    onOpenAssignment = {
-                                        onOpenAssignmentDetail?.invoke(item.assignment)
-                                    },
-                                    onOpenUrl = { url ->
-                                        me.joxquin.notivas.util.CanvasDeepLinkHandler.openCanvasUrl(url)
-                                    },
-                                    onRestoreToPending = {
-                                        viewModel.restoreAssignmentToPending(item.assignment.id)
-                                    }
-                                )
-                            }
-
-                            is ArchiveItem.ForumItem -> {
-                                ForumArchiveCard(
-                                    item = item,
-                                    isMiuix = true
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding
-                )
-            }
-        }
-    } else {
-        // ─── MATERIAL DESIGN 3 (SCAFFOLD CON TOP APP BAR) ─────────────────────
-        Scaffold(
-            topBar = {
-                androidx.compose.material3.TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.History,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Column {
-                                M3Text(
-                                    text = stringResource(Res.string.archive_screen_title),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
-                        }
-                    },
+                MiuixPageTopAppBar(
+                    title = stringResource(Res.string.archive_screen_title),
+                    scrollBehavior = scrollBehavior,
                     navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
+                        BackNavigationIcon(onClick = onBack)
+                    }
                 )
-            },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
+            }
+        },
+        modifier = modifier.fillMaxSize()
+    ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(innerPadding)
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropModifier(backdrop)
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = 120.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // ─── 1. Search & Tab Filter Track ───────────────────────────────
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        ArchiveSearchBar(
-                            query = uiState.searchQuery,
-                            onQueryChange = { viewModel.onSearchQueryChanged(it) },
-                            onClear = { viewModel.clearSearch() },
-                            placeholder = stringResource(Res.string.archive_search_placeholder),
-                            isMiuix = false
-                        )
+            // ─── 1. Search & Tab Filter Track ───────────────────────────────
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    // Miuix Native InputField
+                    ArchiveSearchBar(
+                        query = uiState.searchQuery,
+                        onQueryChange = { viewModel.onSearchQueryChanged(it) },
+                        onClear = { viewModel.clearSearch() },
+                        placeholder = stringResource(Res.string.archive_search_placeholder),
+                    )
 
-                        ArchiveSegmentedPillTrack(
-                            activeTab = uiState.activeTab,
-                            submittedCount = uiState.stats.submittedCount,
-                            discardedCount = uiState.stats.discardedCount,
-                            expiredCount = uiState.stats.expiredCount,
-                            isMiuix = false,
-                            onTabSelected = { viewModel.selectTab(it) }
-                        )
-                    }
-                }
-
-                // ─── 2. Resumen & Analítica Micro-Stats Card ───────────────────
-                item {
-                    ArchiveSummaryCard(
-                        stats = uiState.stats,
-                        isMiuix = false
+                    // Segmented Tabs Pill Slider
+                    ArchiveSegmentedPillTrack(
+                        activeTab = uiState.activeTab,
+                        submittedCount = uiState.stats.submittedCount,
+                        discardedCount = uiState.stats.discardedCount,
+                        expiredCount = uiState.stats.expiredCount,
+                        onTabSelected = { viewModel.selectTab(it) }
                     )
                 }
+            }
 
-                // ─── 3. Header de Sección ──────────────────────────────────────
-                item {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+            // ─── 2. Resumen & Analítica Micro-Stats Card ───────────────────
+            item {
+                ArchiveSummaryCard(
+                    stats = uiState.stats,
+                )
+            }
+
+            // ─── 3. Header de Sección ──────────────────────────────────────
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SmallTitle(
+                        text = stringResource(Res.string.archive_section_recents),
+                        modifier = Modifier.weight(1f)
+                    )
+
+                    Box(
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                            .padding(horizontal = 10.dp, vertical = 3.dp)
                     ) {
                         TextAdaptive(
-                            text = stringResource(Res.string.archive_section_recents),
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            isMiuix = false
+                            text = stringResource(Res.string.archive_items_count, uiState.items.size),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
-
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .padding(horizontal = 10.dp, vertical = 3.dp)
-                        ) {
-                            TextAdaptive(
-                                text = stringResource(Res.string.archive_items_count, uiState.items.size),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                isMiuix = false
-                            )
-                        }
                     }
                 }
+            }
 
-                // ─── 4. Lista de Items de Archivo ──────────────────────────────
-                if (uiState.items.isEmpty()) {
-                    item {
-                        val emptyMsg = when (uiState.activeTab) {
-                            ArchiveTab.SUBMITTED -> stringResource(Res.string.archive_empty_submitted)
-                            ArchiveTab.DISCARDED -> stringResource(Res.string.archive_empty_discarded)
-                            ArchiveTab.EXPIRED -> stringResource(Res.string.archive_empty_expired)
-                        }
-                        Box(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            TextAdaptive(
-                                text = emptyMsg,
-                                fontSize = 13.sp,
-                                color = MaterialTheme.colorScheme.outline,
-                                isMiuix = false
+            // ─── 4. Lista de Items de Archivo ──────────────────────────────
+            if (uiState.items.isEmpty()) {
+                item {
+                    val emptyMsg = when (uiState.activeTab) {
+                        ArchiveTab.SUBMITTED -> stringResource(Res.string.archive_empty_submitted)
+                        ArchiveTab.DISCARDED -> stringResource(Res.string.archive_empty_discarded)
+                        ArchiveTab.EXPIRED -> stringResource(Res.string.archive_empty_expired)
+                    }
+                    Box(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        TextAdaptive(
+                            text = emptyMsg,
+                            fontSize = 13.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        )
+                    }
+                }
+            } else {
+                items(uiState.items, key = { it.id }) { item ->
+                    when (item) {
+                        is ArchiveItem.AssignmentItem -> {
+                            AssignmentArchiveCard(
+                                item = item,
+                                onOpenAssignment = {
+                                    onOpenAssignmentDetail?.invoke(item.assignment)
+                                },
+                                onOpenUrl = { url ->
+                                    me.joxquin.notivas.util.CanvasDeepLinkHandler.openCanvasUrl(url)
+                                },
+                                onRestoreToPending = {
+                                    viewModel.restoreAssignmentToPending(item.assignment.id)
+                                }
                             )
                         }
-                    }
-                } else {
-                    items(uiState.items, key = { it.id }) { item ->
-                        when (item) {
-                            is ArchiveItem.AssignmentItem -> {
-                                AssignmentArchiveCard(
-                                    item = item,
-                                    isMiuix = false,
-                                    onOpenAssignment = {
-                                        onOpenAssignmentDetail?.invoke(item.assignment)
-                                    },
-                                    onOpenUrl = { url ->
-                                        me.joxquin.notivas.util.CanvasDeepLinkHandler.openCanvasUrl(url)
-                                    },
-                                    onRestoreToPending = {
-                                        viewModel.restoreAssignmentToPending(item.assignment.id)
-                                    }
-                                )
-                            }
 
-                            is ArchiveItem.ForumItem -> {
-                                ForumArchiveCard(
-                                    item = item,
-                                    isMiuix = false
-                                )
-                            }
+                        is ArchiveItem.ForumItem -> {
+                            ForumArchiveCard(
+                                item = item,
+                            )
                         }
                     }
                 }
             }
+        }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                trackPadding = contentPadding
+            )
         }
     }
 }
@@ -490,76 +305,17 @@ private fun ArchiveSearchBar(
     onQueryChange: (String) -> Unit,
     onClear: () -> Unit,
     placeholder: String,
-    isMiuix: Boolean
 ) {
-    if (isMiuix) {
-        InputField(
-            query = query,
-            onQueryChange = onQueryChange,
-            onSearch = onQueryChange,
-            expanded = false,
-            onExpandedChange = {},
-            label = placeholder,
-            modifier = Modifier.fillMaxWidth(),
-            color = MiuixTheme.colorScheme.surfaceContainerHigh
-        )
-    } else {
-        val barColor = MaterialTheme.colorScheme.surfaceContainerHigh
-        val textColor = MaterialTheme.colorScheme.onSurface
-        val hintColor = MaterialTheme.colorScheme.outline
-
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(CircleShape)
-                .background(barColor)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = null,
-                    tint = hintColor,
-                    modifier = Modifier.size(20.dp)
-                )
-                Spacer(Modifier.width(10.dp))
-                Box(modifier = Modifier.weight(1f)) {
-                    if (query.isEmpty()) {
-                        TextAdaptive(
-                            text = placeholder,
-                            fontSize = 13.sp,
-                            color = hintColor,
-                            isMiuix = false
-                        )
-                    }
-                    BasicTextField(
-                        value = query,
-                        onValueChange = onQueryChange,
-                        singleLine = true,
-                        textStyle = TextStyle(
-                            fontSize = 13.sp,
-                            color = textColor
-                        ),
-                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (query.isNotEmpty()) {
-                    Icon(
-                        imageVector = Icons.Default.Cancel,
-                        contentDescription = null,
-                        tint = hintColor,
-                        modifier = Modifier
-                            .size(18.dp)
-                            .clickable(onClick = onClear)
-                    )
-                }
-            }
-        }
-    }
+    InputField(
+        query = query,
+        onQueryChange = onQueryChange,
+        onSearch = onQueryChange,
+        expanded = false,
+        onExpandedChange = {},
+        label = placeholder,
+        modifier = Modifier.fillMaxWidth(),
+        color = MiuixTheme.colorScheme.surfaceContainerHigh
+    )
 }
 
 // ─── Segmented Tabs Pill Slider ─────────────────────────────────────────────
@@ -569,10 +325,9 @@ private fun ArchiveSegmentedPillTrack(
     submittedCount: Int,
     discardedCount: Int,
     expiredCount: Int,
-    isMiuix: Boolean,
     onTabSelected: (ArchiveTab) -> Unit
 ) {
-    val trackBg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainer
+    val trackBg = MiuixTheme.colorScheme.surfaceContainer
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -585,7 +340,6 @@ private fun ArchiveSegmentedPillTrack(
             title = stringResource(Res.string.archive_tab_submitted),
             count = submittedCount,
             isSelected = activeTab == ArchiveTab.SUBMITTED,
-            isMiuix = isMiuix,
             onClick = { onTabSelected(ArchiveTab.SUBMITTED) },
             modifier = Modifier.weight(1f)
         )
@@ -593,7 +347,6 @@ private fun ArchiveSegmentedPillTrack(
             title = stringResource(Res.string.archive_tab_discarded),
             count = discardedCount,
             isSelected = activeTab == ArchiveTab.DISCARDED,
-            isMiuix = isMiuix,
             onClick = { onTabSelected(ArchiveTab.DISCARDED) },
             modifier = Modifier.weight(1f)
         )
@@ -601,7 +354,6 @@ private fun ArchiveSegmentedPillTrack(
             title = stringResource(Res.string.archive_tab_expired),
             count = expiredCount,
             isSelected = activeTab == ArchiveTab.EXPIRED,
-            isMiuix = isMiuix,
             onClick = { onTabSelected(ArchiveTab.EXPIRED) },
             modifier = Modifier.weight(1f)
         )
@@ -613,14 +365,13 @@ private fun ArchiveTabPill(
     title: String,
     count: Int,
     isSelected: Boolean,
-    isMiuix: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val activeBg = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val activeText = if (isMiuix) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+    val activeBg = MiuixTheme.colorScheme.primary
+    val activeText = MiuixTheme.colorScheme.onPrimary
     val inactiveText =
-        if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+        MiuixTheme.colorScheme.onSurfaceVariantSummary
 
     Box(
         modifier = modifier
@@ -643,14 +394,11 @@ private fun ArchiveTabPill(
                 fontSize = 12.sp,
                 fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                 color = if (isSelected) activeText else inactiveText,
-                isMiuix = isMiuix
             )
             val badgeBg = if (isSelected) {
-                if (isMiuix) MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.25f) else MaterialTheme.colorScheme.onPrimary.copy(
-                    alpha = 0.25f
-                )
+                MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.25f)
             } else {
-                if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
+                MiuixTheme.colorScheme.surfaceContainerHigh
             }
             Box(
                 modifier = Modifier
@@ -663,7 +411,6 @@ private fun ArchiveTabPill(
                     fontSize = 10.sp,
                     fontWeight = FontWeight.Bold,
                     color = if (isSelected) activeText else inactiveText,
-                    isMiuix = isMiuix
                 )
             }
         }
@@ -674,241 +421,117 @@ private fun ArchiveTabPill(
 @Composable
 private fun ArchiveSummaryCard(
     stats: ArchiveSummaryStats,
-    isMiuix: Boolean
 ) {
-    if (isMiuix) {
-        MiuixCard(
-            modifier = Modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-            insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            pressFeedbackType = PressFeedbackType.None
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                // Top Header & Semester Tag
+    MiuixCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        pressFeedbackType = PressFeedbackType.None
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+            // Top Header & Semester Tag
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Analytics,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        MiuixText(
-                            text = stringResource(Res.string.archive_summary_card_title),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
-                            .padding(horizontal = 10.dp, vertical = 3.dp)
-                    ) {
-                        MiuixText(
-                            text = stringResource(Res.string.archive_semester_tag),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                // 3 Micro-stats Grid
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Stat 1: A tiempo
-                    ArchiveMicroStat(
-                        value = stats.onTimeCount.toString(),
-                        icon = Icons.Default.TaskAlt,
-                        title = stringResource(Res.string.archive_stat_ontime),
-                        subtitle = stringResource(Res.string.archive_stat_ontime_rate, stats.onTimePercentage),
-                        primaryColor = MiuixTheme.colorScheme.primary,
-                        isMiuix = true,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    // Stat 2: Descartadas
-                    ArchiveMicroStat(
-                        value = stats.discardedCount.toString(),
-                        icon = Icons.Default.VisibilityOff,
-                        title = stringResource(Res.string.archive_stat_discarded),
-                        subtitle = stringResource(Res.string.archive_stat_discarded_sub),
-                        primaryColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        isMiuix = true,
-                        modifier = Modifier.weight(1f)
-                    )
-
-                    // Stat 3: Promedio
-                    ArchiveMicroStat(
-                        value = stats.averageScore.toString(),
-                        icon = Icons.Default.Grade,
-                        title = stringResource(Res.string.archive_stat_average),
-                        subtitle = stringResource(Res.string.archive_stat_average_sub, "20.0"),
-                        primaryColor = MiuixTheme.colorScheme.primary,
-                        isMiuix = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Sync Banner
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.CloudSync,
+                        imageVector = Icons.Outlined.Analytics,
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp)
+                        modifier = Modifier.size(20.dp)
                     )
                     MiuixText(
-                        text = stringResource(Res.string.archive_sync_banner, stats.totalLocalRecords),
-                        fontSize = 11.sp,
-                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                        modifier = Modifier.weight(1f)
+                        text = stringResource(Res.string.archive_summary_card_title),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MiuixTheme.colorScheme.onSurface
                     )
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(MiuixTheme.colorScheme.primary)
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
+                        .padding(horizontal = 10.dp, vertical = 3.dp)
+                ) {
+                    MiuixText(
+                        text = stringResource(Res.string.archive_semester_tag),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MiuixTheme.colorScheme.primary
                     )
                 }
             }
-        }
-    } else {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                // Top Header & Semester Tag
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Analytics,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        M3Text(
-                            text = stringResource(Res.string.archive_summary_card_title),
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
 
-                    Box(
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 10.dp, vertical = 3.dp)
-                    ) {
-                        M3Text(
-                            text = stringResource(Res.string.archive_semester_tag),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
-                }
+            // 3 Micro-stats Grid
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // Stat 1: A tiempo
+                ArchiveMicroStat(
+                    value = stats.onTimeCount.toString(),
+                    icon = Icons.Default.TaskAlt,
+                    title = stringResource(Res.string.archive_stat_ontime),
+                    subtitle = stringResource(Res.string.archive_stat_ontime_rate, stats.onTimePercentage),
+                    primaryColor = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
 
-                // 3 Micro-stats Grid
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    // Stat 1: A tiempo
-                    ArchiveMicroStat(
-                        value = stats.onTimeCount.toString(),
-                        icon = Icons.Default.TaskAlt,
-                        title = stringResource(Res.string.archive_stat_ontime),
-                        subtitle = stringResource(Res.string.archive_stat_ontime_rate, stats.onTimePercentage),
-                        primaryColor = MaterialTheme.colorScheme.primary,
-                        isMiuix = false,
-                        modifier = Modifier.weight(1f)
-                    )
+                // Stat 2: Descartadas
+                ArchiveMicroStat(
+                    value = stats.discardedCount.toString(),
+                    icon = Icons.Default.VisibilityOff,
+                    title = stringResource(Res.string.archive_stat_discarded),
+                    subtitle = stringResource(Res.string.archive_stat_discarded_sub),
+                    primaryColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    modifier = Modifier.weight(1f)
+                )
 
-                    // Stat 2: Descartadas
-                    ArchiveMicroStat(
-                        value = stats.discardedCount.toString(),
-                        icon = Icons.Default.VisibilityOff,
-                        title = stringResource(Res.string.archive_stat_discarded),
-                        subtitle = stringResource(Res.string.archive_stat_discarded_sub),
-                        primaryColor = MaterialTheme.colorScheme.secondary,
-                        isMiuix = false,
-                        modifier = Modifier.weight(1f)
-                    )
+                // Stat 3: Promedio
+                ArchiveMicroStat(
+                    value = stats.averageScore.toString(),
+                    icon = Icons.Default.Grade,
+                    title = stringResource(Res.string.archive_stat_average),
+                    subtitle = stringResource(Res.string.archive_stat_average_sub, "20.0"),
+                    primaryColor = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+            }
 
-                    // Stat 3: Promedio
-                    ArchiveMicroStat(
-                        value = stats.averageScore.toString(),
-                        icon = Icons.Default.Grade,
-                        title = stringResource(Res.string.archive_stat_average),
-                        subtitle = stringResource(Res.string.archive_stat_average_sub, "20.0"),
-                        primaryColor = MaterialTheme.colorScheme.primary,
-                        isMiuix = false,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-
-                // Sync Banner
-                Row(
+            // Sync Banner
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.CloudSync,
+                    contentDescription = null,
+                    tint = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.size(15.dp)
+                )
+                MiuixText(
+                    text = stringResource(Res.string.archive_sync_banner, stats.totalLocalRecords),
+                    fontSize = 11.sp,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                    modifier = Modifier.weight(1f)
+                )
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .padding(horizontal = 12.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CloudSync,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    M3Text(
-                        text = stringResource(Res.string.archive_sync_banner, stats.totalLocalRecords),
-                        fontSize = 11.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primary)
-                    )
-                }
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(MiuixTheme.colorScheme.primary)
+                )
             }
         }
     }
@@ -921,11 +544,10 @@ private fun ArchiveMicroStat(
     title: String,
     subtitle: String,
     primaryColor: Color,
-    isMiuix: Boolean,
     modifier: Modifier = Modifier
 ) {
     val statBg =
-        if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
+        MiuixTheme.colorScheme.surfaceContainerHigh
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
@@ -943,7 +565,6 @@ private fun ArchiveMicroStat(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = primaryColor,
-                    isMiuix = isMiuix
                 )
                 Icon(
                     imageVector = icon,
@@ -956,14 +577,12 @@ private fun ArchiveMicroStat(
                 text = title,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Medium,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface,
-                isMiuix = isMiuix
+                color = MiuixTheme.colorScheme.onSurface,
             )
             TextAdaptive(
                 text = subtitle,
                 fontSize = 9.sp,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.outline,
-                isMiuix = isMiuix
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
             )
         }
     }
@@ -973,505 +592,252 @@ private fun ArchiveMicroStat(
 @Composable
 private fun AssignmentArchiveCard(
     item: ArchiveItem.AssignmentItem,
-    isMiuix: Boolean,
     onOpenAssignment: () -> Unit,
     onOpenUrl: (String) -> Unit,
     onRestoreToPending: () -> Unit
 ) {
-    if (isMiuix) {
-        MiuixCard(
-            modifier = Modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-            insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            pressFeedbackType = PressFeedbackType.Sink,
-            onClick = onOpenAssignment
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Course Tag & Status Timestamp
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+    MiuixCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        pressFeedbackType = PressFeedbackType.Sink,
+        onClick = onOpenAssignment
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            // Course Tag & Status Timestamp
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Course pill
+                Box(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clip(CircleShape)
+                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    // Course pill
-                    Box(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .clip(CircleShape)
-                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        MiuixText(
-                            text = "${item.courseCode} • ${item.courseName}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-
-                    // Date badge
-                    val dateFormatted = item.timestamp?.let { DateTimeUtil.parseIsoToComponents(it) }?.let {
-                        "${it.date.day}/${it.date.month} ${it.hour.toString().padStart(2, '0')}:${
-                            it.minute.toString().padStart(2, '0')
-                        }"
-                    } ?: "Finalizado"
-
-                    if (item.isDiscarded) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.VisibilityOff,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            MiuixText(
-                                text = stringResource(Res.string.archive_discarded_date, dateFormatted),
-                                fontSize = 10.sp,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            MiuixText(
-                                text = dateFormatted,
-                                fontSize = 10.sp,
-                                color = MiuixTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-
-                // Title & Score
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     MiuixText(
-                        text = item.title,
-                        fontSize = 15.sp,
+                        text = "${item.courseCode} • ${item.courseName}",
+                        fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = MiuixTheme.colorScheme.onSurface
+                        color = MiuixTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
-
-                    if (item.isDiscarded) {
-                        MiuixText(
-                            text = stringResource(Res.string.archive_discarded_hint),
-                            fontSize = 11.sp,
-                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                        )
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            val score = item.assignment.score ?: item.assignment.submission?.score
-                            val maxPoints = item.assignment.pointsPossible ?: 20.0
-                            if (score != null) {
-                                MiuixText(
-                                    text = "$score / $maxPoints pts",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MiuixTheme.colorScheme.primary
-                                )
-                                val isMax = score >= maxPoints && maxPoints > 0
-                                MiuixText(
-                                    text = if (isMax) stringResource(Res.string.archive_max_score) else stringResource(
-                                        Res.string.archive_graded_badge
-                                    ),
-                                    fontSize = 11.sp,
-                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                )
-                            } else {
-                                MiuixText(
-                                    text = stringResource(Res.string.archive_graded_badge),
-                                    fontSize = 12.sp,
-                                    color = MiuixTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
                 }
 
-                // Linked Artifact / Actions Bar
+                Spacer(Modifier.width(8.dp))
+
+                // Date badge
+                val dateFormatted = item.timestamp?.let { DateTimeUtil.parseIsoToComponents(it) }?.let {
+                    "${it.date.day}/${it.date.month} ${it.hour.toString().padStart(2, '0')}:${
+                        it.minute.toString().padStart(2, '0')
+                    }"
+                } ?: "Finalizado"
+
                 if (item.isDiscarded) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.History,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                modifier = Modifier.size(13.dp)
-                            )
+                        Icon(
+                            imageVector = Icons.Default.VisibilityOff,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        MiuixText(
+                            text = stringResource(Res.string.archive_discarded_date, dateFormatted),
+                            fontSize = 10.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .clip(CircleShape)
+                            .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.primary,
+                            modifier = Modifier.size(12.dp)
+                        )
+                        MiuixText(
+                            text = dateFormatted,
+                            fontSize = 10.sp,
+                            color = MiuixTheme.colorScheme.primary
+                        )
+                    }
+                }
+            }
+
+            // Title & Score
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                MiuixText(
+                    text = item.title,
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MiuixTheme.colorScheme.onSurface
+                )
+
+                if (item.isDiscarded) {
+                    MiuixText(
+                        text = stringResource(Res.string.archive_discarded_hint),
+                        fontSize = 11.sp,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                    )
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        val score = item.assignment.score ?: item.assignment.submission?.score
+                        val maxPoints = item.assignment.pointsPossible ?: 20.0
+                        if (score != null) {
                             MiuixText(
-                                text = stringResource(Res.string.archive_auto_archived),
+                                text = "$score / $maxPoints pts",
+                                fontSize = 13.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MiuixTheme.colorScheme.primary
+                            )
+                            val isMax = score >= maxPoints && maxPoints > 0
+                            MiuixText(
+                                text = if (isMax) stringResource(Res.string.archive_max_score) else stringResource(
+                                    Res.string.archive_graded_badge
+                                ),
                                 fontSize = 11.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable(onClick = onRestoreToPending)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.RestartAlt,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.primary,
-                                modifier = Modifier.size(15.dp)
-                            )
+                        } else {
                             MiuixText(
-                                text = stringResource(Res.string.archive_action_restore_pending),
+                                text = stringResource(Res.string.archive_graded_badge),
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
                                 color = MiuixTheme.colorScheme.primary
                             )
-                        }
-                    }
-                } else {
-                    val artifactName = item.draft?.fileName ?: "${item.title.take(20)}.docx"
-                    val artifactUrl = item.draft?.driveUrl ?: item.assignment.htmlUrl
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Description,
-                                    contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            MiuixText(
-                                text = artifactName,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MiuixTheme.colorScheme.onSurface
-                            )
-                        }
-
-                        if (!artifactUrl.isNullOrBlank()) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(MiuixTheme.colorScheme.surfaceContainerHighest)
-                                    .clickable { onOpenUrl(artifactUrl) }
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                    contentDescription = null,
-                                    tint = MiuixTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                MiuixText(
-                                    text = stringResource(Res.string.archive_action_view_submission),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MiuixTheme.colorScheme.onSurface
-                                )
-                            }
                         }
                     }
                 }
             }
-        }
-    } else {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .clickable(onClick = onOpenAssignment)
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Course Tag & Status Timestamp
+
+            // Linked Artifact / Actions Bar
+            if (item.isDiscarded) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // Course pill
-                    Box(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        M3Text(
-                            text = "${item.courseCode} • ${item.courseName}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-
-                    // Date badge
-                    val dateFormatted = item.timestamp?.let { DateTimeUtil.parseIsoToComponents(it) }?.let {
-                        "${it.date.day}/${it.date.month} ${it.hour.toString().padStart(2, '0')}:${
-                            it.minute.toString().padStart(2, '0')
-                        }"
-                    } ?: "Finalizado"
-
-                    if (item.isDiscarded) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.VisibilityOff,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.outline,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            M3Text(
-                                text = stringResource(Res.string.archive_discarded_date, dateFormatted),
-                                fontSize = 10.sp,
-                                color = MaterialTheme.colorScheme.outline
-                            )
-                        }
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer)
-                                .padding(horizontal = 8.dp, vertical = 2.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(12.dp)
-                            )
-                            M3Text(
-                                text = dateFormatted,
-                                fontSize = 10.sp,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                }
-
-                // Title & Score
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    M3Text(
-                        text = item.title,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-
-                    if (item.isDiscarded) {
-                        M3Text(
-                            text = stringResource(Res.string.archive_discarded_hint),
-                            fontSize = 11.sp,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                    } else {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            val score = item.assignment.score ?: item.assignment.submission?.score
-                            val maxPoints = item.assignment.pointsPossible ?: 20.0
-                            if (score != null) {
-                                M3Text(
-                                    text = "$score / $maxPoints pts",
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                                val isMax = score >= maxPoints && maxPoints > 0
-                                M3Text(
-                                    text = if (isMax) stringResource(Res.string.archive_max_score) else stringResource(
-                                        Res.string.archive_graded_badge
-                                    ),
-                                    fontSize = 11.sp,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            } else {
-                                M3Text(
-                                    text = stringResource(Res.string.archive_graded_badge),
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Linked Artifact / Actions Bar
-                if (item.isDiscarded) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        Icon(
+                            imageVector = Icons.Default.History,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        MiuixText(
+                            text = stringResource(Res.string.archive_auto_archived),
+                            fontSize = 11.sp,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable(onClick = onRestoreToPending)
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.RestartAlt,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.primary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        MiuixText(
+                            text = stringResource(Res.string.archive_action_restore_pending),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MiuixTheme.colorScheme.primary
+                        )
+                    }
+                }
+            } else {
+                val artifactName = item.draft?.fileName ?: "${item.title.take(20)}.docx"
+                val artifactUrl = item.draft?.driveUrl ?: item.assignment.htmlUrl
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)),
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                imageVector = Icons.Default.History,
+                                imageVector = Icons.Default.Description,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.outline,
+                                tint = MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                        MiuixText(
+                            text = artifactName,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MiuixTheme.colorScheme.onSurface
+                        )
+                    }
+
+                    if (!artifactUrl.isNullOrBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(MiuixTheme.colorScheme.surfaceContainerHighest)
+                                .clickable { onOpenUrl(artifactUrl) }
+                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                contentDescription = null,
+                                tint = MiuixTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(13.dp)
                             )
-                            M3Text(
-                                text = stringResource(Res.string.archive_auto_archived),
-                                fontSize = 11.sp,
-                                color = MaterialTheme.colorScheme.outline
-                            )
-                        }
-
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable(onClick = onRestoreToPending)
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.RestartAlt,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            M3Text(
-                                text = stringResource(Res.string.archive_action_restore_pending),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                    }
-                } else {
-                    val artifactName = item.draft?.fileName ?: "${item.title.take(20)}.docx"
-                    val artifactUrl = item.draft?.driveUrl ?: item.assignment.htmlUrl
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Description,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            M3Text(
-                                text = artifactName,
+                            MiuixText(
+                                text = stringResource(Res.string.archive_action_view_submission),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onSurface
+                                color = MiuixTheme.colorScheme.onSurface
                             )
-                        }
-
-                        if (!artifactUrl.isNullOrBlank()) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                modifier = Modifier
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                                    .clickable { onOpenUrl(artifactUrl) }
-                                    .padding(horizontal = 10.dp, vertical = 4.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                M3Text(
-                                    text = stringResource(Res.string.archive_action_view_submission),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            }
                         }
                     }
                 }
@@ -1484,179 +850,91 @@ private fun AssignmentArchiveCard(
 @Composable
 private fun ForumArchiveCard(
     item: ArchiveItem.ForumItem,
-    isMiuix: Boolean
 ) {
-    if (isMiuix) {
-        MiuixCard(
-            modifier = Modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-            insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
-            pressFeedbackType = PressFeedbackType.Sink
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+    MiuixCard(
+        modifier = Modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
+        pressFeedbackType = PressFeedbackType.Sink
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f, fill = false)
+                        .clip(CircleShape)
+                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .clip(CircleShape)
-                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                            .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                        MiuixText(
-                            text = "${item.courseCode} • ${item.courseName}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MiuixTheme.colorScheme.primary,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Forum,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        MiuixText(
-                            text = item.timestamp?.take(10) ?: "",
-                            fontSize = 10.sp,
-                            color = MiuixTheme.colorScheme.primary
-                        )
-                    }
+                    MiuixText(
+                        text = "${item.courseCode} • ${item.courseName}",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MiuixTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
                 }
 
-                MiuixText(
-                    text = item.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MiuixTheme.colorScheme.onSurface
-                )
+                Spacer(Modifier.width(8.dp))
 
-                // Copilot Badge
-                if (item.isCopilotAssisted) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MiuixTheme.colorScheme.surfaceContainerHigh)
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            MiuixText(
-                                text = stringResource(Res.string.archive_copilot_assisted),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = MiuixTheme.colorScheme.primary
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.Default.Verified,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Forum,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    MiuixText(
+                        text = item.timestamp?.take(10) ?: "",
+                        fontSize = 10.sp,
+                        color = MiuixTheme.colorScheme.primary
+                    )
                 }
             }
-        }
-    } else {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(18.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                .padding(16.dp)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+
+            MiuixText(
+                text = item.title,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MiuixTheme.colorScheme.onSurface
+            )
+
+            // Copilot Badge
+            if (item.isCopilotAssisted) {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MiuixTheme.colorScheme.surfaceContainerHigh)
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer)
-                            .padding(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        M3Text(
-                            text = "${item.courseCode} • ${item.courseName}",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-
-                    Spacer(Modifier.width(8.dp))
-
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Forum,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        M3Text(
-                            text = item.timestamp?.take(10) ?: "",
-                            fontSize = 10.sp,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-
-                M3Text(
-                    text = item.title,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-
-                // Copilot Badge
-                if (item.isCopilotAssisted) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        M3Text(
+                        MiuixText(
                             text = stringResource(Res.string.archive_copilot_assisted),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Icon(
-                            imageVector = Icons.Default.Verified,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(15.dp)
+                            color = MiuixTheme.colorScheme.primary
                         )
                     }
+                    Icon(
+                        imageVector = Icons.Default.Verified,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        modifier = Modifier.size(15.dp)
+                    )
                 }
             }
         }
@@ -1673,31 +951,17 @@ private fun TextAdaptive(
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE,
     overflow: androidx.compose.ui.text.style.TextOverflow = androidx.compose.ui.text.style.TextOverflow.Clip,
-    isMiuix: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    if (isMiuix) {
-        val defaultColor = if (color == Color.Unspecified) MiuixTheme.colorScheme.onSurface else color
-        MiuixText(
-            text = text,
-            fontSize = fontSize,
-            fontWeight = fontWeight,
-            color = defaultColor,
-            maxLines = maxLines,
-            overflow = overflow,
-            modifier = modifier
-        )
-    } else {
-        val defaultColor = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurface else color
-        M3Text(
-            text = text,
-            fontSize = fontSize,
-            fontWeight = fontWeight,
-            color = defaultColor,
-            maxLines = maxLines,
-            overflow = overflow,
-            modifier = modifier
-        )
-    }
+    val defaultColor = if (color == Color.Unspecified) MiuixTheme.colorScheme.onSurface else color
+    MiuixText(
+        text = text,
+        fontSize = fontSize,
+        fontWeight = fontWeight,
+        color = defaultColor,
+        maxLines = maxLines,
+        overflow = overflow,
+        modifier = modifier
+    )
 }
 

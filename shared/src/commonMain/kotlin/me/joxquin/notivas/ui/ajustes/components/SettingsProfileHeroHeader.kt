@@ -39,7 +39,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.settings_action_drive
 import me.joxquin.notivas.shared.resources.settings_action_drive_connected
@@ -71,28 +70,16 @@ fun SettingsProfileHeroHeader(
     onOpenDrive: () -> Unit,
     onPairWeb: () -> Unit,
     onRequestLogout: () -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixSettingsProfileHeroHeader(
-            uiState = uiState,
-            onVerifyToken = onVerifyToken,
-            onOpenDrive = onOpenDrive,
-            onPairWeb = onPairWeb,
-            onRequestLogout = onRequestLogout,
-            modifier = modifier
-        )
-    } else {
-        MaterialSettingsProfileHeroHeader(
-            uiState = uiState,
-            onVerifyToken = onVerifyToken,
-            onOpenDrive = onOpenDrive,
-            onPairWeb = onPairWeb,
-            onRequestLogout = onRequestLogout,
-            modifier = modifier
-        )
-    }
+    MiuixSettingsProfileHeroHeader(
+        uiState = uiState,
+        onVerifyToken = onVerifyToken,
+        onOpenDrive = onOpenDrive,
+        onPairWeb = onPairWeb,
+        onRequestLogout = onRequestLogout,
+        modifier = modifier
+    )
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -348,251 +335,6 @@ private fun MiuixQuickActionButton(
                     fontSize = 11.sp
                 ),
                 color = if (isDestructive) MiuixTheme.colorScheme.error.copy(alpha = 0.8f) else MiuixTheme.colorScheme.onSurfaceSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-// MODO MATERIAL DESIGN 3
-// ─────────────────────────────────────────────────────────────────────────────
-@Composable
-private fun MaterialSettingsProfileHeroHeader(
-    uiState: ProfileUiState,
-    onVerifyToken: () -> Unit,
-    onOpenDrive: () -> Unit,
-    onPairWeb: () -> Unit,
-    onRequestLogout: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val profile = uiState.profile
-    val rawName = profile?.name?.trim().orEmpty()
-    val initials = rawName.split(" ")
-        .filter { it.isNotBlank() }
-        .take(2)
-        .map { it.first().uppercase() }
-        .joinToString("")
-
-    val defaultStudentLabel = stringResource(Res.string.student_unlinked)
-    val displayName = if (rawName.isNotBlank()) rawName else defaultStudentLabel
-    val host = uiState.universityHost.ifBlank { "canvas" }
-
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        // 1. Avatar Grande Material 3
-        Box(
-            modifier = Modifier.size(92.dp),
-            contentAlignment = Alignment.BottomEnd
-        ) {
-            Surface(
-                modifier = Modifier.fillMaxSize(),
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 2.dp
-            ) {
-                AsyncAvatarImage(
-                    url = profile?.avatarUrl,
-                    contentDescription = stringResource(Res.string.student_avatar_cd),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clip(CircleShape)
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (initials.isNotBlank()) {
-                            Text(
-                                text = initials,
-                                fontSize = 30.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.Person,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(48.dp)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // Sync Check Badge
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
-                    .size(26.dp)
-                    .clip(CircleShape)
-                    .clickable(enabled = !uiState.isVerifyingToken, onClick = onVerifyToken)
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    if (uiState.isVerifyingToken) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(12.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary
-                        )
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.Check,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onPrimary,
-                            modifier = Modifier.size(15.dp)
-                        )
-                    }
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // 2. Nombre
-        Text(
-            text = displayName,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontWeight = FontWeight.Bold,
-                fontSize = 20.sp
-            ),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        // 3. Subtítulo estado / host
-        val onlineText = stringResource(Res.string.settings_status_online)
-        val studentId = profile?.id?.let { "ID: $it" } ?: ""
-        val subtitleParts = listOfNotNull(
-            onlineText,
-            host.takeIf { it.isNotBlank() },
-            studentId.takeIf { it.isNotBlank() }
-        ).joinToString(" • ")
-
-        Text(
-            text = subtitleParts,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        // 4. Trío de Acciones Material
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            val driveConnected = uiState.googleDriveConnected
-            MaterialQuickActionButton(
-                title = stringResource(Res.string.settings_action_drive),
-                status = if (driveConnected) stringResource(Res.string.settings_action_drive_connected) else stringResource(Res.string.settings_action_drive_disconnected),
-                icon = if (driveConnected) Icons.Default.CloudDone else Icons.Default.Cloud,
-                accentColor = if (driveConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                onClick = onOpenDrive,
-                modifier = Modifier.weight(1f)
-            )
-
-            MaterialQuickActionButton(
-                title = stringResource(Res.string.settings_action_web),
-                status = stringResource(Res.string.settings_action_web_desc),
-                icon = Icons.Outlined.Devices,
-                accentColor = MaterialTheme.colorScheme.primary,
-                onClick = onPairWeb,
-                modifier = Modifier.weight(1f)
-            )
-
-            MaterialQuickActionButton(
-                title = stringResource(Res.string.settings_action_logout),
-                status = stringResource(Res.string.settings_action_logout_desc),
-                icon = Icons.AutoMirrored.Filled.Logout,
-                accentColor = MaterialTheme.colorScheme.error,
-                onClick = onRequestLogout,
-                isDestructive = true,
-                modifier = Modifier.weight(1f)
-            )
-        }
-    }
-}
-
-@Composable
-private fun MaterialQuickActionButton(
-    title: String,
-    status: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    accentColor: androidx.compose.ui.graphics.Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    isDestructive: Boolean = false
-) {
-    val containerColor = if (isDestructive) {
-        MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = containerColor),
-        onClick = onClick
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        if (isDestructive) MaterialTheme.colorScheme.errorContainer
-                        else MaterialTheme.colorScheme.surfaceContainerHigh
-                    ),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = accentColor,
-                    modifier = Modifier.size(20.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = FontWeight.Bold
-                ),
-                color = if (isDestructive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-
-            Spacer(modifier = Modifier.height(2.dp))
-
-            Text(
-                text = status,
-                style = MaterialTheme.typography.labelSmall,
-                color = if (isDestructive) MaterialTheme.colorScheme.error.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

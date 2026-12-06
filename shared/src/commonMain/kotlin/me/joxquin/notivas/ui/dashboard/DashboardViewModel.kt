@@ -198,11 +198,6 @@ class DashboardViewModel(
         _searchOffsetY.value = offsetY
     }
 
-    fun updateSearchStatus(status: SearchStatus) {
-        _searchStatus.value = status
-        _isSearchExpanded.value = status.shouldExpand()
-    }
-
     fun setSearchExpanded(expanded: Boolean) {
         _isSearchExpanded.value = expanded
         _searchStatus.value = if (expanded) {

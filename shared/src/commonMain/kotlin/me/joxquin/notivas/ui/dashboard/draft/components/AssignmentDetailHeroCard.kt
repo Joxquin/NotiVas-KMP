@@ -32,7 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.util.DateTimeUtil
@@ -46,7 +45,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun AssignmentDetailHeroCard(
     assignment: Assignment,
     courseName: String,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val nowMs = DateTimeUtil.nowEpochMillis()
@@ -100,140 +98,69 @@ fun AssignmentDetailHeroCard(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        // Fila de Pills (Vencimiento + Puntos)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Fila de Pills (Vencimiento + Puntos)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Pill Vencimiento
+            val dueBg = if (isUrgent) MiuixTheme.colorScheme.errorContainer else MiuixTheme.colorScheme.surfaceContainerHigh
+            val dueColor = if (isUrgent) MiuixTheme.colorScheme.onErrorContainer else MiuixTheme.colorScheme.onSurfaceVariantSummary
+
+            Surface(
+                shape = RoundedCornerShape(9999.dp),
+                color = dueBg,
+                modifier = Modifier.clip(RoundedCornerShape(9999.dp))
             ) {
-                // Pill Vencimiento
-                val dueBg = if (isUrgent) MiuixTheme.colorScheme.errorContainer else MiuixTheme.colorScheme.surfaceContainerHigh
-                val dueColor = if (isUrgent) MiuixTheme.colorScheme.onErrorContainer else MiuixTheme.colorScheme.onSurfaceVariantSummary
-
-                Surface(
-                    shape = RoundedCornerShape(9999.dp),
-                    color = dueBg,
-                    modifier = Modifier.clip(RoundedCornerShape(9999.dp))
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Schedule,
-                            contentDescription = null,
-                            tint = dueColor,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        MiuixText(
-                            text = dueText,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            color = dueColor
-                        )
-                    }
-                }
-
-                // Pill Puntos / Calificado
-                Surface(
-                    shape = RoundedCornerShape(9999.dp),
-                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier.clip(RoundedCornerShape(9999.dp))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FactCheck,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        MiuixText(
-                            text = gradingText,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = MiuixTheme.colorScheme.onSurface
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.Schedule,
+                        contentDescription = null,
+                        tint = dueColor,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    MiuixText(
+                        text = dueText,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = dueColor
+                    )
                 }
             }
-        }
-    } else {
-        Column(
-            modifier = modifier
-                .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            // Título
-            Text(
-                text = assignment.name,
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
-            )
 
-            // Fila de Pills
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
+            // Pill Puntos / Calificado
+            Surface(
+                shape = RoundedCornerShape(9999.dp),
+                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                modifier = Modifier.clip(RoundedCornerShape(9999.dp))
             ) {
-                val dueContainer = if (isUrgent) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f) else MaterialTheme.colorScheme.surfaceContainerHighest
-                val dueColor = if (isUrgent) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
-
-                Surface(
-                    shape = RoundedCornerShape(9999.dp),
-                    color = dueContainer
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Schedule,
-                            contentDescription = null,
-                            tint = dueColor,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = dueText,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
-                            color = dueColor
-                        )
-                    }
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(9999.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHighest
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.FactCheck,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = gradingText,
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Default.FactCheck,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    MiuixText(
+                        text = gradingText,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MiuixTheme.colorScheme.onSurface
+                    )
                 }
             }
         }

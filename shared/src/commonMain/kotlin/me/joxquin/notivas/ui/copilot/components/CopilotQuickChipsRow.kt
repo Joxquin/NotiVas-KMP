@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -45,35 +44,32 @@ data class QuickChipItem(
 @Composable
 fun CopilotQuickChipsRow(
     onChipClick: (String) -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
     val chips = listOf(
         QuickChipItem(
             label = stringResource(Res.string.copilot_chip_web_label),
             prompt = stringResource(Res.string.copilot_chip_web_prompt),
             icon = Icons.Default.Search,
-            iconTint = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+            iconTint = MiuixTheme.colorScheme.primary
         ),
         QuickChipItem(
             label = stringResource(Res.string.copilot_chip_papers_label),
             prompt = stringResource(Res.string.copilot_chip_papers_prompt),
             icon = Icons.AutoMirrored.Filled.MenuBook,
-            iconTint = if (isMiuix) MiuixTheme.colorScheme.secondary else MaterialTheme.colorScheme.primary
+            iconTint = MiuixTheme.colorScheme.secondary
         ),
         QuickChipItem(
             label = stringResource(Res.string.copilot_chip_report_label),
             prompt = stringResource(Res.string.copilot_chip_report_prompt),
             icon = Icons.Default.AutoAwesome,
-            iconTint = if (isMiuix) MiuixTheme.colorScheme.onTertiaryContainer
-            else MaterialTheme.colorScheme.secondary
+            iconTint = MiuixTheme.colorScheme.onTertiaryContainer
         ),
         QuickChipItem(
             label = stringResource(Res.string.copilot_chip_explain_label),
             prompt = stringResource(Res.string.copilot_chip_explain_prompt),
             icon = Icons.Default.Psychology,
-            iconTint = if (isMiuix) MiuixTheme.colorScheme.secondary else MaterialTheme.colorScheme.tertiary
+            iconTint = MiuixTheme.colorScheme.secondary
         )
     )
 
@@ -88,70 +84,39 @@ fun CopilotQuickChipsRow(
         verticalAlignment = Alignment.CenterVertically
     ) {
         chips.forEach { chip ->
-            if (isMiuix) {
-                Box(
-                    modifier = Modifier
-                        .squircleSurface(
-                            color = MiuixTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f),
-                            cornerRadius = 9999.dp
-                        )
-                        .squircleBorder(
-                            width = 0.8.dp,
-                            color = MiuixTheme.colorScheme.dividerLine,
-                            cornerRadius = 9999.dp
-                        )
-                        .clip(CircleShape)
-                        .clickable { onChipClick(chip.prompt) }
-                        .padding(horizontal = 12.dp, vertical = 6.dp)
+            Box(
+                modifier = Modifier
+                    .squircleSurface(
+                        color = MiuixTheme.colorScheme.surfaceVariant.copy(alpha = 0.95f),
+                        cornerRadius = 9999.dp
+                    )
+                    .squircleBorder(
+                        width = 0.8.dp,
+                        color = MiuixTheme.colorScheme.dividerLine,
+                        cornerRadius = 9999.dp
+                    )
+                    .clip(CircleShape)
+                    .clickable { onChipClick(chip.prompt) }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = chip.icon,
-                            contentDescription = null,
-                            tint = chip.iconTint,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = chip.label,
-                            style = MiuixTheme.textStyles.footnote2.copy(
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MiuixTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            } else {
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable { onChipClick(chip.prompt) }
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = chip.icon,
-                            contentDescription = null,
-                            tint = chip.iconTint,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = chip.label,
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium
-                            ),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    Icon(
+                        imageVector = chip.icon,
+                        contentDescription = null,
+                        tint = chip.iconTint,
+                        modifier = Modifier.size(13.dp)
+                    )
+                    Text(
+                        text = chip.label,
+                        style = MiuixTheme.textStyles.footnote2.copy(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium
+                        ),
+                        color = MiuixTheme.colorScheme.onSurface
+                    )
                 }
             }
         }

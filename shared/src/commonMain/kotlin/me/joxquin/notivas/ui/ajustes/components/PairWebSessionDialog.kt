@@ -38,7 +38,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.cancel
 import me.joxquin.notivas.shared.resources.pair_web_action_authorize
@@ -61,7 +60,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun PairWebSessionDialog(
-    themeStyle: AppThemeStyle,
     onDismissRequest: () -> Unit,
     onAuthorizePairing: suspend (pin: String) -> Result<Unit>,
     show: Boolean = true,
@@ -106,207 +104,104 @@ fun PairWebSessionDialog(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        GlassDialog(
-            show = show,
-            backdrop = backdrop,
-            onDismissRequest = handleDismiss,
-            title = stringResource(Res.string.pair_web_dialog_title),
-            summary = stringResource(Res.string.pair_web_dialog_desc),
-            onDismissFinished = handleDismiss,
+    GlassDialog(
+        show = show,
+        backdrop = backdrop,
+        onDismissRequest = handleDismiss,
+        title = stringResource(Res.string.pair_web_dialog_title),
+        summary = stringResource(Res.string.pair_web_dialog_desc),
+        onDismissFinished = handleDismiss,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (isSuccess) {
+            if (isSuccess) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.CheckCircle,
+                        contentDescription = null,
+                        tint = MiuixTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    MiuixText(
+                        text = stringResource(Res.string.pair_web_success),
+                        style = MiuixTheme.textStyles.main,
+                        color = MiuixTheme.colorScheme.onSurface
+                    )
+                }
+                GlassDialogActions {
+                    GlassDialogButton(
+                        onClick = handleDismiss,
+                        modifier = Modifier.weight(1f),
+                        role = GlassDialogButtonRole.Primary,
+                    ) {
+                        MiuixText(
+                            text = stringResource(Res.string.cancel),
+                            style = MiuixTheme.textStyles.button,
+                        )
+                    }
+                }
+            } else {
+                GlassTextField(
+                    state = pinState,
+                    label = stringResource(Res.string.pair_web_input_placeholder),
+                    useLabelAsPlaceholder = true,
+                    inputTransformation = PinInputTransformation,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                    lineLimits = TextFieldLineLimits.SingleLine,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+
+                if (errorMessage != null) {
+                    MiuixText(
+                        text = errorMessage ?: stringResource(Res.string.pair_web_error_invalid_pin),
+                        style = MiuixTheme.textStyles.body2,
+                        color = MiuixTheme.colorScheme.error
+                    )
+                }
+
+                if (isLoading) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Outlined.CheckCircle,
-                            contentDescription = null,
-                            tint = MiuixTheme.colorScheme.primary,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        MiuixCircularProgressIndicator(modifier = Modifier.size(16.dp), size = 16.dp)
                         MiuixText(
-                            text = stringResource(Res.string.pair_web_success),
-                            style = MiuixTheme.textStyles.main,
-                            color = MiuixTheme.colorScheme.onSurface
-                        )
-                    }
-                    GlassDialogActions {
-                        GlassDialogButton(
-                            onClick = handleDismiss,
-                            modifier = Modifier.weight(1f),
-                            role = GlassDialogButtonRole.Primary,
-                        ) {
-                            MiuixText(
-                                text = stringResource(Res.string.cancel),
-                                style = MiuixTheme.textStyles.button,
-                            )
-                        }
-                    }
-                } else {
-                    GlassTextField(
-                        state = pinState,
-                        label = stringResource(Res.string.pair_web_input_placeholder),
-                        useLabelAsPlaceholder = true,
-                        inputTransformation = PinInputTransformation,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        lineLimits = TextFieldLineLimits.SingleLine,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-
-                    if (errorMessage != null) {
-                        MiuixText(
-                            text = errorMessage ?: stringResource(Res.string.pair_web_error_invalid_pin),
+                            text = stringResource(Res.string.pair_web_authorizing),
                             style = MiuixTheme.textStyles.body2,
-                            color = MiuixTheme.colorScheme.error
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
+                }
 
-                    if (isLoading) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            MiuixCircularProgressIndicator(modifier = Modifier.size(16.dp), size = 16.dp)
-                            MiuixText(
-                                text = stringResource(Res.string.pair_web_authorizing),
-                                style = MiuixTheme.textStyles.body2,
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                            )
-                        }
+                GlassDialogActions {
+                    GlassDialogButton(
+                        onClick = handleDismiss,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        MiuixText(
+                            text = stringResource(Res.string.cancel),
+                            style = MiuixTheme.textStyles.button,
+                        )
                     }
-
-                    GlassDialogActions {
-                        GlassDialogButton(
-                            onClick = handleDismiss,
-                            modifier = Modifier.weight(1f),
-                        ) {
-                            MiuixText(
-                                text = stringResource(Res.string.cancel),
-                                style = MiuixTheme.textStyles.button,
-                            )
-                        }
-                        GlassDialogButton(
-                            onClick = { handleAuthorize() },
-                            modifier = Modifier.weight(1f),
-                            enabled = pin.length == 6 && !isLoading,
-                            role = GlassDialogButtonRole.Primary,
-                        ) {
-                            MiuixText(
-                                text = stringResource(Res.string.pair_web_action_authorize),
-                                style = MiuixTheme.textStyles.button,
-                            )
-                        }
+                    GlassDialogButton(
+                        onClick = { handleAuthorize() },
+                        modifier = Modifier.weight(1f),
+                        enabled = pin.length == 6 && !isLoading,
+                        role = GlassDialogButtonRole.Primary,
+                    ) {
+                        MiuixText(
+                            text = stringResource(Res.string.pair_web_action_authorize),
+                            style = MiuixTheme.textStyles.button,
+                        )
                     }
                 }
             }
         }
-    } else if (themeStyle != AppThemeStyle.MIUIX && show) {
-        AlertDialog(
-            onDismissRequest = onDismissRequest,
-            icon = {
-                Icon(
-                    imageVector = if (isSuccess) Icons.Outlined.CheckCircle else Icons.Outlined.Devices,
-                    contentDescription = null,
-                    tint = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(Res.string.pair_web_dialog_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    if (isSuccess) {
-                        Text(
-                            text = stringResource(Res.string.pair_web_success),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    } else {
-                        Text(
-                            text = stringResource(Res.string.pair_web_dialog_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        OutlinedTextField(
-                            value = pin,
-                            onValueChange = { value ->
-                                pinState.edit {
-                                    replace(0, length, value.filter { it.isDigit() }.take(6))
-                                }
-                            },
-                            placeholder = {
-                                Text(
-                                    stringResource(Res.string.pair_web_input_placeholder),
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.fillMaxWidth()
-                                )
-                            },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth(),
-                            textStyle = MaterialTheme.typography.titleLarge.copy(
-                                textAlign = TextAlign.Center,
-                                letterSpacing = 6.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            shape = RoundedCornerShape(12.dp)
-                        )
-
-                        if (errorMessage != null) {
-                            Text(
-                                text = errorMessage ?: stringResource(Res.string.pair_web_error_invalid_pin),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.error
-                            )
-                        }
-
-                        if (isLoading) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                M3CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                Text(
-                                    text = stringResource(Res.string.pair_web_authorizing),
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                if (isSuccess) {
-                    Button(onClick = onDismissRequest) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                } else {
-                    Button(
-                        onClick = { handleAuthorize() },
-                        enabled = pin.length == 6 && !isLoading
-                    ) {
-                        Text(stringResource(Res.string.pair_web_action_authorize))
-                    }
-                }
-            },
-            dismissButton = {
-                if (!isSuccess) {
-                    TextButton(onClick = onDismissRequest) {
-                        Text(stringResource(Res.string.cancel))
-                    }
-                }
-            }
-        )
     }
 }
 

@@ -88,7 +88,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.RichContentRenderer
@@ -157,7 +156,6 @@ fun ForoCopilotAssistantSheet(
     onDismiss: () -> Unit,
     onGenerate: (toneModifier: String?) -> Unit,
     onInsertDraft: (String) -> Unit,
-    themeStyle: AppThemeStyle,
     backdrop: Backdrop? = null
 ) {
     var isSheetAnimationFinished by remember { mutableStateOf(false) }
@@ -190,67 +188,46 @@ fun ForoCopilotAssistantSheet(
 
     val isAuraActive = isGenerating || isInitialLoading || auraAlpha > 0.001f
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val glassSurface = glassBottomSheetSurface(backdrop)
+    val glassSurface = glassBottomSheetSurface(backdrop)
 
-        OverlayBottomSheet(
-            title = stringResource(Res.string.copilot_sheet_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            outsideMargin = BottomSheetDefaults.outsideMargin,
-            insideMargin = GlassBottomSheetDefaults.InsideMargin,
-            renderInRootScaffold = true,
-            dimColor = GlassBottomSheetDefaults.ScrimColor,
-            surface = {
-                val baseModifier = glassSurface()
-                if (isAuraActive) {
-                    val auraSurfaceColor = MiuixTheme.colorScheme.surfaceContainer.copy(
-                        alpha = (auraAlpha / 0.85f).coerceIn(0f, 1f)
-                    )
-                    if (isOverscroll) {
-                        baseModifier.background(auraSurfaceColor)
-                    } else {
-                        val shape = remember(cornerRadius) {
-                            GlassShape(
-                                topStart = cornerRadius,
-                                topEnd = cornerRadius,
-                                bottomEnd = 0.dp,
-                                bottomStart = 0.dp
-                            )
-                        }
-                        baseModifier
-                            .clip(shape)
-                            .monetAuraBackground(
-                                alpha = auraAlpha,
-                                surfaceColor = auraSurfaceColor
-                            )
-                    }
-                } else {
-                    baseModifier
-                }
-            },
-            content = {
-                ForoCopilotContentMiuix(
-                    topic = topic,
-                    strategy = strategy,
-                    isGenerating = isGenerating,
-                    errorMessage = errorMessage,
-                    activeModelName = activeModelName,
-                    onDismiss = onDismiss,
-                    onGenerate = onGenerate,
-                    onInsertDraft = onInsertDraft
+    OverlayBottomSheet(
+        title = stringResource(Res.string.copilot_sheet_title),
+        show = show,
+        onDismissRequest = onDismiss,
+        outsideMargin = BottomSheetDefaults.outsideMargin,
+        insideMargin = GlassBottomSheetDefaults.InsideMargin,
+        renderInRootScaffold = true,
+        dimColor = GlassBottomSheetDefaults.ScrimColor,
+        surface = {
+            val baseModifier = glassSurface()
+            if (isAuraActive) {
+                val auraSurfaceColor = MiuixTheme.colorScheme.surfaceContainer.copy(
+                    alpha = (auraAlpha / 0.85f).coerceIn(0f, 1f)
                 )
+                if (isOverscroll) {
+                    baseModifier.background(auraSurfaceColor)
+                } else {
+                    val shape = remember(cornerRadius) {
+                        GlassShape(
+                            topStart = cornerRadius,
+                            topEnd = cornerRadius,
+                            bottomEnd = 0.dp,
+                            bottomStart = 0.dp
+                        )
+                    }
+                    baseModifier
+                        .clip(shape)
+                        .monetAuraBackground(
+                            alpha = auraAlpha,
+                            surfaceColor = auraSurfaceColor
+                        )
+                }
+            } else {
+                baseModifier
             }
-        )
-    } else {
-        WindowBottomSheet(
-            show = show,
-            onDismissRequest = onDismiss,
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp)
-        ) {
-            ForoCopilotContentMaterial(
+        },
+        content = {
+            ForoCopilotContentMiuix(
                 topic = topic,
                 strategy = strategy,
                 isGenerating = isGenerating,
@@ -261,7 +238,7 @@ fun ForoCopilotAssistantSheet(
                 onInsertDraft = onInsertDraft
             )
         }
-    }
+    )
 }
 
 @Composable
@@ -746,7 +723,7 @@ private fun CopilotResultViewMiuix(
                                         ) {
                                             RichContentRenderer(
                                                 text = strategy.suggestedDraft,
-                                                themeStyle = AppThemeStyle.MIUIX,
+
                                                 textColor = MiuixTheme.colorScheme.onSurface
                                             )
                                         }
@@ -1139,336 +1116,6 @@ private fun ToneOptionRowMiuix(
                 tint = textColor,
                 modifier = Modifier.size(16.dp)
             )
-        }
-    }
-}
-
-@Composable
-private fun ForoCopilotContentMaterial(
-    topic: CanvasDiscussionTopic,
-    strategy: CopilotForoStrategy?,
-    isGenerating: Boolean,
-    errorMessage: String?,
-    activeModelName: String,
-    onDismiss: () -> Unit,
-    onGenerate: (toneModifier: String?) -> Unit,
-    onInsertDraft: (String) -> Unit
-) {
-    val navInsets = WindowInsets.navigationBars.asPaddingValues()
-
-    var lastValidStrategy by remember { mutableStateOf(strategy) }
-    if (strategy != null) {
-        lastValidStrategy = strategy
-    }
-    val currentStrategy = strategy ?: lastValidStrategy
-
-    val currentStage = when {
-        errorMessage != null && currentStrategy == null -> SheetStage.ERROR
-        currentStrategy != null && !isGenerating -> SheetStage.RESULT
-        else -> SheetStage.LOADING
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = navInsets.calculateBottomPadding() + 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text(
-            text = stringResource(Res.string.copilot_sheet_title),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        AnimatedContent(
-            targetState = currentStage,
-            transitionSpec = {
-                (fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
-                 scaleIn(initialScale = 0.97f, animationSpec = tween(320, easing = FastOutSlowInEasing)))
-                    .togetherWith(
-                        fadeOut(animationSpec = tween(220, easing = FastOutSlowInEasing)) +
-                        scaleOut(targetScale = 0.98f, animationSpec = tween(220, easing = FastOutSlowInEasing))
-                    )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(
-                    animationSpec = spring(
-                        dampingRatio = 0.85f,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ),
-            label = "foroCopilotContentMaterial"
-        ) { stage ->
-            when (stage) {
-                SheetStage.LOADING -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(38.dp),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = stringResource(Res.string.copilot_scanning_title),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                SheetStage.ERROR -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = errorMessage ?: stringResource(Res.string.copilot_assist_failed_strategy),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { onGenerate(null) }) {
-                                Text(stringResource(Res.string.copilot_assist_retry_btn))
-                            }
-                            TextButton(onClick = onDismiss) {
-                                Text(stringResource(Res.string.review_action_close))
-                            }
-                        }
-                    }
-                }
-                SheetStage.RESULT -> {
-                    if (currentStrategy != null) {
-                        CopilotResultViewMaterial(
-                            topic = topic,
-                            strategy = currentStrategy,
-                            activeModelName = activeModelName,
-                            onGenerate = onGenerate,
-                            onInsertDraft = onInsertDraft,
-                            onClose = onDismiss
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun CopilotResultViewMaterial(
-    topic: CanvasDiscussionTopic,
-    strategy: CopilotForoStrategy,
-    activeModelName: String,
-    onGenerate: (toneModifier: String?) -> Unit,
-    onInsertDraft: (String) -> Unit,
-    onClose: () -> Unit
-) {
-    val scope = rememberCoroutineScope()
-    var selectedTabIndex by remember { mutableStateOf(0) }
-    val tabLabels = listOf(
-        stringResource(Res.string.copilot_tab_draft),
-        stringResource(Res.string.copilot_tab_structure),
-        stringResource(Res.string.copilot_tab_tone)
-    )
-
-    val clipboardManager = LocalClipboardManager.current
-    var isCopied by remember { mutableStateOf(false) }
-    var selectedTone by remember { mutableStateOf<String?>(null) }
-
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(Res.string.copilot_assist_academic_copilot),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                    Text(
-                        text = topic.title,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1
-                    )
-                }
-
-                Surface(
-                    shape = RoundedCornerShape(9999.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer
-                ) {
-                    Text(
-                        text = cleanModelName(activeModelName),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
-                    )
-                }
-            }
-        }
-
-        TabRow(selectedTabIndex = selectedTabIndex) {
-            tabLabels.forEachIndexed { index, label ->
-                Tab(
-                    selected = selectedTabIndex == index,
-                    onClick = { selectedTabIndex = index },
-                    text = { Text(label) }
-                )
-            }
-        }
-
-        when (selectedTabIndex) {
-            0 -> {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.copilot_assist_draft_suggested),
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                            Text(
-                                text = stringResource(Res.string.copilot_assist_words_count, strategy.wordCount),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-
-                        RichContentRenderer(
-                            text = strategy.suggestedDraft,
-                            themeStyle = AppThemeStyle.MATERIAL,
-                            textColor = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-            1 -> {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer
-                ) {
-                    Column(
-                        modifier = Modifier.padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.copilot_assist_objective_detected),
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = formatMarkdown(strategy.learningObjective),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
-            2 -> {
-                val toneFormalPrompt = stringResource(Res.string.copilot_assist_tone_formal_prompt)
-                val toneConcisePrompt = stringResource(Res.string.copilot_assist_tone_concise_prompt)
-                val toneCitationsPrompt = stringResource(Res.string.copilot_assist_tone_citations_prompt)
-                val toneCounterPrompt = stringResource(Res.string.copilot_assist_tone_counterexample_prompt)
-
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = {
-                            selectedTone = toneFormalPrompt
-                            onGenerate(selectedTone)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(Res.string.copilot_assist_tone_formal))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            selectedTone = toneConcisePrompt
-                            onGenerate(selectedTone)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(Res.string.copilot_assist_tone_concise))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            selectedTone = toneCitationsPrompt
-                            onGenerate(selectedTone)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(Res.string.copilot_assist_tone_citations))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            selectedTone = toneCounterPrompt
-                            onGenerate(selectedTone)
-                        },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(Res.string.copilot_assist_tone_counterexample))
-                    }
-                }
-            }
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = {
-                    clipboardManager.setText(AnnotatedString(strategy.suggestedDraft))
-                    isCopied = true
-                    scope.launch {
-                        delay(2000)
-                        isCopied = false
-                    }
-                },
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(if (isCopied) stringResource(Res.string.copilot_assist_copied) else stringResource(Res.string.copilot_assist_copy_text))
-            }
-
-            Button(
-                onClick = {
-                    onInsertDraft(strategy.suggestedDraft)
-                    onClose()
-                },
-                modifier = Modifier.weight(1.3f)
-            ) {
-                Text(stringResource(Res.string.copilot_assist_insert_btn))
-            }
         }
     }
 }

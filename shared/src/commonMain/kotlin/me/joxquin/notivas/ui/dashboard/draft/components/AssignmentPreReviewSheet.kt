@@ -87,7 +87,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.domain.review.AssignmentPreReviewReport
 import me.joxquin.notivas.domain.review.CriterionEvaluation
@@ -133,7 +132,6 @@ fun AssignmentPreReviewSheet(
     selectedDocument: SelectedDocument? = null,
     draftFileId: String? = null,
     textBody: String? = null,
-    themeStyle: AppThemeStyle = AppThemeStyle.MIUIX,
     backdrop: Backdrop? = null,
     onDismissRequest: () -> Unit
 ) {
@@ -175,70 +173,46 @@ fun AssignmentPreReviewSheet(
 
     val isAuraActive = isLoading || auraAlpha > 0.001f
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val glassSurface = glassBottomSheetSurface(backdrop)
+    val glassSurface = glassBottomSheetSurface(backdrop)
 
-        OverlayBottomSheet(
-            title = stringResource(Res.string.review_sheet_title),
-            show = show,
-            onDismissRequest = onDismissRequest,
-            outsideMargin = BottomSheetDefaults.outsideMargin,
-            insideMargin = GlassBottomSheetDefaults.InsideMargin,
-            renderInRootScaffold = true,
-            dimColor = GlassBottomSheetDefaults.ScrimColor,
-            surface = {
-                val baseModifier = glassSurface()
-                if (isAuraActive) {
-                    val auraSurfaceColor = MiuixTheme.colorScheme.surfaceContainer.copy(
-                        alpha = (auraAlpha / 0.85f).coerceIn(0f, 1f)
-                    )
-                    if (isOverscroll) {
-                        baseModifier.background(auraSurfaceColor)
-                    } else {
-                        val shape = remember(cornerRadius) {
-                            GlassShape(
-                                topStart = cornerRadius,
-                                topEnd = cornerRadius,
-                                bottomEnd = 0.dp,
-                                bottomStart = 0.dp
-                            )
-                        }
-                        baseModifier
-                            .clip(shape)
-                            .monetAuraBackground(
-                                alpha = auraAlpha,
-                                surfaceColor = auraSurfaceColor
-                            )
-                    }
-                } else {
-                    baseModifier
-                }
-            },
-            content = {
-                PreReviewSheetContentMiuix(
-                    options = uiState.options,
-                    onOptionsChange = viewModel::updateOptions,
-                    isLoading = isLoading,
-                    progressStep = uiState.progressStep,
-                    progressMessage = uiState.progressMessage,
-                    report = uiState.report,
-                    errorMessage = errorMessage,
-                    onStartReview = runAnalysis,
-                    onReanalyze = runAnalysis,
-                    onNewReview = viewModel::resetReview,
-                    onClose = onDismissRequest
+    OverlayBottomSheet(
+        title = stringResource(Res.string.review_sheet_title),
+        show = show,
+        onDismissRequest = onDismissRequest,
+        outsideMargin = BottomSheetDefaults.outsideMargin,
+        insideMargin = GlassBottomSheetDefaults.InsideMargin,
+        renderInRootScaffold = true,
+        dimColor = GlassBottomSheetDefaults.ScrimColor,
+        surface = {
+            val baseModifier = glassSurface()
+            if (isAuraActive) {
+                val auraSurfaceColor = MiuixTheme.colorScheme.surfaceContainer.copy(
+                    alpha = (auraAlpha / 0.85f).coerceIn(0f, 1f)
                 )
+                if (isOverscroll) {
+                    baseModifier.background(auraSurfaceColor)
+                } else {
+                    val shape = remember(cornerRadius) {
+                        GlassShape(
+                            topStart = cornerRadius,
+                            topEnd = cornerRadius,
+                            bottomEnd = 0.dp,
+                            bottomStart = 0.dp
+                        )
+                    }
+                    baseModifier
+                        .clip(shape)
+                        .monetAuraBackground(
+                            alpha = auraAlpha,
+                            surfaceColor = auraSurfaceColor
+                        )
+                }
+            } else {
+                baseModifier
             }
-        )
-    } else {
-        WindowBottomSheet(
-            show = show,
-            onDismissRequest = onDismissRequest,
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp)
-        ) {
-            PreReviewSheetContentMaterial(
+        },
+        content = {
+            PreReviewSheetContentMiuix(
                 options = uiState.options,
                 onOptionsChange = viewModel::updateOptions,
                 isLoading = isLoading,
@@ -252,7 +226,7 @@ fun AssignmentPreReviewSheet(
                 onClose = onDismissRequest
             )
         }
-    }
+    )
 }
 
 private enum class SheetStage {
@@ -1224,483 +1198,3 @@ private fun ErrorResultViewMiuix(
 // -------------------------------------------------------------------------------------------------
 // MATERIAL 3 IMPLEMENTATION
 // -------------------------------------------------------------------------------------------------
-
-@Composable
-private fun PreReviewSheetContentMaterial(
-    options: ReviewOptions,
-    onOptionsChange: (ReviewOptions) -> Unit,
-    isLoading: Boolean,
-    progressStep: ReviewProgressStep,
-    progressMessage: String,
-    report: AssignmentPreReviewReport?,
-    errorMessage: String?,
-    onStartReview: () -> Unit,
-    onReanalyze: () -> Unit,
-    onNewReview: () -> Unit,
-    onClose: () -> Unit
-) {
-    val navInsets = WindowInsets.navigationBars.asPaddingValues()
-
-    val currentStage = when {
-        isLoading -> SheetStage.LOADING
-        errorMessage != null -> SheetStage.ERROR
-        report != null -> SheetStage.REPORT
-        else -> SheetStage.CONFIG
-    }
-
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = navInsets.calculateBottomPadding() + 20.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Text(
-            text = stringResource(Res.string.review_sheet_title),
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.onSurface
-        )
-
-        AnimatedContent(
-            targetState = currentStage,
-            transitionSpec = {
-                (fadeIn(animationSpec = tween(320, easing = FastOutSlowInEasing)) +
-                 scaleIn(initialScale = 0.97f, animationSpec = tween(320, easing = FastOutSlowInEasing)))
-                    .togetherWith(
-                        fadeOut(animationSpec = tween(220, easing = FastOutSlowInEasing)) +
-                        scaleOut(targetScale = 0.98f, animationSpec = tween(220, easing = FastOutSlowInEasing))
-                    )
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(
-                    animationSpec = spring(
-                        dampingRatio = 0.85f,
-                        stiffness = Spring.StiffnessMediumLow
-                    )
-                ),
-            label = "preReviewContentMaterial"
-        ) { stage ->
-            when (stage) {
-                SheetStage.CONFIG -> {
-                    PreReviewConfigViewMaterial(
-                        options = options,
-                        onOptionsChange = onOptionsChange,
-                        onStartReview = onStartReview,
-                        onClose = onClose
-                    )
-                }
-                SheetStage.LOADING -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(38.dp),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = progressMessage.ifBlank { stringResource(Res.string.review_scanning_title) },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                }
-                SheetStage.ERROR -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = errorMessage ?: "",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.error
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = onReanalyze) {
-                                Text(stringResource(Res.string.review_action_reanalyze))
-                            }
-                            TextButton(onClick = onClose) {
-                                Text(stringResource(Res.string.review_action_close))
-                            }
-                        }
-                    }
-                }
-                SheetStage.REPORT -> {
-                    if (report != null) {
-                        LazyColumn(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            item(key = "mat_score_card") {
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh
-                                ) {
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(16.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column {
-                                            Text(
-                                                text = stringResource(Res.string.review_score_estimated),
-                                                style = MaterialTheme.typography.labelMedium,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                            Text(
-                                                text = "${report.overallScore ?: report.percentage} / ${report.maxScore}",
-                                                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.primary
-                                            )
-                                        }
-                                        Surface(
-                                            shape = RoundedCornerShape(10.dp),
-                                            color = MaterialTheme.colorScheme.primaryContainer
-                                        ) {
-                                            Text(
-                                                text = "${report.percentage}%",
-                                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            if (report.summary.isNotBlank()) {
-                                item(key = "mat_summary") {
-                                    Text(
-                                        text = report.summary,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-
-                            items(report.criteriaEvaluations, key = { it.title }) { criterion ->
-                                Surface(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = MaterialTheme.colorScheme.surfaceContainer
-                                ) {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(12.dp),
-                                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = criterion.title,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Surface(
-                                            modifier = Modifier.align(Alignment.End),
-                                            shape = RoundedCornerShape(8.dp),
-                                            color = MaterialTheme.colorScheme.primaryContainer
-                                        ) {
-                                            Text(
-                                                text = "${criterion.pointsEarned} / ${criterion.maxPoints} pts",
-                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                maxLines = 1,
-                                                softWrap = false,
-                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                            )
-                                        }
-                                        if (criterion.feedback.isNotBlank()) {
-                                            Text(
-                                                text = criterion.feedback,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-
-                            item(key = "mat_actions") {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    TextButton(
-                                        onClick = onNewReview,
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(stringResource(Res.string.review_action_new_review))
-                                    }
-                                    androidx.compose.material3.Button(
-                                        onClick = onClose,
-                                        modifier = Modifier.weight(1f),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Text(stringResource(Res.string.review_action_close))
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PreReviewConfigViewMaterial(
-    options: ReviewOptions,
-    onOptionsChange: (ReviewOptions) -> Unit,
-    onStartReview: () -> Unit,
-    onClose: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val navInsets = WindowInsets.navigationBars.asPaddingValues()
-    val referencePicker = rememberDocumentPicker { doc ->
-        onOptionsChange(options.copy(referenceDocument = doc))
-    }
-    val tabLabels = listOf(
-        stringResource(Res.string.review_tab_mode_quick),
-        stringResource(Res.string.review_tab_mode_exhaustive),
-        stringResource(Res.string.review_tab_mode_custom)
-    )
-    val scope = rememberCoroutineScope()
-    val initialPage = when (options.mode) {
-        ReviewMode.QUICK -> 0
-        ReviewMode.EXHAUSTIVE -> 1
-        ReviewMode.CUSTOM -> 2
-    }
-    val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { tabLabels.size })
-
-    LaunchedEffect(pagerState.currentPage) {
-        when (pagerState.currentPage) {
-            0 -> {
-                if (options.mode != ReviewMode.QUICK) {
-                    onOptionsChange(
-                        options.copy(
-                            mode = ReviewMode.QUICK,
-                            checkInstructions = true,
-                            checkRubric = true,
-                            checkModules = true,
-                            deepModuleScan = false,
-                            inspectImages = false
-                        )
-                    )
-                }
-            }
-            1 -> {
-                if (options.mode != ReviewMode.EXHAUSTIVE) {
-                    onOptionsChange(
-                        options.copy(
-                            mode = ReviewMode.EXHAUSTIVE,
-                            checkInstructions = true,
-                            checkRubric = true,
-                            checkModules = true,
-                            deepModuleScan = true,
-                            inspectImages = true
-                        )
-                    )
-                }
-            }
-            2 -> {
-                if (options.mode != ReviewMode.CUSTOM) {
-                    onOptionsChange(options.copy(mode = ReviewMode.CUSTOM))
-                }
-            }
-        }
-    }
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        TabRow(
-            selectedTabIndex = pagerState.currentPage,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            tabLabels.forEachIndexed { index, title ->
-                Tab(
-                    selected = pagerState.currentPage == index,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(index) } },
-                    text = { Text(title) }
-                )
-            }
-        }
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(300.dp),
-            key = { it }
-        ) { page ->
-            when (page) {
-                0 -> {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.review_mode_quick_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                            )
-                            Text(
-                                text = stringResource(Res.string.review_mode_quick_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-                1 -> {
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.review_mode_exhaustive_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                            )
-                            Text(
-                                text = stringResource(Res.string.review_mode_exhaustive_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                }
-                2 -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        item(key = "mat_custom_opts") {
-                            Surface(
-                                shape = RoundedCornerShape(14.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .animateContentSize(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = options.checkInstructions,
-                                            onCheckedChange = { onOptionsChange(options.copy(checkInstructions = it)) }
-                                        )
-                                        Text(stringResource(Res.string.review_opt_instructions_title), style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = options.checkRubric,
-                                            onCheckedChange = { onOptionsChange(options.copy(checkRubric = it)) }
-                                        )
-                                        Text(stringResource(Res.string.review_opt_rubric_title), style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = options.checkModules,
-                                            onCheckedChange = { checked ->
-                                                onOptionsChange(
-                                                    options.copy(
-                                                        checkModules = checked,
-                                                        deepModuleScan = if (!checked) false else options.deepModuleScan
-                                                    )
-                                                )
-                                            }
-                                        )
-                                        Text(stringResource(Res.string.review_opt_modules_title), style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                    AnimatedVisibility(
-                                        visible = options.checkModules,
-                                        enter = expandVertically(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-                                        exit = shrinkVertically(spring(dampingRatio = 0.85f, stiffness = Spring.StiffnessMediumLow)) + fadeOut()
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.padding(start = 24.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Checkbox(
-                                                checked = options.deepModuleScan,
-                                                onCheckedChange = { onOptionsChange(options.copy(deepModuleScan = it)) }
-                                            )
-                                            Text(stringResource(Res.string.review_opt_deep_modules_title), style = MaterialTheme.typography.bodyMedium)
-                                        }
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = options.inspectImages,
-                                            onCheckedChange = { onOptionsChange(options.copy(inspectImages = it)) }
-                                        )
-                                        Text(stringResource(Res.string.review_opt_images_title), style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Checkbox(
-                                            checked = options.referenceDocument != null,
-                                            onCheckedChange = { checked ->
-                                                if (checked) referencePicker.launchDocumentPicker()
-                                                else onOptionsChange(options.copy(referenceDocument = null))
-                                            }
-                                        )
-                                        Text(options.referenceDocument?.name ?: stringResource(Res.string.review_opt_reference_title), style = MaterialTheme.typography.bodyMedium)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        // Acciones inferiores fijas
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 4.dp, bottom = navInsets.calculateBottomPadding() + 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            OutlinedButton(
-                onClick = onClose,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(Res.string.review_action_close))
-            }
-            androidx.compose.material3.Button(
-                onClick = onStartReview,
-                modifier = Modifier.weight(1f),
-                shape = RoundedCornerShape(12.dp)
-            ) {
-                Text(stringResource(Res.string.review_action_start))
-            }
-        }
-    }
-}

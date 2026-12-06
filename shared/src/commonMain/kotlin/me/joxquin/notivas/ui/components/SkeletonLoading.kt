@@ -39,7 +39,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.content_loading
 import org.jetbrains.compose.resources.stringResource
@@ -61,10 +60,9 @@ class SkeletonShimmer internal constructor(
 
 /** Colores del tema (sin hex): la base de las píldoras y el brillo del contenedor destacado. */
 @Composable
-fun rememberSkeletonShimmer(themeStyle: AppThemeStyle): SkeletonShimmer {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val base = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
-    val highlight = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHighest
+fun rememberSkeletonShimmer(): SkeletonShimmer {
+    val base = MiuixTheme.colorScheme.surfaceContainerHigh
+    val highlight = MiuixTheme.colorScheme.surfaceContainerHighest
     val progress = rememberInfiniteTransition(label = "skeleton").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -94,39 +92,19 @@ fun Modifier.skeleton(shimmer: SkeletonShimmer, shape: Shape = RoundedCornerShap
 /** Tarjeta del esqueleto con el mismo fondo, forma y borde que las tarjetas reales de cada diseño. */
 @Composable
 private fun SkeletonCard(
-    themeStyle: AppThemeStyle,
     cornerRadius: Dp,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     bordered: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-            insideMargin = contentPadding,
-            pressFeedbackType = PressFeedbackType.None
-        ) {
-            content()
-        }
-    } else {
-        val shape = RoundedCornerShape(cornerRadius)
-        val borderModifier = if (bordered) {
-            Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f), shape)
-        } else {
-            Modifier
-        }
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surfaceContainer)
-                .then(borderModifier)
-                .padding(contentPadding)
-        ) {
-            content()
-        }
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        insideMargin = contentPadding,
+        pressFeedbackType = PressFeedbackType.None
+    ) {
+        content()
     }
 }
 
@@ -136,11 +114,10 @@ private fun SkeletonCard(
  */
 @Composable
 fun CourseDetailSkeleton(
-    themeStyle: AppThemeStyle,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
-    val shimmer = rememberSkeletonShimmer(themeStyle)
+    val shimmer = rememberSkeletonShimmer()
     val loadingDescription = stringResource(Res.string.content_loading)
     Column(
         modifier = modifier
@@ -149,7 +126,7 @@ fun CourseDetailSkeleton(
             .semantics { contentDescription = loadingDescription },
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        SkeletonCard(themeStyle = themeStyle, cornerRadius = 24.dp, contentPadding = PaddingValues(0.dp)) {
+        SkeletonCard(cornerRadius = 24.dp, contentPadding = PaddingValues(0.dp)) {
             Box(modifier = Modifier.fillMaxWidth().height(190.dp)) {
                 Box(modifier = Modifier.fillMaxWidth().height(112.dp).skeleton(shimmer, RectangleShape))
                 Row(
@@ -166,7 +143,7 @@ fun CourseDetailSkeleton(
             }
         }
 
-        SkeletonCard(themeStyle = themeStyle, cornerRadius = 20.dp, contentPadding = PaddingValues(16.dp)) {
+        SkeletonCard(cornerRadius = 20.dp, contentPadding = PaddingValues(16.dp)) {
             Column {
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(150.dp).height(18.dp).skeleton(shimmer))
@@ -188,13 +165,12 @@ fun CourseDetailSkeleton(
  */
 @Composable
 fun CardListSkeleton(
-    themeStyle: AppThemeStyle,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
     rows: Int = 7,
     spacing: Dp = 12.dp
 ) {
-    val shimmer = rememberSkeletonShimmer(themeStyle)
+    val shimmer = rememberSkeletonShimmer()
     val loadingDescription = stringResource(Res.string.content_loading)
     val titleWidths = listOf(0.72f, 0.55f, 0.64f, 0.48f, 0.68f, 0.58f, 0.62f)
     Column(
@@ -206,7 +182,7 @@ fun CardListSkeleton(
     ) {
         repeat(rows) { index ->
             SkeletonCard(
-                themeStyle = themeStyle,
+
                 cornerRadius = 16.dp,
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                 bordered = false

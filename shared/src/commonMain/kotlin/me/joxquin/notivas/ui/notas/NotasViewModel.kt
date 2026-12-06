@@ -254,23 +254,6 @@ class NotasViewModel(
         }
     }
 
-    fun exportGlobalGroups(onExportReady: (json: String) -> Unit) {
-        viewModelScope.launch {
-            val json = repository.exportGlobalGroupsToJson()
-            onExportReady(json)
-        }
-    }
-
-    fun importGlobalGroupsFromJson(
-        jsonContent: String,
-        onResult: (Result<Int>) -> Unit
-    ) {
-        viewModelScope.launch {
-            val result = repository.importGlobalGroupsFromJson(jsonContent)
-            onResult(result)
-        }
-    }
-
     fun resetAllSimulationGroups(onComplete: () -> Unit = {}) {
         viewModelScope.launch {
             repository.resetAllSimulationGroups()

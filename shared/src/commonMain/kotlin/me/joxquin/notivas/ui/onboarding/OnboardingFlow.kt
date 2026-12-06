@@ -48,8 +48,7 @@ sealed interface OnboardingRoute : NavKey {
 @Composable
 fun OnboardingFlow(
     viewModel: OnboardingViewModel,
-    onComplete: () -> Unit,
-    themeStyle: me.joxquin.notivas.data.local.AppThemeStyle = me.joxquin.notivas.di.AppModule.preferencesManager.getThemeStyle()
+    onComplete: () -> Unit
 ) {
     val universityUrl by viewModel.universityUrl.collectAsState(initial = "https://tecsup.instructure.com")
     val accessToken by viewModel.accessToken.collectAsState(initial = "")
@@ -168,7 +167,7 @@ fun OnboardingFlow(
                     onboardingNavigator.pop()
                 },
                 onBack = { handleOnboardingBack() },
-                themeStyle = themeStyle
+
             )
         }
 
@@ -181,7 +180,7 @@ fun OnboardingFlow(
                 onContinue = {
                     onboardingNavigator.push(OnboardingRoute.GoogleDrive)
                 },
-                themeStyle = themeStyle
+
             )
         }
 
@@ -192,7 +191,7 @@ fun OnboardingFlow(
                 onSaveGoogleAuth = { token, refresh, email ->
                     viewModel.saveGoogleDriveAuth(token, refresh, email)
                 },
-                themeStyle = themeStyle
+
             )
         }
 

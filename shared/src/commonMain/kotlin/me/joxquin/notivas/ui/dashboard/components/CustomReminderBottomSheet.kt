@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.miuix.GlassSheetHeaderAction
@@ -72,7 +71,6 @@ fun CustomReminderBottomSheet(
     onDismissRequest: () -> Unit,
     assignment: Assignment,
     courseName: String,
-    themeStyle: AppThemeStyle,
     backdrop: Backdrop? = null,
     onReminderSet: () -> Unit
 ) {
@@ -210,410 +208,210 @@ fun CustomReminderBottomSheet(
                     )
                 }
             }
-            if (themeStyle == AppThemeStyle.MIUIX) {
-                pendingSave = true
-            } else {
-                onReminderSet()
-            }
+            pendingSave = true
             onDismissRequest()
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val dividerColor = MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.45f)
-        GlassBottomSheet(
-            show = show,
-            onDismissRequest = onDismissRequest,
-            backdrop = backdrop,
-            progressiveBlur = true,
-            scrollOffset = { headerScrollOffset.value },
-            title = stringResource(Res.string.custom_reminder_title),
-            onDismissFinished = {
-                if (pendingSave) {
-                    pendingSave = false
-                    onReminderSet()
-                }
-            },
-            startAction = {
-                val dismissState = LocalDismissState.current
-                GlassSheetHeaderAction(
-                    onClick = { dismissState?.invoke() ?: onDismissRequest() },
-                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-                    contentDescription = stringResource(Res.string.close),
-                )
-            },
-            endAction = {
-                GlassSheetHeaderAction(
-                    onClick = onConfirm,
-                    imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
-                    contentDescription = stringResource(Res.string.custom_reminder_save),
-                )
+    val dividerColor = MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.45f)
+    GlassBottomSheet(
+        show = show,
+        onDismissRequest = onDismissRequest,
+        backdrop = backdrop,
+        progressiveBlur = true,
+        scrollOffset = { headerScrollOffset.value },
+        title = stringResource(Res.string.custom_reminder_title),
+        onDismissFinished = {
+            if (pendingSave) {
+                pendingSave = false
+                onReminderSet()
             }
-        ) { innerPadding ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(reminderScrollState)
-                    .padding(innerPadding)
-                    .navigationBarsPadding()
-                    .padding(bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+        },
+        startAction = {
+            val dismissState = LocalDismissState.current
+            GlassSheetHeaderAction(
+                onClick = { dismissState?.invoke() ?: onDismissRequest() },
+                imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                contentDescription = stringResource(Res.string.close),
+            )
+        },
+        endAction = {
+            GlassSheetHeaderAction(
+                onClick = onConfirm,
+                imageVector = MiuixIcons.Symbol.Ok.toImageVector(),
+                contentDescription = stringResource(Res.string.custom_reminder_save),
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(reminderScrollState)
+                .padding(innerPadding)
+                .navigationBarsPadding()
+                .padding(bottom = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                insideMargin = PaddingValues(0.dp)
             ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .drawBehind {
+                            val y1 = itemHeightPx
+                            val y2 = itemHeightPx * 2
+                            drawLine(
+                                color = dividerColor,
+                                start = Offset(0f, y1),
+                                end = Offset(size.width, y1),
+                                strokeWidth = strokeWidthPx
+                            )
+                            drawLine(
+                                color = dividerColor,
+                                start = Offset(0f, y2),
+                                end = Offset(size.width, y2),
+                                strokeWidth = strokeWidthPx
+                            )
+                        }
+                        .padding(horizontal = 6.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        NumberPicker(
+                            value = selectedDayOffset,
+                            onValueChange = { selectedDayOffset = it },
+                            range = 0..180,
+                            label = formatDateLabel,
+                            visibleItemCount = 3,
+                            wrapAround = false,
+                            textStyle = MiuixTheme.textStyles.title3.copy(
+                                fontSize = 15.5.sp,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            modifier = Modifier.weight(2.5f)
+                        )
+                        NumberPicker(
+                            value = selectedHour12,
+                            onValueChange = { selectedHour12 = it },
+                            range = 1..12,
+                            label = { it.toString() },
+                            visibleItemCount = 3,
+                            wrapAround = true,
+                            textStyle = MiuixTheme.textStyles.title2.copy(
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+                        NumberPicker(
+                            value = selectedMinute,
+                            onValueChange = { selectedMinute = it },
+                            range = 0..59,
+                            label = { it.toString().padStart(2, '0') },
+                            visibleItemCount = 3,
+                            wrapAround = true,
+                            textStyle = MiuixTheme.textStyles.title2.copy(
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            modifier = Modifier.weight(1f)
+                        )
+                        NumberPicker(
+                            value = selectedPeriod,
+                            onValueChange = { selectedPeriod = it },
+                            range = 0..1,
+                            label = { if (it == 0) amLabel else pmLabel },
+                            visibleItemCount = 3,
+                            wrapAround = false,
+                            textStyle = MiuixTheme.textStyles.title3.copy(
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            modifier = Modifier.weight(1.1f)
+                        )
+                    }
+                }
+            }
+
+            if (isPast) {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                    insideMargin = PaddingValues(0.dp)
+                    colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
                 ) {
-                    Box(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .drawBehind {
-                                val y1 = itemHeightPx
-                                val y2 = itemHeightPx * 2
-                                drawLine(
-                                    color = dividerColor,
-                                    start = Offset(0f, y1),
-                                    end = Offset(size.width, y1),
-                                    strokeWidth = strokeWidthPx
-                                )
-                                drawLine(
-                                    color = dividerColor,
-                                    start = Offset(0f, y2),
-                                    end = Offset(size.width, y2),
-                                    strokeWidth = strokeWidthPx
-                                )
-                            }
-                            .padding(horizontal = 6.dp)
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            NumberPicker(
-                                value = selectedDayOffset,
-                                onValueChange = { selectedDayOffset = it },
-                                range = 0..180,
-                                label = formatDateLabel,
-                                visibleItemCount = 3,
-                                wrapAround = false,
-                                textStyle = MiuixTheme.textStyles.title3.copy(
-                                    fontSize = 15.5.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                modifier = Modifier.weight(2.5f)
-                            )
-                            NumberPicker(
-                                value = selectedHour12,
-                                onValueChange = { selectedHour12 = it },
-                                range = 1..12,
-                                label = { it.toString() },
-                                visibleItemCount = 3,
-                                wrapAround = true,
-                                textStyle = MiuixTheme.textStyles.title2.copy(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                            NumberPicker(
-                                value = selectedMinute,
-                                onValueChange = { selectedMinute = it },
-                                range = 0..59,
-                                label = { it.toString().padStart(2, '0') },
-                                visibleItemCount = 3,
-                                wrapAround = true,
-                                textStyle = MiuixTheme.textStyles.title2.copy(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                            NumberPicker(
-                                value = selectedPeriod,
-                                onValueChange = { selectedPeriod = it },
-                                range = 0..1,
-                                label = { if (it == 0) amLabel else pmLabel },
-                                visibleItemCount = 3,
-                                wrapAround = false,
-                                textStyle = MiuixTheme.textStyles.title3.copy(
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                modifier = Modifier.weight(1.1f)
-                            )
-                        }
-                    }
-                }
-
-                if (isPast) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            MiuixText(
-                                text = pastMsg,
-                                fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.onErrorContainer,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                } else if (isAfterDue) {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MiuixTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            MiuixText(
-                                text = stringResource(Res.string.custom_reminder_due_warning),
-                                fontSize = 12.sp,
-                                color = MiuixTheme.colorScheme.onErrorContainer,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    TextButton(
-                        text = stringResource(Res.string.task_mark_completed_dialog_cancel),
-                        onClick = onDismissRequest,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.textButtonColors(
-                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                            textColor = MiuixTheme.colorScheme.onSurface
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(20.dp)
                         )
-                    )
-                    TextButton(
-                        text = stringResource(Res.string.custom_reminder_save),
-                        onClick = onConfirm,
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.textButtonColorsPrimary()
-                    )
+                        MiuixText(
+                            text = pastMsg,
+                            fontSize = 12.sp,
+                            color = MiuixTheme.colorScheme.onErrorContainer,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+            } else if (isAfterDue) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.errorContainer)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Warning,
+                            contentDescription = null,
+                            tint = MiuixTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        MiuixText(
+                            text = stringResource(Res.string.custom_reminder_due_warning),
+                            fontSize = 12.sp,
+                            color = MiuixTheme.colorScheme.onErrorContainer,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
             }
-        }
-    } else {
-        val mDividerColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-        WindowBottomSheet(
-            show = show,
-            onDismissRequest = onDismissRequest,
-            onDismissFinished = {
-                if (pendingSave) {
-                    pendingSave = false
-                    onReminderSet()
-                }
-            },
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLow,
-            dragHandleColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
-            insideMargin = androidx.compose.ui.unit.DpSize(0.dp, 0.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text(
-                    text = stringResource(Res.string.custom_reminder_title),
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                )
-
-                M3Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = M3CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
+                TextButton(
+                    text = stringResource(Res.string.task_mark_completed_dialog_cancel),
+                    onClick = onDismissRequest,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColors(
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        textColor = MiuixTheme.colorScheme.onSurface
                     )
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .drawBehind {
-                                val y1 = itemHeightPx
-                                val y2 = itemHeightPx * 2
-                                drawLine(
-                                    color = mDividerColor,
-                                    start = Offset(0f, y1),
-                                    end = Offset(size.width, y1),
-                                    strokeWidth = strokeWidthPx
-                                )
-                                drawLine(
-                                    color = mDividerColor,
-                                    start = Offset(0f, y2),
-                                    end = Offset(size.width, y2),
-                                    strokeWidth = strokeWidthPx
-                                )
-                            }
-                            .padding(horizontal = 6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            NumberPicker(
-                                value = selectedDayOffset,
-                                onValueChange = { selectedDayOffset = it },
-                                range = 0..180,
-                                label = formatDateLabel,
-                                visibleItemCount = 3,
-                                wrapAround = false,
-                                textStyle = MaterialTheme.typography.titleSmall.copy(
-                                    fontSize = 15.5.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                modifier = Modifier.weight(2.5f)
-                            )
-                            NumberPicker(
-                                value = selectedHour12,
-                                onValueChange = { selectedHour12 = it },
-                                range = 1..12,
-                                label = { it.toString() },
-                                visibleItemCount = 3,
-                                wrapAround = true,
-                                textStyle = MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                            NumberPicker(
-                                value = selectedMinute,
-                                onValueChange = { selectedMinute = it },
-                                range = 0..59,
-                                label = { it.toString().padStart(2, '0') },
-                                visibleItemCount = 3,
-                                wrapAround = true,
-                                textStyle = MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = 20.sp,
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                modifier = Modifier.weight(1f)
-                            )
-                            NumberPicker(
-                                value = selectedPeriod,
-                                onValueChange = { selectedPeriod = it },
-                                range = 0..1,
-                                label = { if (it == 0) amLabel else pmLabel },
-                                visibleItemCount = 3,
-                                wrapAround = false,
-                                textStyle = MaterialTheme.typography.titleSmall.copy(
-                                    fontSize = 15.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                ),
-                                modifier = Modifier.weight(1.1f)
-                            )
-                        }
-                    }
-                }
-
-                if (isPast) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = pastMsg,
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            )
-                        }
-                    }
-                } else if (isAfterDue) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Warning,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = stringResource(Res.string.custom_reminder_due_warning),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.Medium
-                                )
-                            )
-                        }
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    M3TextButton(
-                        onClick = onDismissRequest,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(stringResource(Res.string.task_mark_completed_dialog_cancel))
-                    }
-                    Button(
-                        onClick = onConfirm,
-                        modifier = Modifier.weight(1f)
-                    ) {
-                        Text(stringResource(Res.string.custom_reminder_save))
-                    }
-                }
+                )
+                TextButton(
+                    text = stringResource(Res.string.custom_reminder_save),
+                    onClick = onConfirm,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.textButtonColorsPrimary()
+                )
             }
         }
     }

@@ -40,7 +40,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.course.CourseModuleItemUi
 import me.joxquin.notivas.ui.course.CourseModuleUi
@@ -55,30 +54,22 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 fun CourseLearningRoadmapCard(
     activeModule: CourseModuleUi?,
     totalModulesCount: Int,
-    themeStyle: AppThemeStyle,
     onClick: () -> Unit,
     onItemClick: ((CourseModuleItemUi) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
 
-    val cardColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer
-    else MaterialTheme.colorScheme.surfaceContainer
+    val cardColor = MiuixTheme.colorScheme.surfaceContainer
 
-    val innerCardColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh
-    else MaterialTheme.colorScheme.surfaceContainerHigh
+    val innerCardColor = MiuixTheme.colorScheme.surfaceContainerHigh
 
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface
-    else MaterialTheme.colorScheme.onSurface
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
 
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary
-    else MaterialTheme.colorScheme.onSurfaceVariant
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.primary
+    val primaryColor = MiuixTheme.colorScheme.primary
 
-    val successColor = if (isMiuix) MiuixTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.secondary
+    val successColor = MiuixTheme.colorScheme.primary
 
     val content = @Composable {
         Column(
@@ -158,25 +149,13 @@ fun CourseLearningRoadmapCard(
                             animationSpec = tween(400)
                         )
 
-                        if (isMiuix) {
-                            MiuixLinearProgressIndicator(
-                                progress = animatedProgress,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp))
-                            )
-                        } else {
-                            LinearProgressIndicator(
-                                progress = { animatedProgress },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(3.dp)),
-                                color = primaryColor,
-                                trackColor = onSurfaceVariantColor.copy(alpha = 0.2f)
-                            )
-                        }
+                        MiuixLinearProgressIndicator(
+                            progress = animatedProgress,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                        )
 
                         Spacer(modifier = Modifier.height(8.dp))
 
@@ -261,31 +240,14 @@ fun CourseLearningRoadmapCard(
         }
     }
 
-    if (isMiuix) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = cardColor),
-            insideMargin = PaddingValues(0.dp),
-            pressFeedbackType = PressFeedbackType.Sink,
-            onClick = onClick
-        ) {
-            content()
-        }
-    } else {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(20.dp))
-                .background(cardColor)
-                .clickable(onClick = onClick)
-                .border(
-                    1.dp,
-                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
-                    RoundedCornerShape(20.dp)
-                )
-        ) {
-            content()
-        }
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = cardColor),
+        insideMargin = PaddingValues(0.dp),
+        pressFeedbackType = PressFeedbackType.Sink,
+        onClick = onClick
+    ) {
+        content()
     }
 }
 

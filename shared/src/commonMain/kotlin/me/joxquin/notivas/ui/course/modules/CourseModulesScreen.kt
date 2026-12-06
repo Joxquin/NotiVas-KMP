@@ -59,7 +59,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.CardListSkeleton
 import me.joxquin.notivas.ui.components.rememberStaggeredEntrance
@@ -88,7 +87,6 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 @Composable
 fun CourseModulesScreen(
     viewModel: CourseDetailViewModel,
-    themeStyle: AppThemeStyle,
     onBack: () -> Unit,
     onNavigateToAssignmentDraft: (Long, String) -> Unit = { _, _ -> },
     onNavigateToForoDetail: (Long) -> Unit = {},
@@ -99,192 +97,94 @@ fun CourseModulesScreen(
     val courseName = uiState.course?.name ?: "Curso"
     val uriHandler = LocalUriHandler.current
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-        val listState = rememberLazyListState()
-        val blurBackdrop = rememberMiuixBlurBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
+    val listState = rememberLazyListState()
+    val blurBackdrop = rememberMiuixBlurBackdrop()
 
-        top.yukonga.miuix.kmp.basic.Scaffold(
-            popupHost = {},
-            modifier = modifier.fillMaxSize(),
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = blurBackdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = stringResource(Res.string.course_modules_screen_title),
-                        subtitle = shortenCourseSubtitle(uiState.course?.name),
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        }
-                    )
-                }
-            }
-        ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = innerPadding,
-                extraTop = 8.dp,
-                extraBottom = 24.dp
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .miuixBackdropModifier(blurBackdrop)
+    top.yukonga.miuix.kmp.basic.Scaffold(
+        popupHost = {},
+        modifier = modifier.fillMaxSize(),
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = blurBackdrop,
+                scrollBehavior = scrollBehavior
             ) {
-                // Esqueleto con brillo mientras carga y fundido hacia la lista (antes, una rueda sola).
-                Crossfade(
-                    targetState = uiState.isLoading,
-                    animationSpec = tween(durationMillis = 320),
-                    label = "courseModulesMiuix"
-                ) { loading ->
-                    if (loading) {
-                        CardListSkeleton(themeStyle = AppThemeStyle.MIUIX, contentPadding = contentPadding)
-                    } else if (uiState.modules.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.course_detail_empty_modules),
-                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                fontSize = 14.sp
-                            )
-                        }
-                    } else Box(modifier = Modifier.fillMaxSize()) {
-                        // Al terminar el esqueleto, los módulos entran uno tras otro.
-                        val entrance = rememberStaggeredEntrance()
-                        LazyColumn(
-                            state = listState,
-                            contentPadding = contentPadding,
-                            overscrollEffect = null,
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.miuixPageScrollModifiers(scrollBehavior)
-                        ) {
-                            itemsIndexed(uiState.modules, key = { _, module -> module.id }) { index, module ->
-                                ModuleExpandableCard(
-                                    module = module,
-                                    isMiuix = true,
-                                    modifier = Modifier.staggeredEntrance(index, entrance),
-                                    onToggleExpand = { viewModel.toggleModuleExpanded(module.id) },
-                                    onItemClick = { item ->
-                                        handleItemClick(
-                                            item = item,
-                                            viewModel = viewModel,
-                                            uriHandler = uriHandler,
-                                            onNavigateToAssignmentDraft = onNavigateToAssignmentDraft,
-                                            onNavigateToForoDetail = onNavigateToForoDetail
-                                        )
-                                    }
-                                )
-                            }
-                        }
-
-                        VerticalScrollBar(
-                            adapter = rememberScrollBarAdapter(listState),
-                            modifier = Modifier
-                                .align(Alignment.CenterEnd)
-                                .fillMaxHeight()
-                                .padding(innerPadding)
-                        )
+                MiuixPageTopAppBar(
+                    title = stringResource(Res.string.course_modules_screen_title),
+                    subtitle = shortenCourseSubtitle(uiState.course?.name),
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        BackNavigationIcon(onClick = onBack)
                     }
-                }
+                )
             }
         }
-    } else {
-        // Material Design 3 Scaffolding
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    title = {
-                        Column {
-                            Text(
-                                text = stringResource(Res.string.course_modules_screen_title),
-                                style = MaterialTheme.typography.titleLarge
-                            )
-                            if (!uiState.course?.name.isNullOrBlank()) {
-                                Text(
-                                    text = uiState.course?.name.orEmpty(),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                    )
-                )
-            },
-            containerColor = MaterialTheme.colorScheme.surface
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                Crossfade(
-                    targetState = uiState.isLoading,
-                    animationSpec = tween(durationMillis = 320),
-                    label = "courseModulesMaterial"
-                ) { loading ->
-                    if (loading) {
-                        CardListSkeleton(
-                            themeStyle = AppThemeStyle.MATERIAL,
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+    ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = innerPadding,
+            extraTop = 8.dp,
+            extraBottom = 24.dp
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropModifier(blurBackdrop)
+        ) {
+            // Esqueleto con brillo mientras carga y fundido hacia la lista (antes, una rueda sola).
+            Crossfade(
+                targetState = uiState.isLoading,
+                animationSpec = tween(durationMillis = 320),
+                label = "courseModulesMiuix"
+            ) { loading ->
+                if (loading) {
+                    CardListSkeleton(contentPadding = contentPadding)
+                } else if (uiState.modules.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.course_detail_empty_modules),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                            fontSize = 14.sp
                         )
-                    } else if (uiState.modules.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize(),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.course_detail_empty_modules),
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontSize = 14.sp
+                    }
+                } else Box(modifier = Modifier.fillMaxSize()) {
+                    // Al terminar el esqueleto, los módulos entran uno tras otro.
+                    val entrance = rememberStaggeredEntrance()
+                    LazyColumn(
+                        state = listState,
+                        contentPadding = contentPadding,
+                        overscrollEffect = null,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.miuixPageScrollModifiers(scrollBehavior)
+                    ) {
+                        itemsIndexed(uiState.modules, key = { _, module -> module.id }) { index, module ->
+                            ModuleExpandableCard(
+                                module = module,
+                                modifier = Modifier.staggeredEntrance(index, entrance),
+                                onToggleExpand = { viewModel.toggleModuleExpanded(module.id) },
+                                onItemClick = { item ->
+                                    handleItemClick(
+                                        item = item,
+                                        viewModel = viewModel,
+                                        uriHandler = uriHandler,
+                                        onNavigateToAssignmentDraft = onNavigateToAssignmentDraft,
+                                        onNavigateToForoDetail = onNavigateToForoDetail
+                                    )
+                                }
                             )
-                        }
-                    } else {
-                        // Al terminar el esqueleto, los módulos entran uno tras otro.
-                        val entrance = rememberStaggeredEntrance()
-                        LazyColumn(
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                            modifier = Modifier.fillMaxSize()
-                        ) {
-                            itemsIndexed(uiState.modules, key = { _, module -> module.id }) { index, module ->
-                                ModuleExpandableCard(
-                                    module = module,
-                                    isMiuix = false,
-                                    modifier = Modifier.staggeredEntrance(index, entrance),
-                                    onToggleExpand = { viewModel.toggleModuleExpanded(module.id) },
-                                    onItemClick = { item ->
-                                        handleItemClick(
-                                            item = item,
-                                            viewModel = viewModel,
-                                            uriHandler = uriHandler,
-                                            onNavigateToAssignmentDraft = onNavigateToAssignmentDraft,
-                                            onNavigateToForoDetail = onNavigateToForoDetail
-                                        )
-                                    }
-                                )
-                            }
                         }
                     }
+
+                    VerticalScrollBar(
+                        adapter = rememberScrollBarAdapter(listState),
+                        modifier = Modifier
+                            .align(Alignment.CenterEnd)
+                            .fillMaxHeight()
+                            .padding(innerPadding)
+                    )
                 }
             }
         }
@@ -309,25 +209,19 @@ private fun handleItemClick(
 @Composable
 private fun ModuleExpandableCard(
     module: CourseModuleUi,
-    isMiuix: Boolean,
     onToggleExpand: () -> Unit,
     onItemClick: (CourseModuleItemUi) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val cardColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer
-    else MaterialTheme.colorScheme.surfaceContainer
+    val cardColor = MiuixTheme.colorScheme.surfaceContainer
 
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface
-    else MaterialTheme.colorScheme.onSurface
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
 
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary
-    else MaterialTheme.colorScheme.onSurfaceVariant
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.primary
+    val primaryColor = MiuixTheme.colorScheme.primary
 
-    val successColor = if (isMiuix) MiuixTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.secondary
+    val successColor = MiuixTheme.colorScheme.primary
 
     val cardContent = @Composable {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -486,24 +380,13 @@ private fun ModuleExpandableCard(
         }
     }
 
-    if (isMiuix) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = cardColor),
-            insideMargin = PaddingValues(0.dp),
-            pressFeedbackType = PressFeedbackType.None
-        ) {
-            cardContent()
-        }
-    } else {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
-                .background(cardColor)
-        ) {
-            cardContent()
-        }
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = cardColor),
+        insideMargin = PaddingValues(0.dp),
+        pressFeedbackType = PressFeedbackType.None
+    ) {
+        cardContent()
     }
 }
 

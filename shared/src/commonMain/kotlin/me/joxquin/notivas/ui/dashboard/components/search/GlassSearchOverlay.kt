@@ -24,13 +24,13 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.data.model.CourseMaterialSearchItem
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.dashboard_search_hint
 import me.joxquin.notivas.ui.components.miuix.LocalAppPageInsets
+import me.joxquin.notivas.ui.components.miuix.LocalMiuixBlurEnabled
 import me.joxquin.notivas.ui.components.miuix.TopLayer
 import me.joxquin.notivas.ui.components.miuix.appPageHorizontalInsets
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
@@ -71,7 +71,7 @@ fun GlassSearchOverlay(
 ) {
     val pageInsets = LocalAppPageInsets.current
     val hintText = stringResource(Res.string.dashboard_search_hint)
-    val searchColors = rememberSearchResultColors(AppThemeStyle.MIUIX)
+    val searchColors = rememberSearchResultColors()
 
     var selectedHistoryQuery by remember { mutableStateOf("") }
     LaunchedEffect(expanded) {
@@ -92,6 +92,7 @@ fun GlassSearchOverlay(
             },
             scrollMaterialThreshold = GlassSearchOverlayDefaults.VerticalPadding + 6.dp,
             modifier = modifier,
+            blurEnabled = LocalMiuixBlurEnabled.current,
             horizontalInsetsModifier = Modifier.appPageHorizontalInsets(),
             label = hintText,
             scrollOffset = {
@@ -203,7 +204,7 @@ fun GlassSearchOverlay(
                             onRemoveQuery = onRemoveRecentQuery,
                             onClearHistory = onClearRecentHistory,
                             onAskAi = { onAskAi(effectiveQuery) },
-                            themeStyle = AppThemeStyle.MIUIX,
+
                         )
                     }
                 } else {
@@ -240,7 +241,7 @@ fun GlassSearchOverlay(
                             onMaterialClick?.invoke(material)
                         },
                         onAskCopilot = { onAskAi(effectiveQuery) },
-                        themeStyle = AppThemeStyle.MIUIX,
+
                     )
                 }
             }

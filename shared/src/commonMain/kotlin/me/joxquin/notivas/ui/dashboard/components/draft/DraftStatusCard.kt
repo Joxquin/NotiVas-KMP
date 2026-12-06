@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.util.DateTimeUtil
@@ -36,7 +35,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 fun DraftStatusCard(
     assignment: Assignment,
     courseName: String,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     accountEmail: String = "usuario@institucional.edu",
     draftInfo: DraftSyncInfo? = null,
     isSyncing: Boolean = false,
@@ -100,9 +98,8 @@ fun DraftStatusCard(
 
     var isOptimisticSyncing by remember { mutableStateOf(false) }
 
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val onPrimaryColor = if (isMiuix) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val onPrimaryColor = MiuixTheme.colorScheme.onPrimary
 
     val triggerStart: (Boolean) -> Unit = { isTemplate ->
         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -129,15 +126,14 @@ fun DraftStatusCard(
                     Icon(
                         imageVector = Icons.Default.Event,
                         contentDescription = null,
-                        tint = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(14.dp)
                     )
                     AdaptiveText(
                         text = dueAtFormatted,
                         size = 11.sp,
                         weight = FontWeight.Medium,
-                        isMiuix = isMiuix,
-                        color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
 
@@ -163,12 +159,12 @@ fun DraftStatusCard(
                         val ptsFormatted = if (pts % 1.0 == 0.0) "${pts.toInt()} pts" else "$pts pts"
                         Surface(
                             shape = RoundedCornerShape(6.dp),
-                            color = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHighest
+                            color = MiuixTheme.colorScheme.surfaceContainerHighest
                         ) {
                             Text(
                                 text = ptsFormatted,
                                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
-                                color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
                         }
@@ -177,7 +173,7 @@ fun DraftStatusCard(
             }
 
             HorizontalDivider(
-                color = if (isMiuix) MiuixTheme.colorScheme.outline.copy(alpha = 0.08f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f),
+                color = MiuixTheme.colorScheme.outline.copy(alpha = 0.08f),
                 thickness = 0.8.dp
             )
 
@@ -188,7 +184,6 @@ fun DraftStatusCard(
                     iconColor = primaryColor,
                     title = stringResource(Res.string.draft_status_submitted_title),
                     subtitle = stringResource(Res.string.draft_status_submitted_desc),
-                    isMiuix = isMiuix
                 )
             } else if (isOptimisticSyncing || isSyncing) {
                 // Feedback Optimista o Sincronizacion en Progreso
@@ -198,22 +193,14 @@ fun DraftStatusCard(
                         .padding(vertical = 10.dp, horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (isMiuix) {
-                        top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            color = primaryColor
-                        )
-                    } else {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp),
-                            strokeWidth = 2.5.dp,
-                            color = primaryColor
-                        )
-                    }
+                    top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        color = primaryColor
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column {
-                        AdaptiveText(stringResource(Res.string.draft_creating_in_drive), 14.sp, FontWeight.Bold, isMiuix)
-                        AdaptiveText(stringResource(Res.string.draft_organizing_in_folder, currentInfo.courseFolder), 11.sp, FontWeight.Medium, isMiuix, primaryColor)
+                        AdaptiveText(stringResource(Res.string.draft_creating_in_drive), 14.sp, FontWeight.Bold)
+                        AdaptiveText(stringResource(Res.string.draft_organizing_in_folder, currentInfo.courseFolder), 11.sp, FontWeight.Medium, primaryColor)
                     }
                 }
             } else if (currentInfo.draftStatus == DraftStatusEnum.NOT_STARTED) {
@@ -223,7 +210,6 @@ fun DraftStatusCard(
                     iconColor = primaryColor,
                     title = stringResource(Res.string.draft_status_card_title),
                     subtitle = stringResource(Res.string.draft_drive_sync_subtitle),
-                    isMiuix = isMiuix
                 )
 
                 // Detección contextual de plantilla docente (Modalidad B)
@@ -232,7 +218,6 @@ fun DraftStatusCard(
                         fileName = detectedTemplateName,
                         subtitle = stringResource(Res.string.draft_official_template_subtitle),
                         badgeFormat = if (detectedTemplateName.endsWith(".docx")) "DOCX" else "DOCS",
-                        isMiuix = isMiuix
                     )
 
                     ActionButton(
@@ -240,7 +225,6 @@ fun DraftStatusCard(
                         icon = Icons.Default.GroupAdd,
                         bgColor = primaryColor,
                         textColor = onPrimaryColor,
-                        isMiuix = isMiuix,
                         onClick = { triggerStart(true) }
                     )
                 } else {
@@ -250,7 +234,6 @@ fun DraftStatusCard(
                         icon = Icons.Default.AddCircleOutline,
                         bgColor = primaryColor,
                         textColor = onPrimaryColor,
-                        isMiuix = isMiuix,
                         onClick = { triggerStart(false) }
                     )
                 }
@@ -259,9 +242,8 @@ fun DraftStatusCard(
                 ActionButton(
                     text = stringResource(Res.string.draft_btn_explore_modules),
                     icon = Icons.Default.FolderOpen,
-                    bgColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.secondaryContainer,
-                    textColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
-                    isMiuix = isMiuix,
+                    bgColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                    textColor = MiuixTheme.colorScheme.onSurface,
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onExploreTemplates()
@@ -276,7 +258,6 @@ fun DraftStatusCard(
                     iconColor = primaryColor,
                     title = currentInfo.fileName,
                     subtitle = "Drive / NotiVas / ${currentInfo.courseFolder}",
-                    isMiuix = isMiuix
                 )
 
                 // Badge de estado de sincronización en la nube
@@ -303,7 +284,6 @@ fun DraftStatusCard(
                                 text = stringResource(Res.string.draft_synced_cloud_status),
                                 size = 11.sp,
                                 weight = FontWeight.Medium,
-                                isMiuix = isMiuix,
                                 color = primaryColor
                             )
                         } else {
@@ -316,7 +296,6 @@ fun DraftStatusCard(
                                 text = stringResource(Res.string.draft_syncing_cloud_status),
                                 size = 11.sp,
                                 weight = FontWeight.Medium,
-                                isMiuix = isMiuix,
                                 color = primaryColor
                             )
                         }
@@ -347,7 +326,6 @@ fun DraftStatusCard(
                         icon = Icons.Default.Launch,
                         bgColor = primaryColor,
                         textColor = onPrimaryColor,
-                        isMiuix = isMiuix,
                         enabled = isDocumentReady,
                         onClick = { onOpenDocs(currentInfo.driveUrl) },
                         modifier = Modifier.weight(1f)
@@ -355,9 +333,8 @@ fun DraftStatusCard(
                     ActionButton(
                         text = stringResource(Res.string.draft_btn_send_to_canvas),
                         icon = Icons.Default.Send,
-                        bgColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.secondaryContainer,
-                        textColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSecondaryContainer,
-                        isMiuix = isMiuix,
+                        bgColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        textColor = MiuixTheme.colorScheme.onSurface,
                         enabled = isDocumentReady,
                         onClick = onSubmitToCanvas,
                         modifier = Modifier.weight(1f)
@@ -367,28 +344,14 @@ fun DraftStatusCard(
         }
     }
 
-    if (isMiuix) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .squircleSurface(MiuixTheme.colorScheme.surfaceContainer, 24.dp)
-                .squircleBorder(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.08f), 24.dp)
-                .padding(18.dp)
-        ) {
-            content()
-        }
-    } else {
-        ElevatedCard(
-            modifier = modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.elevatedCardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f)
-            )
-        ) {
-            Box(modifier = Modifier.padding(18.dp)) {
-                content()
-            }
-        }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .squircleSurface(MiuixTheme.colorScheme.surfaceContainer, 24.dp)
+            .squircleBorder(1.dp, MiuixTheme.colorScheme.outline.copy(alpha = 0.08f), 24.dp)
+            .padding(18.dp)
+    ) {
+        content()
     }
 }
 
@@ -398,7 +361,6 @@ private fun StatusHeader(
     iconColor: Color,
     title: String,
     subtitle: String,
-    isMiuix: Boolean
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -419,13 +381,12 @@ private fun StatusHeader(
             }
         }
         Column {
-            AdaptiveText(title, 14.sp, FontWeight.Bold, isMiuix)
+            AdaptiveText(title, 14.sp, FontWeight.Bold)
             AdaptiveText(
                 text = subtitle,
                 size = 11.sp,
                 weight = FontWeight.Normal,
-                isMiuix = isMiuix,
-                color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
             )
         }
     }
@@ -436,11 +397,10 @@ private fun InnerTemplateBox(
     fileName: String,
     subtitle: String,
     badgeFormat: String,
-    isMiuix: Boolean
 ) {
     val shape = RoundedCornerShape(14.dp)
-    val bg = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+    val bg = MiuixTheme.colorScheme.surfaceContainerHigh
+    val primaryColor = MiuixTheme.colorScheme.primary
 
     Box(
         modifier = Modifier
@@ -474,22 +434,20 @@ private fun InnerTemplateBox(
                     text = fileName,
                     size = 12.sp,
                     weight = FontWeight.SemiBold,
-                    isMiuix = isMiuix,
                     maxLines = 1
                 )
                 AdaptiveText(
                     text = subtitle,
                     size = 10.sp,
                     weight = FontWeight.Normal,
-                    isMiuix = isMiuix,
-                    color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     maxLines = 1
                 )
             }
 
             Surface(
                 shape = RoundedCornerShape(6.dp),
-                color = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainerHighest
+                color = MiuixTheme.colorScheme.surfaceContainerHighest
             ) {
                 Text(
                     text = badgeFormat,
@@ -497,7 +455,7 @@ private fun InnerTemplateBox(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     ),
-                    color = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                 )
             }
@@ -511,43 +469,23 @@ private fun ActionButton(
     icon: ImageVector,
     bgColor: Color,
     textColor: Color,
-    isMiuix: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier.fillMaxWidth(),
     enabled: Boolean = true
 ) {
     val effectiveBg = if (enabled) bgColor else bgColor.copy(alpha = 0.45f)
     val effectiveText = if (enabled) textColor else textColor.copy(alpha = 0.65f)
-    if (isMiuix) {
-        Row(
-            modifier = modifier
-                .squircleSurface(effectiveBg, 14.dp)
-                .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-                .padding(vertical = 12.dp, horizontal = 14.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(icon, contentDescription = null, tint = effectiveText, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(8.dp))
-            MiuixText(text = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = effectiveText)
-        }
-    } else {
-        Button(
-            onClick = onClick,
-            enabled = enabled,
-            modifier = modifier,
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = bgColor,
-                contentColor = textColor,
-                disabledContainerColor = bgColor.copy(alpha = 0.45f),
-                disabledContentColor = textColor.copy(alpha = 0.65f)
-            )
-        ) {
-            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(8.dp))
-            Text(text = text, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-        }
+    Row(
+        modifier = modifier
+            .squircleSurface(effectiveBg, 14.dp)
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(vertical = 12.dp, horizontal = 14.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(icon, contentDescription = null, tint = effectiveText, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(8.dp))
+        MiuixText(text = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = effectiveText)
     }
 }
 
@@ -556,27 +494,15 @@ private fun AdaptiveText(
     text: String,
     size: androidx.compose.ui.unit.TextUnit,
     weight: FontWeight,
-    isMiuix: Boolean,
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE
 ) {
-    if (isMiuix) {
-        MiuixText(
-            text = text,
-            fontSize = size,
-            fontWeight = weight,
-            color = if (color == Color.Unspecified) MiuixTheme.colorScheme.onSurface else color,
-            maxLines = maxLines,
-            overflow = if (maxLines != Int.MAX_VALUE) TextOverflow.Ellipsis else TextOverflow.Clip
-        )
-    } else {
-        Text(
-            text = text,
-            fontSize = size,
-            fontWeight = weight,
-            color = if (color == Color.Unspecified) MaterialTheme.colorScheme.onSurface else color,
-            maxLines = maxLines,
-            overflow = if (maxLines != Int.MAX_VALUE) TextOverflow.Ellipsis else TextOverflow.Clip
-        )
-    }
+    MiuixText(
+        text = text,
+        fontSize = size,
+        fontWeight = weight,
+        color = if (color == Color.Unspecified) MiuixTheme.colorScheme.onSurface else color,
+        maxLines = maxLines,
+        overflow = if (maxLines != Int.MAX_VALUE) TextOverflow.Ellipsis else TextOverflow.Clip
+    )
 }

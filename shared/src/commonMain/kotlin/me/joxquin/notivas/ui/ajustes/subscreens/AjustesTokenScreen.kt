@@ -71,7 +71,6 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.AuthMode
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.settings_token_subtitle
@@ -134,7 +133,6 @@ fun AjustesTokenScreen(
     onAutoRenewChange: (Boolean) -> Unit,
     onCreateStudentToken: suspend () -> Result<String>,
     onUpdateManualToken: suspend (String) -> Result<Boolean>,
-    themeStyle: AppThemeStyle,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     lazyListState: LazyListState = rememberLazyListState()
@@ -159,11 +157,7 @@ fun AjustesTokenScreen(
 
     fun showFeedback(message: String) {
         coroutineScope.launch {
-            if (themeStyle == AppThemeStyle.MIUIX) {
-                miuixSnackbarHostState?.showSnackbar(message)
-            } else {
-                materialSnackbarHostState.showSnackbar(message)
-            }
+            miuixSnackbarHostState?.showSnackbar(message)
         }
     }
 
@@ -220,325 +214,55 @@ fun AjustesTokenScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val backdrop = rememberMiuixBlurBackdrop()
-        val scrollBehavior = MiuixScrollBehavior()
+    val backdrop = rememberMiuixBlurBackdrop()
+    val scrollBehavior = MiuixScrollBehavior()
 
-        MiuixScaffold(
-            popupHost = {},
-            topBar = {
-                MiuixBlurredBar(
-                    backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
-                ) {
-                    MiuixPageTopAppBar(
-                        title = title,
-                        scrollBehavior = scrollBehavior,
-                        navigationIcon = {
-                            BackNavigationIcon(onClick = onBack)
-                        }
-                    )
-                }
-            },
-            modifier = modifier.fillMaxSize()
-        ) { paddingValues ->
-            val isWideScreen = me.joxquin.notivas.ui.util.LocalIsWideScreen.current
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = paddingValues,
-                extraTop = 8.dp,
-                extraStart = 0.dp,
-                extraEnd = 0.dp,
-                extraBottom = if (isWideScreen) 24.dp else 32.dp
-            )
-
-            Box(modifier = Modifier.fillMaxSize()) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior)
-                        .miuixBackdropModifier(backdrop),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null
-                ) {
-                    // Si la sesión es web: banner informativo + acción principal destacada
-                    if (isWebSession) {
-                        item {
-                            MiuixCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                                colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                                insideMargin = PaddingValues(16.dp)
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.Top,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clip(CircleShape)
-                                            .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Info,
-                                            contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp)
-                                        )
-                                    }
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = stringResource(Res.string.token_banner_web_session_title),
-                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                            color = MiuixTheme.colorScheme.onSurface
-                                        )
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = stringResource(Res.string.token_banner_web_session_desc),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            lineHeight = 18.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(14.dp))
-                                        MiuixTextButton(
-                                            text = if (isGeneratingToken) {
-                                                stringResource(Res.string.token_create_student_token_loading)
-                                            } else {
-                                                stringResource(Res.string.token_create_student_token_btn)
-                                            },
-                                            onClick = { if (!isGeneratingToken) handleGenerateToken() },
-                                            modifier = Modifier.fillMaxWidth(),
-                                            colors = ButtonDefaults.textButtonColorsPrimary()
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        // Tarjeta de información de token activo
-                        item {
-                            SmallTitle(text = stringResource(Res.string.token_active_info_title))
-                        }
-
-                        item {
-                            MiuixCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                                colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                                insideMargin = PaddingValues(16.dp)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = stringResource(Res.string.token_active_value_label),
-                                                style = MaterialTheme.typography.labelSmall,
-                                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                            )
-                                            Spacer(modifier = Modifier.height(2.dp))
-                                            Text(
-                                                text = if (isTokenVisible) (currentToken ?: "") else maskedToken,
-                                                style = MaterialTheme.typography.bodyMedium.copy(
-                                                    fontFamily = FontFamily.Monospace,
-                                                    fontWeight = FontWeight.SemiBold
-                                                ),
-                                                color = MiuixTheme.colorScheme.onSurface
-                                            )
-                                        }
-
-                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            IconButton(onClick = { isTokenVisible = !isTokenVisible }) {
-                                                Icon(
-                                                    imageVector = if (isTokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                                    contentDescription = null,
-                                                    tint = MiuixTheme.colorScheme.primary,
-                                                    modifier = Modifier.size(20.dp)
-                                                )
-                                            }
-                                            if (!currentToken.isNullOrBlank()) {
-                                                IconButton(onClick = { handleCopyToken(currentToken) }) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.ContentCopy,
-                                                        contentDescription = null,
-                                                        tint = MiuixTheme.colorScheme.primary,
-                                                        modifier = Modifier.size(20.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-
-                                    // Vencimiento
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.CheckCircle,
-                                            contentDescription = null,
-                                            tint = MiuixTheme.colorScheme.primary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Text(
-                                            text = if (tokenExpiresAt > 0L && formattedExpirationDate != null) {
-                                                stringResource(Res.string.token_active_expires_format, daysRemaining, formattedExpirationDate)
-                                            } else {
-                                                stringResource(Res.string.token_active_no_expiration)
-                                            },
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
-                                        )
-                                    }
-                                }
-                            }
-                        }
+    MiuixScaffold(
+        popupHost = {},
+        topBar = {
+            MiuixBlurredBar(
+                backdrop = backdrop,
+                scrollBehavior = scrollBehavior
+            ) {
+                MiuixPageTopAppBar(
+                    title = title,
+                    scrollBehavior = scrollBehavior,
+                    navigationIcon = {
+                        BackNavigationIcon(onClick = onBack)
                     }
-
-                    // Autorenovar switch
-                    item {
-                        SmallTitle(text = stringResource(Res.string.token_auto_renew_title))
-                    }
-
-                    item {
-                        val disabledAlpha = if (isWebSession) 0.5f else 1f
-                        Box(modifier = Modifier.alpha(disabledAlpha)) {
-                            MiuixCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                                colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)
-                            ) {
-                                SwitchPreference(
-                                    title = stringResource(Res.string.token_auto_renew_title),
-                                    summary = if (isWebSession) {
-                                        stringResource(Res.string.token_auto_renew_web_disabled_hint)
-                                    } else {
-                                        stringResource(Res.string.token_auto_renew_desc)
-                                    },
-                                    checked = if (isWebSession) false else autoRenewToken,
-                                    onCheckedChange = { if (!isWebSession) onAutoRenewChange(it) }
-                                )
-                            }
-                        }
-                    }
-
-                    // Entrada de nuevo token
-                    item {
-                        SmallTitle(text = stringResource(Res.string.token_new_section_title))
-                    }
-
-                    item {
-                        val disabledAlpha = if (isWebSession) 0.5f else 1f
-                        Box(modifier = Modifier.alpha(disabledAlpha)) {
-                            MiuixCard(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                                colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-                                insideMargin = PaddingValues(16.dp)
-                            ) {
-                                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                    val fieldColors = MiuixTextFieldDefaults.textFieldColors()
-
-                                    MiuixTextField(
-                                        value = newTokenInput,
-                                        onValueChange = { if (!isWebSession) newTokenInput = it },
-                                        label = stringResource(Res.string.token_new_input_label),
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors = fieldColors
-                                    )
-
-                                    MiuixTextButton(
-                                        text = if (isUpdatingToken) {
-                                            stringResource(Res.string.token_new_saving_btn)
-                                        } else {
-                                            stringResource(Res.string.token_new_save_btn)
-                                        },
-                                        onClick = {
-                                            if (!isWebSession && !isUpdatingToken) {
-                                                handleSaveNewToken()
-                                            }
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors = ButtonDefaults.textButtonColorsPrimary()
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .fillMaxHeight(),
-                    trackPadding = contentPadding
                 )
             }
-        }
-        return
-    }
-
-    // ─── MODO MATERIAL DESIGN 3 EXPRESSIVE ──────────────────────────────────────
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold)
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-                )
-            )
         },
-        snackbarHost = { SnackbarHost(materialSnackbarHostState) },
-        containerColor = MaterialTheme.colorScheme.surface
+        modifier = modifier.fillMaxSize()
     ) { paddingValues ->
-        LazyColumn(
-            state = lazyListState,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(
-                top = paddingValues.calculateTopPadding() + 8.dp,
-                bottom = 40.dp,
-                start = 16.dp,
-                end = 16.dp
-            ),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Banner web session en M3
-            if (isWebSession) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    ) {
-                        Column(
+        val isWideScreen = me.joxquin.notivas.ui.util.LocalIsWideScreen.current
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = paddingValues,
+            extraTop = 8.dp,
+            extraStart = 0.dp,
+            extraEnd = 0.dp,
+            extraBottom = if (isWideScreen) 24.dp else 32.dp
+        )
+
+        Box(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                state = lazyListState,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior)
+                    .miuixBackdropModifier(backdrop),
+                contentPadding = contentPadding,
+                overscrollEffect = null
+            ) {
+                // Si la sesión es web: banner informativo + acción principal destacada
+                if (isWebSession) {
+                    item {
+                        MiuixCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(18.dp)
+                                .padding(horizontal = 16.dp, vertical = 6.dp),
+                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            insideMargin = PaddingValues(16.dp)
                         ) {
                             Row(
                                 verticalAlignment = Alignment.Top,
@@ -546,303 +270,212 @@ fun AjustesTokenScreen(
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(42.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                        .size(40.dp)
+                                        .clip(CircleShape)
+                                        .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f)),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Key,
+                                        imageVector = Icons.Default.Info,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.size(24.dp)
+                                        tint = MiuixTheme.colorScheme.primary,
+                                        modifier = Modifier.size(22.dp)
                                     )
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(Res.string.token_banner_web_session_title),
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface
+                                        color = MiuixTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = stringResource(Res.string.token_banner_web_session_desc),
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                         lineHeight = 18.sp
                                     )
-                                }
-                            }
-                            Spacer(modifier = Modifier.height(16.dp))
-                            FilledTonalButton(
-                                onClick = { if (!isGeneratingToken) handleGenerateToken() },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(12.dp)
-                            ) {
-                                if (isGeneratingToken) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(18.dp),
-                                        strokeWidth = 2.dp,
-                                        color = MaterialTheme.colorScheme.primary
+                                    Spacer(modifier = Modifier.height(14.dp))
+                                    MiuixTextButton(
+                                        text = if (isGeneratingToken) {
+                                            stringResource(Res.string.token_create_student_token_loading)
+                                        } else {
+                                            stringResource(Res.string.token_create_student_token_btn)
+                                        },
+                                        onClick = { if (!isGeneratingToken) handleGenerateToken() },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.textButtonColorsPrimary()
                                     )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Text(stringResource(Res.string.token_create_student_token_loading))
-                                } else {
-                                    Icon(
-                                        imageVector = Icons.Default.VpnKey,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(stringResource(Res.string.token_create_student_token_btn))
                                 }
                             }
                         }
                     }
-                }
-            } else {
-                // Info Token Activo en M3
-                item {
-                    Text(
-                        text = stringResource(Res.string.token_active_info_title),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp
-                        ),
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
+                } else {
+                    // Tarjeta de información de token activo
+                    item {
+                        SmallTitle(text = stringResource(Res.string.token_active_info_title))
+                    }
 
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                    ) {
-                        Column(
+                    item {
+                        MiuixCard(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            insideMargin = PaddingValues(16.dp)
                         ) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = stringResource(Res.string.token_active_value_label),
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = if (isTokenVisible) (currentToken ?: "") else maskedToken,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontFamily = FontFamily.Monospace,
-                                            fontWeight = FontWeight.SemiBold
-                                        ),
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-
-                                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    IconButton(onClick = { isTokenVisible = !isTokenVisible }) {
-                                        Icon(
-                                            imageVector = if (isTokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = stringResource(Res.string.token_active_value_label),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = if (isTokenVisible) (currentToken ?: "") else maskedToken,
+                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                                fontFamily = FontFamily.Monospace,
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            color = MiuixTheme.colorScheme.onSurface
                                         )
                                     }
-                                    if (!currentToken.isNullOrBlank()) {
-                                        IconButton(onClick = { handleCopyToken(currentToken) }) {
+
+                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        IconButton(onClick = { isTokenVisible = !isTokenVisible }) {
                                             Icon(
-                                                imageVector = Icons.Default.ContentCopy,
+                                                imageVector = if (isTokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                                 contentDescription = null,
-                                                tint = MaterialTheme.colorScheme.primary
+                                                tint = MiuixTheme.colorScheme.primary,
+                                                modifier = Modifier.size(20.dp)
                                             )
+                                        }
+                                        if (!currentToken.isNullOrBlank()) {
+                                            IconButton(onClick = { handleCopyToken(currentToken) }) {
+                                                Icon(
+                                                    imageVector = Icons.Default.ContentCopy,
+                                                    contentDescription = null,
+                                                    tint = MiuixTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
                                         }
                                     }
                                 }
-                            }
 
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.CheckCircle,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = if (tokenExpiresAt > 0L && formattedExpirationDate != null) {
-                                        stringResource(Res.string.token_active_expires_format, daysRemaining, formattedExpirationDate)
-                                    } else {
-                                        stringResource(Res.string.token_active_no_expiration)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Switch de autorenovar en M3
-            item {
-                Text(
-                    text = stringResource(Res.string.token_auto_renew_title),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            item {
-                val disabledAlpha = if (isWebSession) 0.5f else 1f
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(disabledAlpha),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(38.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Autorenew,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = stringResource(Res.string.token_auto_renew_title),
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = if (isWebSession) {
-                                        stringResource(Res.string.token_auto_renew_web_disabled_hint)
-                                    } else {
-                                        stringResource(Res.string.token_auto_renew_desc)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        }
-
-                        Switch(
-                            checked = if (isWebSession) false else autoRenewToken,
-                            onCheckedChange = { if (!isWebSession) onAutoRenewChange(it) },
-                            enabled = !isWebSession,
-                            colors = SwitchDefaults.colors(
-                                checkedThumbColor = MaterialTheme.colorScheme.primary,
-                                checkedTrackColor = MaterialTheme.colorScheme.primaryContainer
-                            )
-                        )
-                    }
-                }
-            }
-
-            // Entrada de nuevo token en M3
-            item {
-                Text(
-                    text = stringResource(Res.string.token_new_section_title),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.8.sp
-                    ),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-
-            item {
-                val disabledAlpha = if (isWebSession) 0.5f else 1f
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .alpha(disabledAlpha),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        OutlinedTextField(
-                            value = newTokenInput,
-                            onValueChange = { if (!isWebSession) newTokenInput = it },
-                            label = { Text(stringResource(Res.string.token_new_input_label)) },
-                            singleLine = true,
-                            enabled = !isWebSession,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                disabledContainerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.5f)
-                            )
-                        )
-
-                        FilledTonalButton(
-                            onClick = {
-                                if (!isWebSession && !isUpdatingToken) {
-                                    handleSaveNewToken()
+                                // Vencimiento
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.CheckCircle,
+                                        contentDescription = null,
+                                        tint = MiuixTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Text(
+                                        text = if (tokenExpiresAt > 0L && formattedExpirationDate != null) {
+                                            stringResource(Res.string.token_active_expires_format, daysRemaining, formattedExpirationDate)
+                                        } else {
+                                            stringResource(Res.string.token_active_no_expiration)
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                    )
                                 }
-                            },
-                            enabled = !isWebSession && newTokenInput.isNotBlank() && !isUpdatingToken,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(12.dp)
+                            }
+                        }
+                    }
+                }
+
+                // Autorenovar switch
+                item {
+                    SmallTitle(text = stringResource(Res.string.token_auto_renew_title))
+                }
+
+                item {
+                    val disabledAlpha = if (isWebSession) 0.5f else 1f
+                    Box(modifier = Modifier.alpha(disabledAlpha)) {
+                        MiuixCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)
                         ) {
-                            if (isUpdatingToken) {
-                                CircularProgressIndicator(
-                                    modifier = Modifier.size(18.dp),
-                                    strokeWidth = 2.dp,
-                                    color = MaterialTheme.colorScheme.primary
+                            SwitchPreference(
+                                title = stringResource(Res.string.token_auto_renew_title),
+                                summary = if (isWebSession) {
+                                    stringResource(Res.string.token_auto_renew_web_disabled_hint)
+                                } else {
+                                    stringResource(Res.string.token_auto_renew_desc)
+                                },
+                                checked = if (isWebSession) false else autoRenewToken,
+                                onCheckedChange = { if (!isWebSession) onAutoRenewChange(it) }
+                            )
+                        }
+                    }
+                }
+
+                // Entrada de nuevo token
+                item {
+                    SmallTitle(text = stringResource(Res.string.token_new_section_title))
+                }
+
+                item {
+                    val disabledAlpha = if (isWebSession) 0.5f else 1f
+                    Box(modifier = Modifier.alpha(disabledAlpha)) {
+                        MiuixCard(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            insideMargin = PaddingValues(16.dp)
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                                val fieldColors = MiuixTextFieldDefaults.textFieldColors()
+
+                                MiuixTextField(
+                                    value = newTokenInput,
+                                    onValueChange = { if (!isWebSession) newTokenInput = it },
+                                    label = stringResource(Res.string.token_new_input_label),
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = fieldColors
                                 )
-                                Spacer(modifier = Modifier.width(10.dp))
-                                Text(stringResource(Res.string.token_new_saving_btn))
-                            } else {
-                                Icon(
-                                    imageVector = Icons.Default.Key,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+
+                                MiuixTextButton(
+                                    text = if (isUpdatingToken) {
+                                        stringResource(Res.string.token_new_saving_btn)
+                                    } else {
+                                        stringResource(Res.string.token_new_save_btn)
+                                    },
+                                    onClick = {
+                                        if (!isWebSession && !isUpdatingToken) {
+                                            handleSaveNewToken()
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors = ButtonDefaults.textButtonColorsPrimary()
                                 )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(Res.string.token_new_save_btn))
                             }
                         }
                     }
                 }
             }
+
+            VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight(),
+                trackPadding = contentPadding
+            )
         }
     }
 }

@@ -32,7 +32,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import me.joxquin.notivas.ui.foros.model.ForosWeekGroup
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
@@ -48,15 +47,13 @@ fun ForosWeekAccordionCard(
     isExpanded: Boolean,
     onToggleExpand: () -> Unit,
     onTopicClick: (CanvasDiscussionTopic) -> Unit,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
 
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val successColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val successColor = MiuixTheme.colorScheme.primary
 
     val content = @Composable {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -138,7 +135,7 @@ fun ForosWeekAccordionCard(
                         ForosCardItem(
                             topic = topic,
                             onClick = { onTopicClick(topic) },
-                            themeStyle = themeStyle,
+
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -147,25 +144,13 @@ fun ForosWeekAccordionCard(
         }
     }
 
-    if (isMiuix) {
-        MiuixCard(
-            modifier = modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-            insideMargin = PaddingValues(0.dp),
-            pressFeedbackType = PressFeedbackType.None
-        ) {
-            content()
-        }
-    } else {
-        androidx.compose.material3.Card(
-            modifier = modifier.fillMaxWidth(),
-            colors = androidx.compose.material3.CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
-            ),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-        ) {
-            content()
-        }
+    MiuixCard(
+        modifier = modifier.fillMaxWidth(),
+        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        insideMargin = PaddingValues(0.dp),
+        pressFeedbackType = PressFeedbackType.None
+    ) {
+        content()
     }
 }
 

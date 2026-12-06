@@ -44,7 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.CanvasDiscussionEntry
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.ui.copilot.components.formatMarkdown
@@ -73,15 +72,14 @@ fun ForoDetailRepliesSection(
     replies: List<CanvasDiscussionEntry>,
     isLoading: Boolean,
     totalRepliesCount: Int,
-    themeStyle: AppThemeStyle,
     currentUserId: Long? = null,
     currentUserName: String? = null,
     modifier: Modifier = Modifier
 ) {
-    val primaryColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val onSurface = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariant = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val cardBg = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainer
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val onSurface = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariant = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val cardBg = MiuixTheme.colorScheme.surfaceContainer
 
     var isAllRepliesExpanded by remember { mutableStateOf(false) }
 
@@ -206,7 +204,7 @@ fun ForoDetailRepliesSection(
                 visibleReplies.forEach { reply ->
                     ReplyCardItem(
                         entry = reply,
-                        themeStyle = themeStyle,
+
                         currentUserId = currentUserId,
                         currentUserName = currentUserName
                     )
@@ -255,7 +253,6 @@ fun ForoDetailRepliesSection(
 @Composable
 private fun ReplyCardItem(
     entry: CanvasDiscussionEntry,
-    themeStyle: AppThemeStyle,
     currentUserId: Long? = null,
     currentUserName: String? = null
 ) {
@@ -281,25 +278,17 @@ private fun ReplyCardItem(
 
     var isTextExpanded by remember { mutableStateOf(false) }
 
-    val bg = if (themeStyle == AppThemeStyle.MIUIX) {
-        if (isCurrentUser) MiuixTheme.colorScheme.primary.copy(alpha = 0.08f) else MiuixTheme.colorScheme.surfaceContainer
-    } else {
-        if (isCurrentUser) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surfaceContainer
-    }
+    val bg = if (isCurrentUser) MiuixTheme.colorScheme.primary.copy(alpha = 0.08f) else MiuixTheme.colorScheme.surfaceContainer
     val cardBorder = if (isCurrentUser) {
-        val borderColor = if (themeStyle == AppThemeStyle.MIUIX) {
-            MiuixTheme.colorScheme.primary.copy(alpha = 0.35f)
-        } else {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-        }
+        val borderColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.35f)
         BorderStroke(1.dp, borderColor)
     } else null
 
-    val onSurface = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariant = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
+    val onSurface = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariant = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val primaryColor = MiuixTheme.colorScheme.primary
 
-    val cardShape = RoundedCornerShape(if (themeStyle == AppThemeStyle.MIUIX) 18.dp else 12.dp)
+    val cardShape = RoundedCornerShape(18.dp)
 
     Card(
         shape = cardShape,
@@ -326,13 +315,9 @@ private fun ReplyCardItem(
                 ) {
                     val avatarBg = if (isCurrentUser) {
                         primaryColor
-                    } else if (themeStyle == AppThemeStyle.MIUIX) {
-                        MiuixTheme.colorScheme.surfaceContainerHigh
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
-                    }
+                    } else MiuixTheme.colorScheme.surfaceContainerHigh
                     val avatarTextColor = if (isCurrentUser) {
-                        if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onPrimary
+                        MiuixTheme.colorScheme.onPrimary
                     } else {
                         onSurface
                     }
@@ -394,7 +379,7 @@ private fun ReplyCardItem(
                 if (rating > 0) {
                     Surface(
                         shape = RoundedCornerShape(9999.dp),
-                        color = if (themeStyle == AppThemeStyle.MIUIX) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHigh,
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.padding(horizontal = 2.dp)
                     ) {
                         Row(
@@ -426,7 +411,7 @@ private fun ReplyCardItem(
             ) {
                 me.joxquin.notivas.ui.components.RichContentRenderer(
                     text = cleanText,
-                    themeStyle = themeStyle,
+
                     modifier = Modifier.fillMaxWidth(),
                     maxLinesCollapsed = 3,
                     isExpanded = isTextExpanded,

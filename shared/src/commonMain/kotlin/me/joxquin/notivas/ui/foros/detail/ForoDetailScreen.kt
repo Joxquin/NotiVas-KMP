@@ -60,7 +60,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import me.joxquin.notivas.util.DateTimeUtil
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.ui.components.BackHandler
 import me.joxquin.notivas.ui.foros.ForosViewModel
 import me.joxquin.notivas.ui.foros.detail.components.ForoCopilotAssistantSheet
@@ -101,7 +100,6 @@ import me.joxquin.notivas.shared.resources.*
 fun ForoDetailScreen(
     viewModel: ForosViewModel,
     onBack: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     lazyListState: LazyListState = rememberLazyListState(),
     modifier: Modifier = Modifier
 ) {
@@ -120,11 +118,7 @@ fun ForoDetailScreen(
             contentAlignment = Alignment.Center
         ) {
             androidx.compose.material3.CircularProgressIndicator(
-                color = if (themeStyle == AppThemeStyle.MIUIX) {
-                    top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.primary
-                }
+                color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
             )
         }
         return
@@ -161,7 +155,7 @@ fun ForoDetailScreen(
         }
     }
 
-    val backdrop = if (themeStyle == AppThemeStyle.MIUIX) rememberMiuixBlurBackdrop() else null
+    val backdrop = rememberMiuixBlurBackdrop()
     val uriHandler = LocalUriHandler.current
     val clipboardManager = LocalClipboardManager.current
     val forumUrl = topic.htmlUrl?.takeIf { it.isNotBlank() }
@@ -171,417 +165,198 @@ fun ForoDetailScreen(
         }
     }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val scrollBehavior = MiuixScrollBehavior()
-        val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-        val menuAnchor = rememberGlassPopupAnchor()
-        var showMenu by remember { mutableStateOf(false) }
+    val scrollBehavior = MiuixScrollBehavior()
+    val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+    val menuAnchor = rememberGlassPopupAnchor()
+    var showMenu by remember { mutableStateOf(false) }
 
-        Box(modifier = modifier.fillMaxSize()) {
-            top.yukonga.miuix.kmp.basic.Scaffold(
-                popupHost = {},
-                topBar = {
-                    MiuixBlurredBar(
-                        backdrop = backdrop,
-                        scrollBehavior = scrollBehavior
-                    ) {
-                        MiuixPageTopAppBar(
-                            title = stringResource(Res.string.foro_detail_title),
-                            subtitle = shortenCourseSubtitle(topic.courseName ?: "Canvas LMS"),
-                            scrollBehavior = scrollBehavior,
-                            navigationIcon = {
-                                BackNavigationIcon(onClick = onBack)
-                            },
-                            actions = {
-                                if (forumUrl != null) {
-                                    GlassIconButton(
-                                        onClick = { showMenu = true },
-                                        backdrop = backdrop,
-                                        modifier = Modifier.glassPopupAnchor(
-                                            anchor = menuAnchor,
-                                            cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
-                                        ),
-                                    ) {
-                                        top.yukonga.miuix.kmp.basic.Icon(
-                                            imageVector = MiuixIcons.Symbol.More.toImageVector(),
-                                            contentDescription = stringResource(Res.string.assignment_detail_tab_options),
-                                            modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
-                                            tint = MiuixTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
-                            }
-                        )
-                    }
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .imePadding()
-            ) { innerPadding ->
-            val contentPadding = miuixPageContentPadding(
-                innerPadding = innerPadding,
-                extraBottom = if (imeBottom > 0.dp) 24.dp else 16.dp
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .miuixBackdropModifier(backdrop)
-            ) {
-                LazyColumn(
-                    state = lazyListState,
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .miuixPageScrollModifiers(scrollBehavior),
-                    contentPadding = contentPadding,
-                    overscrollEffect = null,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                // 1. Encabezado Hero del Foro
-                item(key = "foro_hero") {
-                    ForoDetailHeroCard(
-                        topic = topic,
-                        themeStyle = themeStyle
-                    )
-                }
-
-                // 2. Consigna Oficial y Rúbrica Colapsable
-                item(key = "foro_consigna") {
-                    ForoDetailConsignaCard(
-                        topic = topic,
-                        themeStyle = themeStyle
-                    )
-                }
-
-                // 3. Aportes de Compañeros
-                item(key = "foro_replies") {
-                    ForoDetailRepliesSection(
-                        replies = uiState.selectedDiscussionReplies,
-                        isLoading = uiState.isLoadingReplies,
-                        totalRepliesCount = topic.discussionSubentryCount ?: 0,
-                        themeStyle = themeStyle,
-                        currentUserId = uiState.userProfile?.id,
-                        currentUserName = uiState.userProfile?.name
-                    )
-                }
-
-                // 4. Editor de Respuesta y Asistencia Copilot
-                item(key = "foro_editor") {
-                    ForoDetailEditorSection(
-                        topic = topic,
-                        draftText = uiState.currentDraft,
-                        onDraftChange = { viewModel.updateDraft(it) },
-                        onSaveDraft = { viewModel.saveDraft() },
-                        isDraftSaved = uiState.isDraftSavedMessage,
-                        isExpired = isExpired,
-                        isPublishing = uiState.isPublishing,
-                        onPublishToCanvas = { viewModel.publishForumReply(topic) },
-                        onOpenCopilotAssistant = {
-                            showCopilotAssistant = true
-                            if (uiState.copilotStrategy == null && !uiState.isGeneratingCopilot && uiState.copilotErrorMessage == null) {
-                                viewModel.generateCopilotStrategy(topic)
-                            }
-                        },
-                        themeStyle = themeStyle
-                    )
-                }
-
-                if (uiState.publishSuccessMessage) {
-                    item(key = "foro_pub_success") {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.foro_publish_success),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(14.dp)
-                            )
-                        }
-                    }
-                }
-
-                if (uiState.publishErrorMessage != null) {
-                    item(key = "foro_pub_error") {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = uiState.publishErrorMessage ?: "",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(14.dp)
-                            )
-                        }
-                    }
-                }
-
-                item {
-                    Spacer(Modifier.height(16.dp))
-                }
-            }
-
-            VerticalScrollBar(
-                    adapter = rememberScrollBarAdapter(lazyListState),
-                    modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-                    trackPadding = contentPadding
-                )
-            }
-        }
-
-            if (forumUrl != null) {
-                GlassTransformPopup(
-                    show = showMenu,
-                    onDismissRequest = { showMenu = false },
-                    anchor = menuAnchor,
-                    backdrop = backdrop,
-                    anchorContent = {
-                        top.yukonga.miuix.kmp.basic.Icon(
-                            imageVector = MiuixIcons.Symbol.More.toImageVector(),
-                            contentDescription = null,
-                            modifier = Modifier.size(28.dp),
-                            tint = MiuixTheme.colorScheme.onSurface,
-                        )
-                    },
-                    gap = 0.dp,
-                ) {
-                    GlassPopupItem(
-                        text = stringResource(Res.string.task_menu_copy_canvas_link),
-                        icon = Icons.Default.ContentCopy,
-                        onClick = {
-                            showMenu = false
-                            clipboardManager.setText(AnnotatedString(forumUrl))
-                        }
-                    )
-                    GlassPopupItem(
-                        text = stringResource(Res.string.task_menu_open_canvas),
-                        icon = Icons.Default.Language,
-                        onClick = {
-                            showMenu = false
-                            onOpenCanvas()
-                        }
-                    )
-                }
-            }
-        }
-    } else {
-        // Material Design 3
-        val topAppBarContainerColor by animateColorAsState(
-            targetValue = if (isScrolled) {
-                MaterialTheme.colorScheme.surfaceContainer
-            } else {
-                MaterialTheme.colorScheme.surface
-            },
-            animationSpec = tween(durationMillis = 250),
-            label = "foroDetailMaterialTopBarColor"
-        )
-
-        Scaffold(
+    Box(modifier = modifier.fillMaxSize()) {
+        top.yukonga.miuix.kmp.basic.Scaffold(
+            popupHost = {},
             topBar = {
-                TopAppBar(
-                    title = {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Forum,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                            Column {
-                                Text(
-                                    text = stringResource(Res.string.foro_detail_title),
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = shortenCourseSubtitle(topic.courseName ?: "Canvas"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = stringResource(Res.string.back),
-                                tint = MaterialTheme.colorScheme.onSurface
-                            )
-                        }
-                    },
-                    actions = {
-                        if (forumUrl != null) {
-                            var menuExpanded by remember { mutableStateOf(false) }
-
-                            Box {
-                                IconButton(onClick = { menuExpanded = true }) {
-                                    Icon(
-                                        imageVector = Icons.Default.MoreVert,
-                                        contentDescription = stringResource(Res.string.assignment_detail_tab_options),
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-
-                                DropdownMenu(
-                                    expanded = menuExpanded,
-                                    onDismissRequest = { menuExpanded = false }
+                MiuixBlurredBar(
+                    backdrop = backdrop,
+                    scrollBehavior = scrollBehavior
+                ) {
+                    MiuixPageTopAppBar(
+                        title = stringResource(Res.string.foro_detail_title),
+                        subtitle = shortenCourseSubtitle(topic.courseName ?: "Canvas LMS"),
+                        scrollBehavior = scrollBehavior,
+                        navigationIcon = {
+                            BackNavigationIcon(onClick = onBack)
+                        },
+                        actions = {
+                            if (forumUrl != null) {
+                                GlassIconButton(
+                                    onClick = { showMenu = true },
+                                    backdrop = backdrop,
+                                    modifier = Modifier.glassPopupAnchor(
+                                        anchor = menuAnchor,
+                                        cornerRadius = GlassTopAppBarDefaults.ButtonSize / 2,
+                                    ),
                                 ) {
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(Res.string.task_menu_copy_canvas_link)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Default.ContentCopy,
-                                                contentDescription = null
-                                            )
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            clipboardManager.setText(AnnotatedString(forumUrl))
-                                        }
-                                    )
-                                    DropdownMenuItem(
-                                        text = { Text(stringResource(Res.string.task_menu_open_canvas)) },
-                                        leadingIcon = {
-                                            Icon(
-                                                imageVector = Icons.Default.OpenInBrowser,
-                                                contentDescription = null
-                                            )
-                                        },
-                                        onClick = {
-                                            menuExpanded = false
-                                            onOpenCanvas()
-                                        }
+                                    top.yukonga.miuix.kmp.basic.Icon(
+                                        imageVector = MiuixIcons.Symbol.More.toImageVector(),
+                                        contentDescription = stringResource(Res.string.assignment_detail_tab_options),
+                                        modifier = Modifier.size(28.dp).glassPopupAnchorContent(menuAnchor),
+                                        tint = MiuixTheme.colorScheme.onSurface
                                     )
                                 }
                             }
                         }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = topAppBarContainerColor,
-                        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
                     )
-                )
+                }
             },
-            containerColor = MaterialTheme.colorScheme.surface,
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .imePadding()
-        ) { paddingValues ->
-            val imeBottom = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
+        ) { innerPadding ->
+        val contentPadding = miuixPageContentPadding(
+            innerPadding = innerPadding,
+            extraBottom = if (imeBottom > 0.dp) 24.dp else 16.dp
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .miuixBackdropModifier(backdrop)
+        ) {
             LazyColumn(
                 state = lazyListState,
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = paddingValues.calculateTopPadding() + 8.dp,
-                    bottom = if (imeBottom > 0.dp) 24.dp else 120.dp,
-                    start = 16.dp,
-                    end = 16.dp
-                ),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .miuixPageScrollModifiers(scrollBehavior),
+                contentPadding = contentPadding,
+                overscrollEffect = null,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                // 1. Encabezado Hero del Foro
-                item(key = "foro_hero") {
-                    ForoDetailHeroCard(
-                        topic = topic,
-                        themeStyle = themeStyle
-                    )
-                }
+            // 1. Encabezado Hero del Foro
+            item(key = "foro_hero") {
+                ForoDetailHeroCard(
+                    topic = topic,
 
-                // 2. Consigna Oficial y Rúbrica Colapsable
-                item(key = "foro_consigna") {
-                    ForoDetailConsignaCard(
-                        topic = topic,
-                        themeStyle = themeStyle
-                    )
-                }
+                )
+            }
 
-                // 3. Aportes de Compañeros
-                item(key = "foro_replies") {
-                    ForoDetailRepliesSection(
-                        replies = uiState.selectedDiscussionReplies,
-                        isLoading = uiState.isLoadingReplies,
-                        totalRepliesCount = topic.discussionSubentryCount ?: 0,
-                        themeStyle = themeStyle,
-                        currentUserId = uiState.userProfile?.id,
-                        currentUserName = uiState.userProfile?.name
-                    )
-                }
+            // 2. Consigna Oficial y Rúbrica Colapsable
+            item(key = "foro_consigna") {
+                ForoDetailConsignaCard(
+                    topic = topic,
 
-                // 4. Editor de Respuesta y Asistencia Copilot
-                item(key = "foro_editor") {
-                    ForoDetailEditorSection(
-                        topic = topic,
-                        draftText = uiState.currentDraft,
-                        onDraftChange = { viewModel.updateDraft(it) },
-                        onSaveDraft = { viewModel.saveDraft() },
-                        isDraftSaved = uiState.isDraftSavedMessage,
-                        isExpired = isExpired,
-                        isPublishing = uiState.isPublishing,
-                        onPublishToCanvas = { viewModel.publishForumReply(topic) },
-                        onOpenCopilotAssistant = {
-                            showCopilotAssistant = true
-                            if (uiState.copilotStrategy == null && !uiState.isGeneratingCopilot && uiState.copilotErrorMessage == null) {
-                                viewModel.generateCopilotStrategy(topic)
-                            }
-                        },
-                        themeStyle = themeStyle
-                    )
-                }
+                )
+            }
 
-                if (uiState.publishSuccessMessage) {
-                    item(key = "foro_pub_success_m3") {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = stringResource(Res.string.foro_publish_success),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.padding(14.dp)
-                            )
+            // 3. Aportes de Compañeros
+            item(key = "foro_replies") {
+                ForoDetailRepliesSection(
+                    replies = uiState.selectedDiscussionReplies,
+                    isLoading = uiState.isLoadingReplies,
+                    totalRepliesCount = topic.discussionSubentryCount ?: 0,
+
+                    currentUserId = uiState.userProfile?.id,
+                    currentUserName = uiState.userProfile?.name
+                )
+            }
+
+            // 4. Editor de Respuesta y Asistencia Copilot
+            item(key = "foro_editor") {
+                ForoDetailEditorSection(
+                    topic = topic,
+                    draftText = uiState.currentDraft,
+                    onDraftChange = { viewModel.updateDraft(it) },
+                    onSaveDraft = { viewModel.saveDraft() },
+                    isDraftSaved = uiState.isDraftSavedMessage,
+                    isExpired = isExpired,
+                    isPublishing = uiState.isPublishing,
+                    onPublishToCanvas = { viewModel.publishForumReply(topic) },
+                    onOpenCopilotAssistant = {
+                        showCopilotAssistant = true
+                        if (uiState.copilotStrategy == null && !uiState.isGeneratingCopilot && uiState.copilotErrorMessage == null) {
+                            viewModel.generateCopilotStrategy(topic)
                         }
+                    },
+
+                )
+            }
+
+            if (uiState.publishSuccessMessage) {
+                item(key = "foro_pub_success") {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = stringResource(Res.string.foro_publish_success),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.padding(14.dp)
+                        )
                     }
                 }
+            }
 
-                if (uiState.publishErrorMessage != null) {
-                    item(key = "foro_pub_error_m3") {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(
-                                text = uiState.publishErrorMessage ?: "",
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onErrorContainer,
-                                modifier = Modifier.padding(14.dp)
-                            )
-                        }
+            if (uiState.publishErrorMessage != null) {
+                item(key = "foro_pub_error") {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = uiState.publishErrorMessage ?: "",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            modifier = Modifier.padding(14.dp)
+                        )
                     }
                 }
+            }
 
-                item {
-                    Spacer(Modifier.height(16.dp))
-                }
+            item {
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+
+        VerticalScrollBar(
+                adapter = rememberScrollBarAdapter(lazyListState),
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                trackPadding = contentPadding
+            )
+        }
+    }
+
+        if (forumUrl != null) {
+            GlassTransformPopup(
+                show = showMenu,
+                onDismissRequest = { showMenu = false },
+                anchor = menuAnchor,
+                backdrop = backdrop,
+                anchorContent = {
+                    top.yukonga.miuix.kmp.basic.Icon(
+                        imageVector = MiuixIcons.Symbol.More.toImageVector(),
+                        contentDescription = null,
+                        modifier = Modifier.size(28.dp),
+                        tint = MiuixTheme.colorScheme.onSurface,
+                    )
+                },
+                gap = 0.dp,
+            ) {
+                GlassPopupItem(
+                    text = stringResource(Res.string.task_menu_copy_canvas_link),
+                    icon = Icons.Default.ContentCopy,
+                    onClick = {
+                        showMenu = false
+                        clipboardManager.setText(AnnotatedString(forumUrl))
+                    }
+                )
+                GlassPopupItem(
+                    text = stringResource(Res.string.task_menu_open_canvas),
+                    icon = Icons.Default.Language,
+                    onClick = {
+                        showMenu = false
+                        onOpenCanvas()
+                    }
+                )
             }
         }
     }
@@ -602,7 +377,7 @@ fun ForoDetailScreen(
             viewModel.applyCopilotSuggestion(suggestion)
             showCopilotAssistant = false
         },
-        themeStyle = themeStyle,
+
         backdrop = backdrop
     )
 }

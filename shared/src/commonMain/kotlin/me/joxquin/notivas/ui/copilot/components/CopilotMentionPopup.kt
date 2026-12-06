@@ -50,7 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.ui.copilot.MentionItem
 import me.joxquin.notivas.ui.copilot.MentionResourceType
@@ -76,7 +75,6 @@ fun CopilotMentionPopup(
     onSelectResource: (MentionItem) -> Unit,
     onBackToCourses: () -> Unit,
     onDismiss: () -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     modifier: Modifier = Modifier
 ) {
     AnimatedVisibility(
@@ -85,189 +83,102 @@ fun CopilotMentionPopup(
         exit = fadeOut() + slideOutVertically(targetOffsetY = { it / 2 }),
         modifier = modifier
     ) {
-        if (themeStyle == AppThemeStyle.MIUIX) {
-            // Diseño Miuix Squircle
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
-                    .squircleSurface(
-                        color = MiuixTheme.colorScheme.surfaceVariant,
-                        cornerRadius = 20.dp
-                    )
-                    .squircleBorder(
-                        width = 1.dp,
-                        color = MiuixTheme.colorScheme.dividerLine,
-                        cornerRadius = 20.dp
-                    )
-                    .padding(12.dp)
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    // Header de navegación de mención
+        // Diseño Miuix Squircle
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 6.dp)
+                .squircleSurface(
+                    color = MiuixTheme.colorScheme.surfaceVariant,
+                    cornerRadius = 20.dp
+                )
+                .squircleBorder(
+                    width = 1.dp,
+                    color = MiuixTheme.colorScheme.dividerLine,
+                    cornerRadius = 20.dp
+                )
+                .padding(12.dp)
+        ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // Header de navegación de mención
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (mentionStep == MentionStep.COURSE_RESOURCES) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 9999.dp
-                                        )
-                                        .clickable(onClick = onBackToCourses),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = stringResource(Res.string.back),
-                                        tint = MiuixTheme.colorScheme.primary,
-                                        modifier = Modifier.size(16.dp)
+                        if (mentionStep == MentionStep.COURSE_RESOURCES) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .squircleSurface(
+                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                        cornerRadius = 9999.dp
                                     )
-                                }
-                            }
-                            Text(
-                                text = if (mentionStep == MentionStep.COURSES) "Seleccionar Curso" else (selectedCourse?.name ?: "Recursos"),
-                                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
-                                color = MiuixTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                        }
-
-                        Box(
-                            modifier = Modifier
-                                .size(24.dp)
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                    cornerRadius = 9999.dp
+                                    .clickable(onClick = onBackToCourses),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(Res.string.back),
+                                    tint = MiuixTheme.colorScheme.primary,
+                                    modifier = Modifier.size(16.dp)
                                 )
-                                .clickable(onClick = onDismiss),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(Res.string.close),
-                                tint = MiuixTheme.colorScheme.onSurfaceSecondary,
-                                modifier = Modifier.size(14.dp)
-                            )
+                            }
                         }
+                        Text(
+                            text = if (mentionStep == MentionStep.COURSES) "Seleccionar Curso" else (selectedCourse?.name ?: "Recursos"),
+                            style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
+                            color = MiuixTheme.colorScheme.onSurface,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    // Lista de opciones
-                    LazyColumn(
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 220.dp)
+                            .size(24.dp)
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 9999.dp
+                            )
+                            .clickable(onClick = onDismiss),
+                        contentAlignment = Alignment.Center
                     ) {
-                        if (mentionStep == MentionStep.COURSES) {
-                            items(courses) { course ->
-                                MiuixCourseItem(
-                                    course = course,
-                                    onClick = { onSelectCourse(course) }
-                                )
-                            }
-                        } else {
-                            items(resources) { item ->
-                                MiuixResourceItem(
-                                    item = item,
-                                    onClick = { onSelectResource(item) }
-                                )
-                            }
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(Res.string.close),
+                            tint = MiuixTheme.colorScheme.onSurfaceSecondary,
+                            modifier = Modifier.size(14.dp)
+                        )
                     }
                 }
-            }
-        } else {
-            // Diseño Material 3 Expressive
-            Surface(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp,
-                shadowElevation = 4.dp
-            ) {
-                Column(modifier = Modifier.fillMaxWidth().padding(12.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (mentionStep == MentionStep.COURSE_RESOURCES) {
-                                IconButton(
-                                    onClick = onBackToCourses,
-                                    modifier = Modifier.size(28.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                                        contentDescription = stringResource(Res.string.back),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
-                            Text(
-                                text = if (mentionStep == MentionStep.COURSES) "Mencionar Curso (@)" else (selectedCourse?.name ?: "Recursos"),
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // Lista de opciones
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 220.dp)
+                ) {
+                    if (mentionStep == MentionStep.COURSES) {
+                        items(courses) { course ->
+                            MiuixCourseItem(
+                                course = course,
+                                onClick = { onSelectCourse(course) }
                             )
                         }
-
-                        IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.size(24.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Close,
-                                contentDescription = stringResource(Res.string.close),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(16.dp)
+                    } else {
+                        items(resources) { item ->
+                            MiuixResourceItem(
+                                item = item,
+                                onClick = { onSelectResource(item) }
                             )
-                        }
-                    }
-
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                    )
-
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(max = 220.dp)
-                    ) {
-                        if (mentionStep == MentionStep.COURSES) {
-                            items(courses) { course ->
-                                MaterialCourseItem(
-                                    course = course,
-                                    onClick = { onSelectCourse(course) }
-                                )
-                            }
-                        } else {
-                            items(resources) { item ->
-                                MaterialResourceItem(
-                                    item = item,
-                                    onClick = { onSelectResource(item) }
-                                )
-                            }
                         }
                     }
                 }
@@ -367,101 +278,6 @@ private fun MiuixResourceItem(
                 text = item.subtitle,
                 style = MiuixTheme.textStyles.footnote2,
                 color = MiuixTheme.colorScheme.onSurfaceSecondary,
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
-private fun MaterialCourseItem(
-    course: Course,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Default.School,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                modifier = Modifier.size(20.dp)
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = course.name,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (!course.courseCode.isNullOrBlank()) {
-                Text(
-                    text = course.courseCode ?: "",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MaterialResourceItem(
-    item: MentionItem,
-    onClick: () -> Unit
-) {
-    val icon = getResourceIcon(item.type)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick)
-            .padding(vertical = 8.dp, horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MaterialTheme.colorScheme.secondaryContainer),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = item.subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1
             )
         }

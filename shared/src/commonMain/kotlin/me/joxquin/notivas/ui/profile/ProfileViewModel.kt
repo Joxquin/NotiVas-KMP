@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.joxquin.notivas.background.BackgroundSyncScheduler
 import me.joxquin.notivas.data.local.AppLanguage
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.local.PreferencesManager
 import me.joxquin.notivas.data.model.AuthMode
 import me.joxquin.notivas.data.model.UserProfile
@@ -45,7 +44,7 @@ data class ProfileUiState(
     val isVerifyingToken: Boolean = false,
     val lastSyncAgoText: String = "hace 5 min",
     val dynamicColorEnabled: Boolean = true,
-    val themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
+    val blurEnabled: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val googleDriveConnected: Boolean = false,
     val googleDriveEmail: String? = null,
@@ -148,7 +147,7 @@ class ProfileViewModel(
         _isLoadingBalance,
         _isVerifyingToken,
         preferencesManager.dynamicColorEnabled,
-        preferencesManager.themeStyle,
+        preferencesManager.blurEnabled,
         preferencesManager.authMode,
         preferencesManager.appLanguage,
         preferencesManager.googleDriveConnected,
@@ -190,7 +189,7 @@ class ProfileViewModel(
             isLoadingBalance = args[19] as Boolean,
             isVerifyingToken = args[20] as Boolean,
             dynamicColorEnabled = args[21] as Boolean,
-            themeStyle = args[22] as AppThemeStyle,
+            blurEnabled = args[22] as Boolean,
             authMode = args[23] as AuthMode,
             appLanguage = args[24] as AppLanguage,
             googleDriveConnected = args[25] as Boolean,
@@ -268,8 +267,8 @@ class ProfileViewModel(
         viewModelScope.launch { preferencesManager.setDynamicColorEnabled(enabled) }
     }
 
-    fun setThemeStyle(style: AppThemeStyle) {
-        viewModelScope.launch { preferencesManager.setThemeStyle(style) }
+    fun setBlurEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesManager.setBlurEnabled(enabled) }
     }
 
     fun setNotif24h(enabled: Boolean) {

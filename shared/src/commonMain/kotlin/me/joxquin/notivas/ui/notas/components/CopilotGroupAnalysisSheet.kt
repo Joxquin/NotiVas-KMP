@@ -36,7 +36,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.miuix.GlassSheetHeaderAction
@@ -64,7 +63,6 @@ fun CopilotGroupAnalysisSheet(
     course: Course?,
     show: Boolean,
     viewModel: NotasViewModel,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
     onDismiss: () -> Unit,
     onGroupsApplied: () -> Unit
@@ -111,31 +109,14 @@ fun CopilotGroupAnalysisSheet(
         }
     }
 
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
-    val backgroundColor = if (isMiuix) {
-        MiuixTheme.colorScheme.surface
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
-    }
-    val dragHandleColor = if (isMiuix) {
-        MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.2f)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-    }
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val cardColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainer
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onSurfaceVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
+    val backgroundColor = MiuixTheme.colorScheme.surface
+    val dragHandleColor = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.2f)
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val cardColor = MiuixTheme.colorScheme.surfaceContainer
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onSurfaceVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
 
-    val fieldColors = if (isMiuix) {
-        TextFieldDefaults.textFieldColors()
-    } else {
-        TextFieldDefaults.textFieldColors(
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            borderColor = MaterialTheme.colorScheme.primary
-        )
-    }
+    val fieldColors = TextFieldDefaults.textFieldColors()
 
     val sheetContent: @Composable () -> Unit = {
         Column(
@@ -327,13 +308,8 @@ fun CopilotGroupAnalysisSheet(
                                 viewModel.applyCopilotProposedGroups(activeCourse.id, groups)
                                 onGroupsApplied()
                             }
-                            if (themeStyle == AppThemeStyle.MIUIX) {
-                                pendingApply = applyAction
-                                onDismiss()
-                            } else {
-                                applyAction()
-                                onDismiss()
-                            }
+                            pendingApply = applyAction
+                            onDismiss()
                         },
                         modifier = Modifier.weight(1.4f),
                         colors = ButtonDefaults.textButtonColorsPrimary()
@@ -349,38 +325,26 @@ fun CopilotGroupAnalysisSheet(
         action?.invoke()
     }
 
-    if (isMiuix) {
-        GlassBottomSheet(
-            title = stringResource(Res.string.groups_create_copilot_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            backdrop = backdrop,
-            progressiveBlur = true,
-            scrollOffset = { headerScrollOffset.value },
-            onDismissFinished = finishApply,
-            startAction = {
-                val dismissState = LocalDismissState.current
-                GlassSheetHeaderAction(
-                    onClick = { dismissState?.invoke() ?: onDismiss() },
-                    imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
-                    contentDescription = stringResource(Res.string.close),
-                )
-            },
-            content = { innerPadding ->
-                Box(Modifier.padding(innerPadding)) {
-                    sheetContent()
-                }
+    GlassBottomSheet(
+        title = stringResource(Res.string.groups_create_copilot_title),
+        show = show,
+        onDismissRequest = onDismiss,
+        backdrop = backdrop,
+        progressiveBlur = true,
+        scrollOffset = { headerScrollOffset.value },
+        onDismissFinished = finishApply,
+        startAction = {
+            val dismissState = LocalDismissState.current
+            GlassSheetHeaderAction(
+                onClick = { dismissState?.invoke() ?: onDismiss() },
+                imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
+                contentDescription = stringResource(Res.string.close),
+            )
+        },
+        content = { innerPadding ->
+            Box(Modifier.padding(innerPadding)) {
+                sheetContent()
             }
-        )
-    } else {
-        WindowBottomSheet(
-            title = stringResource(Res.string.groups_create_copilot_title),
-            show = show,
-            onDismissRequest = onDismiss,
-            onDismissFinished = finishApply,
-            backgroundColor = backgroundColor,
-            dragHandleColor = dragHandleColor,
-            content = sheetContent
-        )
-    }
+        }
+    )
 }

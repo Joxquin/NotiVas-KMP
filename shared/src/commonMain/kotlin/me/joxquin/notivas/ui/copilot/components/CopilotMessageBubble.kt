@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.repository.CopilotMessageItem
 import me.joxquin.notivas.data.repository.CopilotRole
 import me.joxquin.notivas.data.repository.CopilotSource
@@ -126,7 +125,6 @@ sealed interface CopilotContentBlock {
 @Composable
 fun CopilotMessageBubble(
     message: CopilotMessageItem,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     onRegenerate: (() -> Unit)? = null,
     onShare: ((String) -> Unit)? = null,
     animateReveal: Boolean = false,
@@ -178,137 +176,67 @@ fun CopilotMessageBubble(
 
     if (isUser) {
         // Mensaje del usuario: Conserva la burbuja flotante alineada a la derecha
-        if (themeStyle == AppThemeStyle.MIUIX) {
-            Column(
-                modifier = modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End
+        Column(
+            modifier = modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.End
+        ) {
+            Row(
+                modifier = Modifier
+                    .widthIn(max = 320.dp)
+                    .wrapContentWidth(Alignment.End),
+                horizontalArrangement = Arrangement.End
             ) {
-                Row(
+                Box(
                     modifier = Modifier
-                        .widthIn(max = 320.dp)
-                        .wrapContentWidth(Alignment.End),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.primary,
-                                cornerRadius = 18.dp
-                            )
-                            .padding(horizontal = 14.dp, vertical = 10.dp)
-                    ) {
-                        Column {
-                            SelectionContainer {
-                                Text(
-                                    text = message.text,
-                                    style = MiuixTheme.textStyles.body1.copy(fontSize = 15.5.sp),
-                                    color = MiuixTheme.colorScheme.onPrimary,
-                                    lineHeight = 22.sp
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .squircleSurface(
-                                            color = Color.White.copy(alpha = 0.2f),
-                                            cornerRadius = 6.dp
-                                        )
-                                        .clickable(
-                                            interactionSource = remember { MutableInteractionSource() },
-                                            indication = null,
-                                            onClick = onCopyClick
-                                        )
-                                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                            contentDescription = stringResource(Res.string.cd_copy_message),
-                                            tint = MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                        Text(
-                                            text = if (copied) "Copiado" else "Copiar",
-                                            style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
-                                            color = MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        } else {
-            // Material 3 User Bubble
-            Column(
-                modifier = modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.End
-            ) {
-                Row(
-                    modifier = Modifier
-                        .widthIn(max = 320.dp)
-                        .wrapContentWidth(Alignment.End),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    Card(
-                        shape = RoundedCornerShape(
-                            topStart = 18.dp,
-                            topEnd = 18.dp,
-                            bottomStart = 18.dp,
-                            bottomEnd = 4.dp
-                        ),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.primary
+                        .squircleSurface(
+                            color = MiuixTheme.colorScheme.primary,
+                            cornerRadius = 18.dp
                         )
-                    ) {
-                        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
-                            SelectionContainer {
-                                Text(
-                                    text = message.text,
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.5.sp),
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    lineHeight = 22.sp
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End,
-                                verticalAlignment = Alignment.CenterVertically
+                        .padding(horizontal = 14.dp, vertical = 10.dp)
+                ) {
+                    Column {
+                        SelectionContainer {
+                            Text(
+                                text = message.text,
+                                style = MiuixTheme.textStyles.body1.copy(fontSize = 15.5.sp),
+                                color = MiuixTheme.colorScheme.onPrimary,
+                                lineHeight = 22.sp
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .squircleSurface(
+                                        color = Color.White.copy(alpha = 0.2f),
+                                        cornerRadius = 6.dp
+                                    )
+                                    .clickable(
+                                        interactionSource = remember { MutableInteractionSource() },
+                                        indication = null,
+                                        onClick = onCopyClick
+                                    )
+                                    .padding(horizontal = 8.dp, vertical = 3.dp)
                             ) {
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .clickable(onClick = onCopyClick)
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
-                                            contentDescription = stringResource(Res.string.cd_copy_message),
-                                            tint = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
-                                            modifier = Modifier.size(12.dp)
-                                        )
-                                        Text(
-                                            text = if (copied) "Copiado" else "Copiar",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                                            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
-                                        )
-                                    }
+                                    Icon(
+                                        imageVector = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
+                                        contentDescription = stringResource(Res.string.cd_copy_message),
+                                        tint = MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.9f),
+                                        modifier = Modifier.size(12.dp)
+                                    )
+                                    Text(
+                                        text = if (copied) "Copiado" else "Copiar",
+                                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
+                                        color = MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.9f)
+                                    )
                                 }
                             }
                         }
@@ -337,32 +265,24 @@ fun CopilotMessageBubble(
                             is CopilotContentBlock.TextBlock -> {
                                 Text(
                                     text = block.formatted,
-                                    style = if (themeStyle == AppThemeStyle.MIUIX) {
-                                        MiuixTheme.textStyles.body1.copy(fontSize = 16.sp)
-                                    } else {
-                                        MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp)
-                                    },
-                                    color = if (themeStyle == AppThemeStyle.MIUIX) {
-                                        MiuixTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurface
-                                    },
+                                    style = MiuixTheme.textStyles.body1.copy(fontSize = 16.sp),
+                                    color = MiuixTheme.colorScheme.onSurface,
                                     lineHeight = 24.sp
                                 )
                             }
                             is CopilotContentBlock.DividerBlock -> {
-                                CopilotDividerComposable(themeStyle = themeStyle)
+                                CopilotDividerComposable()
                             }
                             is CopilotContentBlock.TableBlock -> {
                                 CopilotTableComposable(
                                     table = block,
-                                    themeStyle = themeStyle
+
                                 )
                             }
                             is CopilotContentBlock.ResourceCardBlock -> {
                                 CopilotResourceCard(
                                     card = block,
-                                    themeStyle = themeStyle,
+
                                     onOpenAssignmentDraft = onOpenAssignmentDraft,
                                     onOpenForoDetail = onOpenForoDetail
                                 )
@@ -370,7 +290,7 @@ fun CopilotMessageBubble(
                             is CopilotContentBlock.MathBlock -> {
                                 CopilotMathBlockComposable(
                                     formulaText = block.formattedFormula,
-                                    themeStyle = themeStyle
+
                                 )
                             }
                         }
@@ -382,55 +302,30 @@ fun CopilotMessageBubble(
             // 2. Feedback de acción si aplica (ej: "Grupo de simulación creado")
             if (!message.actionFeedback.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(10.dp))
-                if (themeStyle == AppThemeStyle.MIUIX) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                cornerRadius = 8.dp
-                            )
-                            .padding(horizontal = 10.dp, vertical = 6.dp)
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .squircleSurface(
+                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                            cornerRadius = 8.dp
+                        )
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = message.actionFeedback,
-                                style = MiuixTheme.textStyles.body2.copy(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold),
-                                color = MiuixTheme.colorScheme.onSurface
-                            )
-                        }
-                    }
-                } else {
-                    Surface(
-                        shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.CheckCircle,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = message.actionFeedback,
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.CheckCircle,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = message.actionFeedback,
+                            style = MiuixTheme.textStyles.body2.copy(fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold),
+                            color = MiuixTheme.colorScheme.onSurface
+                        )
                     }
                 }
             }
@@ -440,7 +335,7 @@ fun CopilotMessageBubble(
                 Spacer(modifier = Modifier.height(8.dp))
                 CopilotSourcesAccordion(
                     sources = message.sources,
-                    themeStyle = themeStyle
+
                 )
             }
 
@@ -461,7 +356,7 @@ fun CopilotMessageBubble(
                         CopilotActionButton(
                             icon = if (copied) Icons.Default.Check else Icons.Default.ContentCopy,
                             label = if (copied) "Copiado" else "Copiar",
-                            themeStyle = themeStyle,
+
                             onClick = onCopyClick
                         )
 
@@ -469,7 +364,7 @@ fun CopilotMessageBubble(
                         CopilotActionButton(
                             icon = Icons.Default.Share,
                             label = stringResource(Res.string.copilot_share),
-                            themeStyle = themeStyle,
+
                             onClick = {
                                 if (onShare != null) {
                                     onShare(message.text)
@@ -484,7 +379,7 @@ fun CopilotMessageBubble(
                             CopilotActionButton(
                                 icon = Icons.Default.Refresh,
                                 label = stringResource(Res.string.copilot_regenerate),
-                                themeStyle = themeStyle,
+
                                 onClick = onRegenerate
                             )
                         }
@@ -494,16 +389,8 @@ fun CopilotMessageBubble(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = stringResource(Res.string.copilot_disclaimer),
-                        style = if (themeStyle == AppThemeStyle.MIUIX) {
-                            MiuixTheme.textStyles.footnote2.copy(fontSize = 11.5.sp)
-                        } else {
-                            MaterialTheme.typography.labelSmall.copy(fontSize = 11.5.sp)
-                        },
-                        color = if (themeStyle == AppThemeStyle.MIUIX) {
-                            MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.7f)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                        }
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.5.sp),
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.7f)
                     )
                 }
             }
@@ -515,125 +402,68 @@ fun CopilotMessageBubble(
 fun CopilotActionButton(
     icon: ImageVector,
     label: String,
-    themeStyle: AppThemeStyle,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Box(
-            modifier = modifier
-                .squircleSurface(
-                    color = MiuixTheme.colorScheme.surfaceVariant,
-                    cornerRadius = 8.dp
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onClick
-                )
-                .padding(horizontal = 8.dp, vertical = 5.dp)
+    Box(
+        modifier = modifier
+            .squircleSurface(
+                color = MiuixTheme.colorScheme.surfaceVariant,
+                cornerRadius = 8.dp
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            )
+            .padding(horizontal = 8.dp, vertical = 5.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = MiuixTheme.colorScheme.onSurfaceSecondary,
-                    modifier = Modifier.size(13.dp)
-                )
-                Text(
-                    text = label,
-                    style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
-                    color = MiuixTheme.colorScheme.onSurfaceSecondary
-                )
-            }
-        }
-    } else {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = modifier
-                .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onClick)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(13.dp)
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = MiuixTheme.colorScheme.onSurfaceSecondary,
+                modifier = Modifier.size(13.dp)
+            )
+            Text(
+                text = label,
+                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
+                color = MiuixTheme.colorScheme.onSurfaceSecondary
+            )
         }
     }
 }
 
 @Composable
 fun CopilotDividerComposable(
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Box(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp)
-                .height(1.dp)
-                .background(MiuixTheme.colorScheme.dividerLine)
-        )
-    } else {
-        HorizontalDivider(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(vertical = 6.dp),
-            thickness = 1.dp,
-            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-        )
-    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+            .height(1.dp)
+            .background(MiuixTheme.colorScheme.dividerLine)
+    )
 }
 
 @Composable
 fun CopilotTableComposable(
     table: CopilotContentBlock.TableBlock,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     val scrollState = rememberScrollState()
 
-    val borderColor = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.dividerLine
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-    }
+    val borderColor = MiuixTheme.colorScheme.dividerLine
 
-    val headerBg = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    }
+    val headerBg = MiuixTheme.colorScheme.surfaceContainerHigh
 
-    val alternateBg = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.5f)
-    }
+    val alternateBg = MiuixTheme.colorScheme.surfaceContainer.copy(alpha = 0.5f)
 
-    val textColor = if (themeStyle == AppThemeStyle.MIUIX) {
-        MiuixTheme.colorScheme.onSurface
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
+    val textColor = MiuixTheme.colorScheme.onSurface
 
     val colCount = maxOf(table.headers.size, table.rows.maxOfOrNull { it.size } ?: 0)
     val colWidths = remember(table) {
@@ -674,11 +504,7 @@ fun CopilotTableComposable(
                     ) {
                         Text(
                             text = formatInlineText(header),
-                            style = if (themeStyle == AppThemeStyle.MIUIX) {
-                                MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold)
-                            } else {
-                                MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                            },
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
                             color = textColor
                         )
                     }
@@ -709,11 +535,7 @@ fun CopilotTableComposable(
                         ) {
                             Text(
                                 text = formatInlineText(cellContent),
-                                style = if (themeStyle == AppThemeStyle.MIUIX) {
-                                    MiuixTheme.textStyles.footnote2
-                                } else {
-                                    MaterialTheme.typography.bodySmall
-                                },
+                                style = MiuixTheme.textStyles.footnote2,
                                 color = textColor,
                                 lineHeight = 16.sp
                             )
@@ -1116,158 +938,83 @@ private fun formatInlineText(content: String): AnnotatedString {
 @Composable
 fun CopilotSourcesAccordion(
     sources: List<CopilotSource>,
-    themeStyle: AppThemeStyle,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        Column(
-            modifier = modifier
-                .fillMaxWidth()
-                .squircleSurface(
-                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                    cornerRadius = 10.dp
-                )
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = { expanded = !expanded }
-                )
-                .padding(8.dp)
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .squircleSurface(
+                color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                cornerRadius = 10.dp
+            )
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = { expanded = !expanded }
+            )
+            .padding(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Source,
-                        contentDescription = null,
-                        tint = MiuixTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = stringResource(Res.string.copilot_sources_canvas_format, sources.size),
-                        style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
-                        color = MiuixTheme.colorScheme.primary
-                    )
-                }
                 Icon(
-                    imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                    imageVector = Icons.Default.Source,
                     contentDescription = null,
-                    tint = MiuixTheme.colorScheme.onSurfaceSecondary,
-                    modifier = Modifier.size(16.dp)
+                    tint = MiuixTheme.colorScheme.primary,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = stringResource(Res.string.copilot_sources_canvas_format, sources.size),
+                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                    color = MiuixTheme.colorScheme.primary
                 )
             }
-
-            AnimatedVisibility(
-                visible = expanded,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically()
-            ) {
-                Column(
-                    modifier = Modifier.padding(top = 6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                ) {
-                    sources.forEach { source ->
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceVariant,
-                                    cornerRadius = 6.dp
-                                )
-                                .padding(horizontal = 8.dp, vertical = 5.dp)
-                        ) {
-                            Column {
-                                Text(
-                                    text = source.title,
-                                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
-                                    color = MiuixTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = source.detail,
-                                    style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp),
-                                    color = MiuixTheme.colorScheme.onSurfaceSecondary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+            Icon(
+                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                contentDescription = null,
+                tint = MiuixTheme.colorScheme.onSurfaceSecondary,
+                modifier = Modifier.size(16.dp)
+            )
         }
-    } else {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.8f),
-            modifier = modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(8.dp))
-                .clickable { expanded = !expanded }
-        ) {
-            Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Source,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = stringResource(Res.string.copilot_sources_consulted_format, sources.size),
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Icon(
-                        imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
 
-                AnimatedVisibility(
-                    visible = expanded,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically()
-                ) {
-                    Column(
-                        modifier = Modifier.padding(top = 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+        AnimatedVisibility(
+            visible = expanded,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically()
+        ) {
+            Column(
+                modifier = Modifier.padding(top = 6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                sources.forEach { source ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .squircleSurface(
+                                color = MiuixTheme.colorScheme.surfaceVariant,
+                                cornerRadius = 6.dp
+                            )
+                            .padding(horizontal = 8.dp, vertical = 5.dp)
                     ) {
-                        sources.forEach { source ->
-                            Surface(
-                                shape = RoundedCornerShape(6.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainer,
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(6.dp)) {
-                                    Text(
-                                        text = source.title,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                                        color = MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = source.detail,
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
+                        Column {
+                            Text(
+                                text = source.title,
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
+                                color = MiuixTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = source.detail,
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp),
+                                color = MiuixTheme.colorScheme.onSurfaceSecondary
+                            )
                         }
                     }
                 }

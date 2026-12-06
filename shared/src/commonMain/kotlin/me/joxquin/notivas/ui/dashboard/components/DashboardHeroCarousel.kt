@@ -55,7 +55,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.*
@@ -79,11 +78,9 @@ fun DashboardHeroCarousel(
     firstUnconfiguredCourse: Course?,
     onCheckPerformance: () -> Unit,
     onConfigureFormulas: (Course?) -> Unit,
-    themeStyle: AppThemeStyle,
     weeklyDayBlocks: List<DayBlockInfo> = emptyList(),
     modifier: Modifier = Modifier
 ) {
-    val isMiuix = themeStyle == AppThemeStyle.MIUIX
     val totalPages = 2
     val pagerState = rememberPagerState(
         initialPage = 0
@@ -98,7 +95,7 @@ fun DashboardHeroCarousel(
         if (validScores.isNotEmpty()) validScores.average() else null
     }
 
-    val containerColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainer else MaterialTheme.colorScheme.surfaceContainerLow
+    val containerColor = MiuixTheme.colorScheme.surfaceContainer
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -116,7 +113,6 @@ fun DashboardHeroCarousel(
                             overallAverage = overallAverage,
                             weeklyDayBlocks = weeklyDayBlocks,
                             onCheckPerformance = onCheckPerformance,
-                            isMiuix = isMiuix
                         )
                     }
                     else -> {
@@ -124,31 +120,18 @@ fun DashboardHeroCarousel(
                             unconfiguredCount = unconfiguredCount,
                             firstUnconfiguredCourse = firstUnconfiguredCourse,
                             onConfigureFormulas = onConfigureFormulas,
-                            isMiuix = isMiuix
                         )
                     }
                 }
             }
 
-            if (isMiuix) {
-                MiuixCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = MiuixCardDefaults.defaultColors(color = containerColor),
-                    insideMargin = PaddingValues(16.dp),
-                    pressFeedbackType = PressFeedbackType.None
-                ) {
-                    content()
-                }
-            } else {
-                Card(
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = containerColor),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Box(modifier = Modifier.padding(16.dp)) {
-                        content()
-                    }
-                }
+            MiuixCard(
+                modifier = Modifier.fillMaxWidth(),
+                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                insideMargin = PaddingValues(16.dp),
+                pressFeedbackType = PressFeedbackType.None
+            ) {
+                content()
             }
         }
 
@@ -167,8 +150,8 @@ fun DashboardHeroCarousel(
                 )
                 val dotColor by animateColorAsState(
                     targetValue = when {
-                        isSelected -> if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-                        else -> if (isMiuix) MiuixTheme.colorScheme.dividerLine else MaterialTheme.colorScheme.surfaceContainerHighest
+                        isSelected -> MiuixTheme.colorScheme.primary
+                        else -> MiuixTheme.colorScheme.dividerLine
                     },
                     animationSpec = tween(durationMillis = 200),
                     label = "dotColor"
@@ -200,13 +183,12 @@ private fun PerformanceSlideContent(
     overallAverage: Double?,
     weeklyDayBlocks: List<DayBlockInfo>,
     onCheckPerformance: () -> Unit,
-    isMiuix: Boolean
 ) {
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val primaryContainer = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.primaryContainer
-    val outlineColor = if (isMiuix) MiuixTheme.colorScheme.outline else MaterialTheme.colorScheme.outline
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val primaryContainer = MiuixTheme.colorScheme.surfaceContainerHigh
+    val outlineColor = MiuixTheme.colorScheme.outline
 
     Column(
         modifier = Modifier
@@ -308,40 +290,16 @@ private fun PerformanceSlideContent(
                 primaryColor = primaryColor,
                 onVariantColor = onVariantColor,
                 outlineColor = outlineColor,
-                isMiuix = isMiuix
             )
         }
 
         // Botón de Acción a Pantalla Completa
-        if (isMiuix) {
-            TextButton(
-                text = stringResource(Res.string.dashboard_check_now),
-                onClick = onCheckPerformance,
-                modifier = Modifier.fillMaxWidth(),
-                colors = MiuixButtonDefaults.textButtonColorsPrimary()
-            )
-        } else {
-            Button(
-                onClick = onCheckPerformance,
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryColor,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(Res.string.dashboard_check_now),
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
+        TextButton(
+            text = stringResource(Res.string.dashboard_check_now),
+            onClick = onCheckPerformance,
+            modifier = Modifier.fillMaxWidth(),
+            colors = MiuixButtonDefaults.textButtonColorsPrimary()
+        )
     }
 }
 
@@ -351,13 +309,12 @@ private fun PerformanceDayBlocksRow(
     primaryColor: Color,
     onVariantColor: Color,
     outlineColor: Color,
-    isMiuix: Boolean
 ) {
     val dynamicColorEnabled by AppModule.preferencesManager.dynamicColorEnabled.collectAsState(initial = true)
-    val successColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary
+    val successColor = MiuixTheme.colorScheme.primary
     val completedColor = if (dynamicColorEnabled) primaryColor else successColor
-    val overdueColor = if (isMiuix) MiuixTheme.colorScheme.error else MaterialTheme.colorScheme.error
-    val pendingColor = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerHighest
+    val overdueColor = MiuixTheme.colorScheme.error
+    val pendingColor = MiuixTheme.colorScheme.surfaceContainerHigh
 
     val blocks = remember(weeklyDayBlocks) {
         if (weeklyDayBlocks.isNotEmpty()) weeklyDayBlocks
@@ -425,12 +382,11 @@ private fun FormulasSlideContent(
     unconfiguredCount: Int,
     firstUnconfiguredCourse: Course?,
     onConfigureFormulas: (Course?) -> Unit,
-    isMiuix: Boolean
 ) {
-    val onSurfaceColor = if (isMiuix) MiuixTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface
-    val onVariantColor = if (isMiuix) MiuixTheme.colorScheme.onSurfaceVariantSummary else MaterialTheme.colorScheme.onSurfaceVariant
-    val primaryColor = if (isMiuix) MiuixTheme.colorScheme.primary else MaterialTheme.colorScheme.primary
-    val primaryContainer = if (isMiuix) MiuixTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.primaryContainer
+    val onSurfaceColor = MiuixTheme.colorScheme.onSurface
+    val onVariantColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+    val primaryColor = MiuixTheme.colorScheme.primary
+    val primaryContainer = MiuixTheme.colorScheme.surfaceContainerHigh
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -521,34 +477,11 @@ private fun FormulasSlideContent(
         }
 
         // Botón de Configuración
-        if (isMiuix) {
-            TextButton(
-                text = stringResource(Res.string.unconfigured_banner_btn),
-                onClick = { onConfigureFormulas(firstUnconfiguredCourse) },
-                modifier = Modifier.fillMaxWidth(),
-                colors = MiuixButtonDefaults.textButtonColorsPrimary()
-            )
-        } else {
-            Button(
-                onClick = { onConfigureFormulas(firstUnconfiguredCourse) },
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = primaryColor,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Text(
-                    text = stringResource(Res.string.unconfigured_banner_btn),
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp)
-                )
-            }
-        }
+        TextButton(
+            text = stringResource(Res.string.unconfigured_banner_btn),
+            onClick = { onConfigureFormulas(firstUnconfiguredCourse) },
+            modifier = Modifier.fillMaxWidth(),
+            colors = MiuixButtonDefaults.textButtonColorsPrimary()
+        )
     }
 }

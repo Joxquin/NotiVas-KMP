@@ -49,7 +49,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
-import me.joxquin.notivas.data.local.AppThemeStyle
 import me.joxquin.notivas.data.model.Course
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
@@ -76,7 +75,6 @@ fun NotasHeaderSection(
     courses: List<Course>,
     selectedCourse: Course?,
     onCourseSelect: (Course) -> Unit,
-    themeStyle: AppThemeStyle = AppThemeStyle.MATERIAL,
     backdrop: Backdrop? = null,
     modifier: Modifier = Modifier
 ) {
@@ -86,207 +84,103 @@ fun NotasHeaderSection(
         label = "arrowRotation"
     )
 
-    if (themeStyle == AppThemeStyle.MIUIX) {
-        val windowInfo = LocalWindowInfo.current
-        val density = LocalDensity.current
-        val adaptiveMaxWidth = remember(windowInfo.containerSize.width, density) {
-            with(density) {
-                val widthDp = windowInfo.containerSize.width.toDp()
-                (widthDp - 32.dp).coerceIn(288.dp, 400.dp)
-            }
+    val windowInfo = LocalWindowInfo.current
+    val density = LocalDensity.current
+    val adaptiveMaxWidth = remember(windowInfo.containerSize.width, density) {
+        with(density) {
+            val widthDp = windowInfo.containerSize.width.toDp()
+            (widthDp - 32.dp).coerceIn(288.dp, 400.dp)
         }
-        val anchor = rememberGlassPopupAnchor()
-        var rowBounds by remember { mutableStateOf(Rect.Zero) }
-        val mounted = remember { mutableStateOf(false) }
-        val actualEnabled = courses.isNotEmpty()
-        val hapticFeedback = LocalHapticFeedback.current
-        val actionColor = if (actualEnabled) {
-            MiuixTheme.colorScheme.onSurfaceVariantActions
-        } else {
-            MiuixTheme.colorScheme.disabledOnSecondaryVariant
-        }
-
-        LaunchedEffect(expanded) {
-            if (expanded) {
-                mounted.value = true
-            } else if (mounted.value) {
-                delay(350)
-                mounted.value = false
-            }
-        }
-
-        Card(
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
-        ) {
-            BasicComponent(
-                title = selectedCourse?.courseCode ?: stringResource(Res.string.notas_course_default),
-                titleColor = BasicComponentDefaults.titleColor(color = MiuixTheme.colorScheme.primary),
-                summary = selectedCourse?.name ?: stringResource(Res.string.notas_select_course),
-                modifier = Modifier
-                    .glassPopupAnchorRow(anchor)
-                    .onGloballyPositioned {
-                        rowBounds = it.boundsInWindow()
-                    },
-                onClick = {
-                    expanded = !expanded
-                    if (expanded) {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
-                    }
-                },
-                role = Role.DropdownList,
-                holdDownState = mounted.value,
-                enabled = actualEnabled,
-                endActions = {
-                    Row(
-                        modifier = Modifier.glassPopupAnchorValue(anchor),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        DropdownArrowEndAction(actionColor = actionColor)
-                    }
-                }
-            )
-        }
-
-        if (mounted.value) {
-            PopupLayout(
-                visible = mounted,
-                enableWindowDim = false,
-                enableBackHandler = false,
-                enterTransition = EnterTransition.None,
-                exitTransition = ExitTransition.None,
-                renderInRootScaffold = true,
-            ) {
-                val show = expanded && actualEnabled
-                Box(modifier = Modifier.fillMaxSize()) {
-                    GlassDropdownPopup(
-                        show = show,
-                        onDismissRequest = { expanded = false },
-                        anchorBounds = rowBounds,
-                        anchor = anchor,
-                        backdrop = backdrop,
-                        sizing = GlassPopupSizing(
-                            minWidth = 260.dp,
-                            maxWidth = adaptiveMaxWidth
-                        ),
-                    ) {
-                        courses.forEach { course ->
-                            val isSelected = course.id == selectedCourse?.id
-                            GlassPopupItem(
-                                text = course.name,
-                                summary = course.courseCode,
-                                selected = isSelected,
-                                onClick = {
-                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
-                                    expanded = false
-                                    onCourseSelect(course)
-                                }
-                            )
-                        }
-                    }
-                }
-            }
-        }
+    }
+    val anchor = rememberGlassPopupAnchor()
+    var rowBounds by remember { mutableStateOf(Rect.Zero) }
+    val mounted = remember { mutableStateOf(false) }
+    val actualEnabled = courses.isNotEmpty()
+    val hapticFeedback = LocalHapticFeedback.current
+    val actionColor = if (actualEnabled) {
+        MiuixTheme.colorScheme.onSurfaceVariantActions
     } else {
-        ElevatedCard(
-            modifier = modifier
-                .fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-                    .animateContentSize()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { expanded = !expanded }
-                        .padding(vertical = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = selectedCourse?.courseCode ?: "CURSO",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            text = selectedCourse?.name ?: "Selecciona un curso",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                    Icon(
-                        imageVector = Icons.Default.ArrowDropDown,
-                        contentDescription = stringResource(Res.string.cd_expand),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .graphicsLayer { rotationZ = arrowRotation }
-                    )
-                }
+        MiuixTheme.colorScheme.disabledOnSecondaryVariant
+    }
 
-                AnimatedVisibility(visible = expanded) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        courses.forEach { course ->
-                            val isSelected = course.id == selectedCourse?.id
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onCourseSelect(course)
-                                        expanded = false
-                                    }
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = course.name,
-                                            style = MaterialTheme.typography.bodyMedium.copy(
-                                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                            ),
-                                            color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                        course.courseCode?.let { code ->
-                                            Text(
-                                                text = code,
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
-                                            )
-                                        }
-                                    }
-                                    if (isSelected) {
-                                        Icon(
-                                            imageVector = Icons.Default.CheckCircle,
-                                            contentDescription = stringResource(Res.string.selected),
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                }
+    LaunchedEffect(expanded) {
+        if (expanded) {
+            mounted.value = true
+        } else if (mounted.value) {
+            delay(350)
+            mounted.value = false
+        }
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+    ) {
+        BasicComponent(
+            title = selectedCourse?.courseCode ?: stringResource(Res.string.notas_course_default),
+            titleColor = BasicComponentDefaults.titleColor(color = MiuixTheme.colorScheme.primary),
+            summary = selectedCourse?.name ?: stringResource(Res.string.notas_select_course),
+            modifier = Modifier
+                .glassPopupAnchorRow(anchor)
+                .onGloballyPositioned {
+                    rowBounds = it.boundsInWindow()
+                },
+            onClick = {
+                expanded = !expanded
+                if (expanded) {
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.ContextClick)
+                }
+            },
+            role = Role.DropdownList,
+            holdDownState = mounted.value,
+            enabled = actualEnabled,
+            endActions = {
+                Row(
+                    modifier = Modifier.glassPopupAnchorValue(anchor),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    DropdownArrowEndAction(actionColor = actionColor)
+                }
+            }
+        )
+    }
+
+    if (mounted.value) {
+        PopupLayout(
+            visible = mounted,
+            enableWindowDim = false,
+            enableBackHandler = false,
+            enterTransition = EnterTransition.None,
+            exitTransition = ExitTransition.None,
+            renderInRootScaffold = true,
+        ) {
+            val show = expanded && actualEnabled
+            Box(modifier = Modifier.fillMaxSize()) {
+                GlassDropdownPopup(
+                    show = show,
+                    onDismissRequest = { expanded = false },
+                    anchorBounds = rowBounds,
+                    anchor = anchor,
+                    backdrop = backdrop,
+                    sizing = GlassPopupSizing(
+                        minWidth = 260.dp,
+                        maxWidth = adaptiveMaxWidth
+                    ),
+                ) {
+                    courses.forEach { course ->
+                        val isSelected = course.id == selectedCourse?.id
+                        GlassPopupItem(
+                            text = course.name,
+                            summary = course.courseCode,
+                            selected = isSelected,
+                            onClick = {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.Confirm)
+                                expanded = false
+                                onCourseSelect(course)
                             }
-                        }
+                        )
                     }
                 }
             }

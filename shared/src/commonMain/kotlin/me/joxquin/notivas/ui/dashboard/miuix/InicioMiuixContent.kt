@@ -326,7 +326,7 @@ fun InicioMiuixContent(
                                 Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                     SessionExpiredBanner(
                                         onReconnect = { viewModel.openQuickRelogin() },
-                                        themeStyle = me.joxquin.notivas.data.local.AppThemeStyle.MIUIX
+
                                     )
                                 }
                             }
@@ -336,7 +336,7 @@ fun InicioMiuixContent(
                                     Box(modifier = Modifier.padding(horizontal = 16.dp)) {
                                         SessionExpiredBanner(
                                             onReconnect = { viewModel.openQuickRelogin() },
-                                            themeStyle = me.joxquin.notivas.data.local.AppThemeStyle.MIUIX,
+
                                             title = stringResource(Res.string.token_expiring_banner_title),
                                             description = stringResource(Res.string.token_expiring_banner_desc, formatTokenExpiryDate(expiresAt))
                                         )
@@ -366,7 +366,7 @@ fun InicioMiuixContent(
                                             onNavigateToCourseProgreso(courses.first())
                                         }
                                     },
-                                    themeStyle = me.joxquin.notivas.data.local.AppThemeStyle.MIUIX
+
                                 )
                             }
                         }
@@ -383,7 +383,7 @@ fun InicioMiuixContent(
                                     tasks = if (todayTasks.isNotEmpty()) todayTasks else urgentAssignments.take(3),
                                     onSeeAll = onNavigateToSchedule,
                                     onTaskClick = { selectedAssignmentForSubmenu = it },
-                                    themeStyle = me.joxquin.notivas.data.local.AppThemeStyle.MIUIX,
+
                                     sectionTitle = if (todayTasks.isNotEmpty()) null else if (urgentAssignments.isNotEmpty()) "Próximas entregas" else null
                                 )
                             }
@@ -462,7 +462,7 @@ fun InicioMiuixContent(
         // Submenú Rápido de Opciones y Gestión de Tarea (GlassBottomSheet)
         me.joxquin.notivas.ui.dashboard.components.AssignmentQuickSubmenuSheet(
             assignmentUi = selectedAssignmentForSubmenu,
-            themeStyle = me.joxquin.notivas.data.local.AppThemeStyle.MIUIX,
+
             backdrop = backdrop,
             onDismissRequest = { selectedAssignmentForSubmenu = null },
             onOpenDraftScreen = { assignment ->
@@ -481,7 +481,7 @@ fun InicioMiuixContent(
             onSuccess = { cookies, csrfToken ->
                 viewModel.onReloginSuccess(cookies, csrfToken)
             },
-            themeStyle = me.joxquin.notivas.data.local.AppThemeStyle.MIUIX,
+
             backdrop = backdrop,
             show = showQuickRelogin
         )
