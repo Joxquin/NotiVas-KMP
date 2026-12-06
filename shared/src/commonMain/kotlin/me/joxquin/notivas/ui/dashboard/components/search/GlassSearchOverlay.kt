@@ -30,6 +30,7 @@ import me.joxquin.notivas.data.model.CourseMaterialSearchItem
 import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.dashboard_search_hint
 import me.joxquin.notivas.ui.components.miuix.LocalAppPageInsets
+import me.joxquin.notivas.ui.components.miuix.LocalMiuixBlurEnabled
 import me.joxquin.notivas.ui.components.miuix.TopLayer
 import me.joxquin.notivas.ui.components.miuix.appPageHorizontalInsets
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
@@ -91,6 +92,7 @@ fun GlassSearchOverlay(
             },
             scrollMaterialThreshold = GlassSearchOverlayDefaults.VerticalPadding + 6.dp,
             modifier = modifier,
+            blurEnabled = LocalMiuixBlurEnabled.current,
             horizontalInsetsModifier = Modifier.appPageHorizontalInsets(),
             label = hintText,
             scrollOffset = {

@@ -52,6 +52,7 @@ fun App() {
     )
 
     val isDynamicColorEnabled by preferencesManager.dynamicColorEnabled.collectAsState(initial = true)
+    val isBlurEnabled by preferencesManager.blurEnabled.collectAsState(initial = true)
     val appLanguage by preferencesManager.appLanguage.collectAsState(
         initial = preferencesManager.getAppLanguage()
     )
@@ -72,7 +73,8 @@ fun App() {
 
     ProvideAppLocale(language = appLanguage) {
         AppTheme(
-            dynamicColor = isDynamicColorEnabled
+            dynamicColor = isDynamicColorEnabled,
+            blurEnabled = isBlurEnabled
         ) {
             CompositionLocalProvider(
                 LocalSplashLogoTarget provides { bounds ->

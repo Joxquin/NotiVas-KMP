@@ -70,6 +70,7 @@ import me.joxquin.notivas.ui.components.UpdateDialog
 import me.joxquin.notivas.ui.components.BackHandler
 import me.joxquin.notivas.ui.components.miuix.FloatingNavigationBar
 import me.joxquin.notivas.ui.components.miuix.LocalAppPageInsets
+import me.joxquin.notivas.ui.components.miuix.LocalMiuixBlurEnabled
 import me.joxquin.notivas.ui.components.miuix.LocalTopLayer
 import me.joxquin.notivas.ui.components.miuix.TopLayerHost
 import me.joxquin.notivas.ui.components.miuix.TopLayerState
@@ -297,9 +298,14 @@ fun MainAppShell(
     val copilotListState = androidx.compose.foundation.lazy.rememberLazyListState()
 
     val surfaceColor = MiuixTheme.colorScheme.surface
-    val contentBackdrop = rememberLayerBackdrop {
-        drawRect(surfaceColor)
-        drawContent()
+    val blurEnabled = LocalMiuixBlurEnabled.current
+    val contentBackdrop = if (blurEnabled) {
+        rememberLayerBackdrop {
+            drawRect(surfaceColor)
+            drawContent()
+        }
+    } else {
+        null
     }
     var showingNotasDetail by remember { mutableStateOf(false) }
     var showingForosDetail by remember { mutableStateOf(false) }
@@ -474,7 +480,7 @@ fun MainAppShell(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .layerBackdrop(contentBackdrop)
+                            .then(if (contentBackdrop != null) Modifier.layerBackdrop(contentBackdrop) else Modifier)
                     ) {
                         val flingBehavior = PagerDefaults.flingBehavior(
                             state = mainPagerState.pagerState,
@@ -678,6 +684,7 @@ fun MainAppShell(
                                     }
                                 },
                                 backdrop = contentBackdrop,
+                                isBlurActive = blurEnabled,
                                 onSearchClick = {
                                     dashboardViewModel.setSearchExpanded(true)
                                 },
@@ -1007,6 +1014,8 @@ fun MainAppShell(
                 me.joxquin.notivas.ui.ajustes.subscreens.AjustesAppearanceScreen(
                     dynamicColorEnabled = uiState.dynamicColorEnabled,
                     onDynamicColorChange = { profileViewModel.setDynamicColorEnabled(it) },
+                    blurEnabled = uiState.blurEnabled,
+                    onBlurEnabledChange = { profileViewModel.setBlurEnabled(it) },
                     appLanguage = uiState.appLanguage,
                     onLanguageChange = { profileViewModel.setAppLanguage(it) },
                     onBack = { handleMiuixBack() }

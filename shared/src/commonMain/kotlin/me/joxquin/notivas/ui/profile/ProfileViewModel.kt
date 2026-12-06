@@ -44,6 +44,7 @@ data class ProfileUiState(
     val isVerifyingToken: Boolean = false,
     val lastSyncAgoText: String = "hace 5 min",
     val dynamicColorEnabled: Boolean = true,
+    val blurEnabled: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val googleDriveConnected: Boolean = false,
     val googleDriveEmail: String? = null,
@@ -146,6 +147,7 @@ class ProfileViewModel(
         _isLoadingBalance,
         _isVerifyingToken,
         preferencesManager.dynamicColorEnabled,
+        preferencesManager.blurEnabled,
         preferencesManager.authMode,
         preferencesManager.appLanguage,
         preferencesManager.googleDriveConnected,
@@ -187,17 +189,18 @@ class ProfileViewModel(
             isLoadingBalance = args[19] as Boolean,
             isVerifyingToken = args[20] as Boolean,
             dynamicColorEnabled = args[21] as Boolean,
-            authMode = args[22] as AuthMode,
-            appLanguage = args[23] as AppLanguage,
-            googleDriveConnected = args[24] as Boolean,
-            googleDriveEmail = args[25] as String?,
-            googleDriveLastSyncTimestamp = args[26] as Long,
-            googleDriveCacheSize = args[27] as String,
-            currentToken = args[28] as String?,
-            autoRenewToken = args[29] as Boolean,
-            tokenExpiresAt = args[30] as Long,
-            isGeneratingToken = args[31] as Boolean,
-            isUpdatingToken = args[32] as Boolean
+            blurEnabled = args[22] as Boolean,
+            authMode = args[23] as AuthMode,
+            appLanguage = args[24] as AppLanguage,
+            googleDriveConnected = args[25] as Boolean,
+            googleDriveEmail = args[26] as String?,
+            googleDriveLastSyncTimestamp = args[27] as Long,
+            googleDriveCacheSize = args[28] as String,
+            currentToken = args[29] as String?,
+            autoRenewToken = args[30] as Boolean,
+            tokenExpiresAt = args[31] as Long,
+            isGeneratingToken = args[32] as Boolean,
+            isUpdatingToken = args[33] as Boolean
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ProfileUiState())
 
@@ -262,6 +265,10 @@ class ProfileViewModel(
 
     fun setDynamicColorEnabled(enabled: Boolean) {
         viewModelScope.launch { preferencesManager.setDynamicColorEnabled(enabled) }
+    }
+
+    fun setBlurEnabled(enabled: Boolean) {
+        viewModelScope.launch { preferencesManager.setBlurEnabled(enabled) }
     }
 
     fun setNotif24h(enabled: Boolean) {

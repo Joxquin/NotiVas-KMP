@@ -45,6 +45,8 @@ import me.joxquin.notivas.shared.resources.*
 fun AjustesAppearanceScreen(
     dynamicColorEnabled: Boolean,
     onDynamicColorChange: (Boolean) -> Unit,
+    blurEnabled: Boolean,
+    onBlurEnabledChange: (Boolean) -> Unit,
     appLanguage: AppLanguage,
     onLanguageChange: (AppLanguage) -> Unit,
     onBack: () -> Unit,
@@ -96,7 +98,9 @@ fun AjustesAppearanceScreen(
                 item {
                     ThemeAppearanceSettingsSection(
                         dynamicColorEnabled = dynamicColorEnabled,
-                        onDynamicColorChange = onDynamicColorChange
+                        onDynamicColorChange = onDynamicColorChange,
+                        blurEnabled = blurEnabled,
+                        onBlurEnabledChange = onBlurEnabledChange
                     )
                 }
                 item {

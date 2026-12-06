@@ -88,6 +88,9 @@
     <string name="settings_theme_section_title">VISUAL SYSTEM AND THEMES</string>
     <string name="dynamic_color_title">Dynamic color (Monet)</string>
     <string name="dynamic_color_summary_on">Adaptive palette from wallpaper</string>
+    <string name="blur_effect_title">Background blur</string>
+    <string name="blur_effect_summary_on">Glass surfaces blur the content behind them</string>
+    <string name="blur_effect_summary_off">Solid glass surfaces without blur</string>
 
     <!-- Notifications -->
     <string name="settings_notif_section_title">NOTIFICATIONS &amp; REMINDERS</string>

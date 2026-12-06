@@ -34,6 +34,7 @@ data class PersistentPreferencesSnapshot(
     val copilotEnabled: Boolean = true,
     val totalCopilotTokens: Long = 0L,
     val dynamicColorEnabled: Boolean = true,
+    val blurEnabled: Boolean = true,
     val appLanguage: AppLanguage = AppLanguage.SYSTEM,
     val unconfiguredCoursesBannerDismissedUntil: Long = 0L,
     val authMode: me.joxquin.notivas.data.model.AuthMode = me.joxquin.notivas.data.model.AuthMode.COOKIE_SESSION,

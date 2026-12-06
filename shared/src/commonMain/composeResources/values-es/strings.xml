@@ -88,6 +88,9 @@
     <string name="settings_theme_section_title">SISTEMA VISUAL Y TEMAS</string>
     <string name="dynamic_color_title">Color dinámico (Monet)</string>
     <string name="dynamic_color_summary_on">Extraer paleta del fondo de pantalla</string>
+    <string name="blur_effect_title">Desenfoque de fondo</string>
+    <string name="blur_effect_summary_on">Las superficies glass difuminan el contenido de detrás</string>
+    <string name="blur_effect_summary_off">Superficies glass sólidas sin desenfoque</string>
 
     <!-- Notifications -->
     <string name="settings_notif_section_title">NOTIFICACIONES Y RECORDATORIOS</string>
