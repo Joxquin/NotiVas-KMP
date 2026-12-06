@@ -23,7 +23,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -85,6 +84,8 @@ import me.joxquin.notivas.util.SelectedDocument
 import me.joxquin.notivas.util.fileDropTarget
 import me.joxquin.notivas.util.rememberDocumentPicker
 import org.jetbrains.compose.resources.stringResource
+import top.yukonga.miuix.kmp.basic.TabRowDefaults
+import top.yukonga.miuix.kmp.basic.TabRowWithContour
 import top.yukonga.miuix.kmp.basic.Text as MiuixText
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.squircle.squircleBorder
@@ -895,132 +896,36 @@ fun AssignmentSubmissionCard(
                 exit = fadeOut() + shrinkVertically()
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    // Selector de pestañas unificado: [ Archivo local ] [ Borrador Drive ] [ Texto ]
+                    // Selector de pestañas nativo de Miuix: [ Archivo local ] [ Borrador Drive ] [ Texto ]
                     if (availableTabs.size > 1) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .squircleSurface(
-                                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                    cornerRadius = 12.dp
-                                )
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            if (supportsUpload) {
-                                // Pestaña 1: Archivo local
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .squircleSurface(
-                                            color = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 10.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            selectedTab = SubmissionTab.UPLOAD
-                                        }
-                                        .padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.AttachFile,
-                                            contentDescription = null,
-                                            tint = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_tab_upload),
-                                            fontSize = 12.sp,
-                                            fontWeight = if (selectedTab == SubmissionTab.UPLOAD) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selectedTab == SubmissionTab.UPLOAD) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (isDriveConnected) {
-                                // Pestaña 2: Borrador Drive
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .squircleSurface(
-                                            color = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 10.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            selectedTab = SubmissionTab.DRIVE
-                                        }
-                                        .padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.CloudSync,
-                                            contentDescription = null,
-                                            tint = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_tab_drive),
-                                            fontSize = 12.sp,
-                                            fontWeight = if (selectedTab == SubmissionTab.DRIVE) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selectedTab == SubmissionTab.DRIVE) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
-                            }
-
-                            if (supportsText) {
-                                // Pestaña 3: Texto (si aplica)
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .squircleSurface(
-                                            color = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.surfaceContainer else MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 10.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            selectedTab = SubmissionTab.TEXT
-                                        }
-                                        .padding(vertical = 8.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.EditNote,
-                                            contentDescription = null,
-                                            tint = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            modifier = Modifier.size(15.dp)
-                                        )
-                                        MiuixText(
-                                            text = stringResource(Res.string.assignment_submission_tab_text),
-                                            fontSize = 12.sp,
-                                            fontWeight = if (selectedTab == SubmissionTab.TEXT) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selectedTab == SubmissionTab.TEXT) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
-                                    }
-                                }
+                        val tabLabels = availableTabs.map { tab ->
+                            when (tab) {
+                                SubmissionTab.UPLOAD -> stringResource(Res.string.assignment_submission_tab_upload)
+                                SubmissionTab.DRIVE -> stringResource(Res.string.assignment_submission_tab_drive)
+                                SubmissionTab.TEXT -> stringResource(Res.string.assignment_submission_tab_text)
                             }
                         }
+                        TabRowWithContour(
+                            tabs = tabLabels,
+                            selectedTabIndex = availableTabs.indexOf(selectedTab).coerceAtLeast(0),
+                            onTabSelected = { index ->
+                                availableTabs.getOrNull(index)?.let { tab ->
+                                    if (tab != selectedTab) {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        selectedTab = tab
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = TabRowDefaults.tabRowColors(
+                                backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                                selectedBackgroundColor = MiuixTheme.colorScheme.surfaceContainer,
+                                selectedContentColor = MiuixTheme.colorScheme.onSurface
+                            ),
+                            height = 42.dp,
+                            cornerRadius = 10.dp
+                        )
                     }
 
             // CONTENIDO SEGÚN LA PESTAÑA ACTIVA
