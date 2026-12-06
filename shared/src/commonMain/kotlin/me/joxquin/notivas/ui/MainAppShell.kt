@@ -2,9 +2,7 @@ package me.joxquin.notivas.ui
 
 import androidx.compose.animation.CapturedAnimatedVisibility
 import androidx.compose.animation.core.EaseInOut
-import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animate
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -110,6 +108,7 @@ import top.yukonga.miuix.kmp.utils.PagerGestureNestedScrollConnection
 import top.yukonga.miuix.kmp.utils.PagerInterceptionMode
 import top.yukonga.miuix.kmp.utils.PagerNavigationSpringSpec
 import top.yukonga.miuix.kmp.utils.pagerGestureOverride
+import top.yukonga.miuix.kmp.utils.springAnimateToPage
 import me.joxquin.notivas.ui.components.miuix.MiuixPersistentNavigationRail
 import me.joxquin.notivas.ui.navigation.NotiVasNavigationRail
 import me.joxquin.notivas.ui.util.LocalIsWideScreen
@@ -137,11 +136,6 @@ import me.joxquin.notivas.data.model.Course
 import me.joxquin.notivas.ui.course.CourseDetailScreen
 import me.joxquin.notivas.ui.course.CourseDetailViewModel
 import me.joxquin.notivas.ui.course.modules.CourseModulesScreen
-private val MiuixPagerSpringSpec: SpringSpec<Float> = spring(
-    stiffness = 322.2f,
-    dampingRatio = 32.31f / (2f * kotlin.math.sqrt(322.2f)),
-    visibilityThreshold = 0.5f,
-)
 
 @Stable
 class MainPagerState(
@@ -156,8 +150,13 @@ class MainPagerState(
 
     private var navJob: Job? = null
 
+    /**
+     * Navega a [targetIndex] con el resorte oficial de Miuix ([springAnimateToPage]):
+     * usa MutatePriority.UserInput para que el scroll de foco no interrumpa el deslizamiento,
+     * actualiza la página destino antes de animar y cierra la mutación en la página final.
+     */
     fun animateToPage(targetIndex: Int) {
-        if (targetIndex == selectedPage && targetIndex == pagerState.currentPage) return
+        if (targetIndex == selectedPage) return
 
         navJob?.cancel()
         selectedPage = targetIndex
@@ -166,18 +165,12 @@ class MainPagerState(
         navJob = coroutineScope.launch {
             val myJob = coroutineContext.job
             try {
-                if (targetIndex in 0 until pagerState.pageCount) {
-                    pagerState.animateScrollToPage(
-                        page = targetIndex,
-                        animationSpec = MiuixPagerSpringSpec,
-                    )
-                }
+                pagerState.springAnimateToPage(targetIndex)
             } finally {
                 if (navJob == myJob) {
                     isNavigating = false
-                    selectedPage = targetIndex
                     if (pagerState.currentPage != targetIndex) {
-                        pagerState.scrollToPage(targetIndex)
+                        selectedPage = pagerState.currentPage
                     }
                 }
             }
