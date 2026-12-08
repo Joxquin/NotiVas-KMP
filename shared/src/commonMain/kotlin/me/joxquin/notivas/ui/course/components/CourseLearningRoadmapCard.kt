@@ -26,10 +26,6 @@ import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -46,9 +42,11 @@ import me.joxquin.notivas.ui.course.CourseModuleUi
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as MiuixLinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator as LinearProgressIndicator
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun CourseLearningRoadmapCard(
@@ -149,7 +147,7 @@ fun CourseLearningRoadmapCard(
                             animationSpec = tween(400)
                         )
 
-                        MiuixLinearProgressIndicator(
+                        LinearProgressIndicator(
                             progress = animatedProgress,
                             modifier = Modifier
                                 .fillMaxWidth()

@@ -53,19 +53,6 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -99,13 +86,14 @@ import me.joxquin.notivas.ui.dashboard.draft.AssignmentPreReviewViewModel
 import me.joxquin.notivas.util.SelectedDocument
 import me.joxquin.notivas.util.rememberDocumentPicker
 import org.jetbrains.compose.resources.stringResource
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
+import top.yukonga.miuix.kmp.basic.Text as Text
+import top.yukonga.miuix.kmp.basic.TextButton as TextButton
 import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.squircle.squircleBorder
@@ -123,8 +111,14 @@ import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import top.yukonga.miuix.kmp.utils.springAnimateToPage
+import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.RadioButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TabRow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssignmentPreReviewSheet(
     show: Boolean,
@@ -463,13 +457,13 @@ private fun PreReviewConfigViewMiuix(
                                     pressFeedbackType = PressFeedbackType.None
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(Res.string.review_mode_quick_title),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = MiuixTheme.colorScheme.onSurface
                                         )
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(Res.string.review_mode_quick_desc),
                                             fontSize = 13.sp,
                                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -511,13 +505,13 @@ private fun PreReviewConfigViewMiuix(
                                     pressFeedbackType = PressFeedbackType.None
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(Res.string.review_mode_exhaustive_title),
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
                                             color = MiuixTheme.colorScheme.onSurface
                                         )
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(Res.string.review_mode_exhaustive_desc),
                                             fontSize = 13.sp,
                                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -656,7 +650,7 @@ private fun PreReviewConfigViewMiuix(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MiuixTextButton(
+                TextButton(
                     text = stringResource(Res.string.review_action_close),
                     onClick = { dismissState?.invoke() ?: onClose() },
                     modifier = Modifier.weight(1f),
@@ -665,7 +659,7 @@ private fun PreReviewConfigViewMiuix(
                         textColor = MiuixTheme.colorScheme.onSurface
                     )
                 )
-                MiuixTextButton(
+                TextButton(
                     text = stringResource(Res.string.review_action_start),
                     onClick = onStartReview,
                     modifier = Modifier.weight(1f),
@@ -703,14 +697,14 @@ private fun ScanningProgressViewMiuix(
             )
         }
 
-        MiuixText(
+        Text(
             text = stringResource(Res.string.review_scanning_title),
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             color = MiuixTheme.colorScheme.onSurface
         )
 
-        MiuixText(
+        Text(
             text = message.ifBlank { stringResource(Res.string.review_step_evaluating) },
             fontSize = 13.sp,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -766,8 +760,7 @@ private fun ProgressStepRowMiuix(
             CircularProgressIndicator(
                 modifier = Modifier.size(14.dp),
                 strokeWidth = 2.dp,
-                color = MiuixTheme.colorScheme.primary
-            )
+                colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.primary))
         } else {
             Box(
                 modifier = Modifier
@@ -777,7 +770,7 @@ private fun ProgressStepRowMiuix(
             )
         }
 
-        MiuixText(
+        Text(
             text = label,
             fontSize = 12.sp,
             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
@@ -856,7 +849,7 @@ private fun ReportResultViewMiuix(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.review_score_estimated),
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -866,7 +859,7 @@ private fun ReportResultViewMiuix(
                         } else {
                             "${report.percentage}%"
                         }
-                        MiuixText(
+                        Text(
                             text = scoreText,
                             fontSize = 24.sp,
                             fontWeight = FontWeight.Bold,
@@ -879,7 +872,7 @@ private fun ReportResultViewMiuix(
                             .squircleSurface(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f), 12.dp)
                             .padding(horizontal = 12.dp, vertical = 6.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = "${report.percentage}%",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
@@ -891,7 +884,7 @@ private fun ReportResultViewMiuix(
 
             // Resumen breve
             if (report.summary.isNotBlank()) {
-                MiuixText(
+                Text(
                     text = report.summary,
                     fontSize = 13.sp,
                     color = MiuixTheme.colorScheme.onSurface,
@@ -948,7 +941,7 @@ private fun ReportResultViewMiuix(
                                 contentPadding = PaddingValues(bottom = 8.dp)
                             ) {
                                 item(key = "raw_markdown") {
-                                    MiuixText(
+                                    Text(
                                         text = report.rawMarkdown.take(800),
                                         fontSize = 12.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1012,7 +1005,7 @@ private fun ReportResultViewMiuix(
                                 }
                             } else {
                                 item(key = "module_empty") {
-                                    MiuixText(
+                                    Text(
                                         text = "El trabajo se encuentra alineado con la temática del curso.",
                                         fontSize = 12.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1038,7 +1031,7 @@ private fun ReportResultViewMiuix(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MiuixTextButton(
+                TextButton(
                     text = stringResource(Res.string.review_action_new_review),
                     onClick = onNewReview,
                     modifier = Modifier.weight(1f),
@@ -1047,7 +1040,7 @@ private fun ReportResultViewMiuix(
                         textColor = MiuixTheme.colorScheme.onSurface
                     )
                 )
-                MiuixTextButton(
+                TextButton(
                     text = stringResource(Res.string.review_action_close),
                     onClick = { dismissState?.invoke() ?: onClose() },
                     modifier = Modifier.weight(1f),
@@ -1075,7 +1068,7 @@ private fun CriterionCardMiuix(criterion: CriterionEvaluation) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MiuixText(
+                Text(
                     text = criterion.title,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
@@ -1087,7 +1080,7 @@ private fun CriterionCardMiuix(criterion: CriterionEvaluation) {
                         .squircleSurface(MiuixTheme.colorScheme.primary.copy(alpha = 0.1f), 8.dp)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    MiuixText(
+                    Text(
                         text = "${criterion.pointsEarned} / ${criterion.maxPoints} pts",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
@@ -1097,7 +1090,7 @@ private fun CriterionCardMiuix(criterion: CriterionEvaluation) {
             }
 
             if (criterion.level.isNotBlank()) {
-                MiuixText(
+                Text(
                     text = criterion.level,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1106,7 +1099,7 @@ private fun CriterionCardMiuix(criterion: CriterionEvaluation) {
             }
 
             if (criterion.feedback.isNotBlank()) {
-                MiuixText(
+                Text(
                     text = criterion.feedback,
                     fontSize = 12.sp,
                     color = MiuixTheme.colorScheme.onSurface
@@ -1137,7 +1130,7 @@ private fun BulletItemMiuix(
                 .padding(top = 2.dp)
                 .size(16.dp)
         )
-        MiuixText(
+        Text(
             text = text,
             fontSize = 12.sp,
             color = MiuixTheme.colorScheme.onSurface,
@@ -1167,7 +1160,7 @@ private fun ErrorResultViewMiuix(
             tint = MiuixTheme.colorScheme.error,
             modifier = Modifier.size(36.dp)
         )
-        MiuixText(
+        Text(
             text = error,
             fontSize = 13.sp,
             color = MiuixTheme.colorScheme.onErrorContainer
@@ -1176,13 +1169,13 @@ private fun ErrorResultViewMiuix(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            MiuixTextButton(
+            TextButton(
                 text = stringResource(Res.string.review_action_reanalyze),
                 onClick = onRetry,
                 modifier = Modifier.weight(1f),
                 colors = ButtonDefaults.textButtonColorsPrimary()
             )
-            MiuixTextButton(
+            TextButton(
                 text = stringResource(Res.string.review_action_close),
                 onClick = { dismissState?.invoke() ?: onClose() },
                 modifier = Modifier.weight(1f),

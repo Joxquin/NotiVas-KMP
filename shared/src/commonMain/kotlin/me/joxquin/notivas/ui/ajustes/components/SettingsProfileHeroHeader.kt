@@ -23,13 +23,6 @@ import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,14 +47,17 @@ import me.joxquin.notivas.shared.resources.student_unlinked
 import me.joxquin.notivas.ui.components.AsyncAvatarImage
 import me.joxquin.notivas.ui.profile.ProfileUiState
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon as Icon
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Surface
 
 @Composable
 fun SettingsProfileHeroHeader(
@@ -179,8 +175,7 @@ private fun MiuixSettingsProfileHeroHeader(
                     CircularProgressIndicator(
                         modifier = Modifier.size(12.dp),
                         strokeWidth = 2.dp,
-                        color = MiuixTheme.colorScheme.primary
-                    )
+                        colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.primary))
                 } else {
                     Icon(
                         imageVector = Icons.Default.Check,
@@ -285,9 +280,9 @@ private fun MiuixQuickActionButton(
         MiuixTheme.colorScheme.surfaceContainer
     }
 
-    MiuixCard(
+    Card(
         modifier = modifier,
-        colors = MiuixCardDefaults.defaultColors(color = bgColor),
+        colors = CardDefaults.defaultColors(color = bgColor),
         insideMargin = PaddingValues(12.dp),
         pressFeedbackType = PressFeedbackType.Sink,
         onClick = onClick

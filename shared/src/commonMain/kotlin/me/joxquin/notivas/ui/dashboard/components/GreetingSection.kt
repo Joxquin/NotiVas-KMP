@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.dashboard.components
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -18,9 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -38,6 +36,8 @@ import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
 
 import me.joxquin.notivas.ui.components.AsyncAvatarImage
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun GreetingSection(
@@ -95,7 +95,7 @@ fun GreetingSection(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.primaryContainer,
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier
                         .size(46.dp)
                         .clickable(onClick = onAvatarClick)
@@ -106,8 +106,8 @@ fun GreetingSection(
                     ) {
                         Text(
                             text = initials,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
+                            color = MiuixTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -125,18 +125,18 @@ fun GreetingSection(
                 ) {
                     Text(
                         text = greetingText,
-                        style = MaterialTheme.typography.titleLarge.copy(
+                        style = MiuixTheme.textStyles.title3.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 22.sp
                         ),
-                        color = MaterialTheme.colorScheme.onSurface
+                        color = MiuixTheme.colorScheme.onSurface
                     )
                 }
                 if (institutionOrCareer.isNotBlank()) {
                     Text(
                         text = institutionOrCareer,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MiuixTheme.textStyles.footnote1,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
             }
@@ -154,18 +154,18 @@ fun GreetingSection(
         )
 
         val (statusText, statusColor) = when (syncStatus) {
-            SyncStatus.SYNCING -> stringResource(Res.string.sync_status_syncing) to MaterialTheme.colorScheme.tertiary
-            SyncStatus.SYNCED -> stringResource(Res.string.sync_status_synced) to MaterialTheme.colorScheme.secondary
-            SyncStatus.FAILED -> stringResource(Res.string.sync_status_offline) to MaterialTheme.colorScheme.error
-            SyncStatus.SESSION_EXPIRED -> stringResource(Res.string.sync_status_session_expired) to MaterialTheme.colorScheme.error
+            SyncStatus.SYNCING -> stringResource(Res.string.sync_status_syncing) to MiuixTheme.colorScheme.tertiaryContainer
+            SyncStatus.SYNCED -> stringResource(Res.string.sync_status_synced) to MiuixTheme.colorScheme.onSurfaceVariantActions
+            SyncStatus.FAILED -> stringResource(Res.string.sync_status_offline) to MiuixTheme.colorScheme.error
+            SyncStatus.SESSION_EXPIRED -> stringResource(Res.string.sync_status_session_expired) to MiuixTheme.colorScheme.error
         }
 
         val badgeAction = if (syncStatus == SyncStatus.SESSION_EXPIRED) (onRelogin ?: onRefresh) else onRefresh
 
         Surface(
             shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = MiuixTheme.colorScheme.surfaceContainer,
+            contentColor = MiuixTheme.colorScheme.onSurface,
             modifier = Modifier.clickable(onClick = badgeAction)
         ) {
             Row(
@@ -186,8 +186,8 @@ fun GreetingSection(
                 )
                 Text(
                     text = statusText,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
+                    color = MiuixTheme.colorScheme.onSurface
                 )
             }
         }

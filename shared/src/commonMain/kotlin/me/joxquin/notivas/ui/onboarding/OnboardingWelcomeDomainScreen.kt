@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.onboarding
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -44,15 +45,6 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -95,6 +87,14 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextFieldDefaults
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -272,8 +272,8 @@ fun OnboardingWelcomeDomainScreen(
                     // Logo outline Monet - pre-compuesto
                     NotiVasOutlineLogo(
                         size = startLogoSize,
-                        tint = MaterialTheme.colorScheme.primary,
-                        accentTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                        tint = MiuixTheme.colorScheme.primary,
+                        accentTint = MiuixTheme.colorScheme.primary.copy(alpha = 0.45f),
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer { alpha = outlineAlpha }
@@ -310,16 +310,16 @@ fun OnboardingWelcomeDomainScreen(
                     Surface(
                         shape = CircleShape,
                         color = if (showTokenInput) {
-                            MaterialTheme.colorScheme.primaryContainer
+                            MiuixTheme.colorScheme.surfaceContainerHigh
                         } else {
-                            MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f)
+                            MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f)
                         },
                         border = BorderStroke(
                             1.dp,
                             if (showTokenInput) {
-                                MaterialTheme.colorScheme.primary
+                                MiuixTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                                MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.35f)
                             }
                         ),
                         modifier = Modifier.clickable {
@@ -335,19 +335,19 @@ fun OnboardingWelcomeDomainScreen(
                                 imageVector = Icons.Outlined.Key,
                                 contentDescription = null,
                                 tint = if (showTokenInput) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                    MiuixTheme.colorScheme.onSurface
                                 } else {
-                                    MaterialTheme.colorScheme.primary
+                                    MiuixTheme.colorScheme.primary
                                 },
                                 modifier = Modifier.size(14.dp)
                             )
                             Text(
                                 text = stringResource(Res.string.student_auth_mode_token),
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
                                 color = if (showTokenInput) {
-                                    MaterialTheme.colorScheme.onPrimaryContainer
+                                    MiuixTheme.colorScheme.onSurface
                                 } else {
-                                    MaterialTheme.colorScheme.onSurface
+                                    MiuixTheme.colorScheme.onSurface
                                 }
                             )
                         }
@@ -379,11 +379,11 @@ fun OnboardingWelcomeDomainScreen(
                             // Titulo Expresivo y Subtitulo
                             Text(
                                 text = stringResource(Res.string.onboarding_welcome_title),
-                                style = MaterialTheme.typography.headlineMedium.copy(
+                                style = MiuixTheme.textStyles.title2.copy(
                                     fontWeight = FontWeight.Black,
                                     letterSpacing = (-0.5).sp
                                 ),
-                                color = MaterialTheme.colorScheme.onSurface,
+                                color = MiuixTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
                             )
 
@@ -391,8 +391,8 @@ fun OnboardingWelcomeDomainScreen(
 
                             Text(
                                 text = stringResource(Res.string.onboarding_welcome_subtitle),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MiuixTheme.textStyles.body2,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.padding(horizontal = 16.dp)
                             )
@@ -408,8 +408,8 @@ fun OnboardingWelcomeDomainScreen(
                         // Tarjeta de Entrada de Institucion / Campus y Token Opcional
                         Surface(
                             shape = RoundedCornerShape(24.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+                            color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
+                            border = BorderStroke(1.dp, MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.35f)),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(
@@ -420,46 +420,41 @@ fun OnboardingWelcomeDomainScreen(
                             ) {
                                 Text(
                                     text = stringResource(Res.string.onboarding_domain_input_label),
-                                    style = MaterialTheme.typography.labelSmall.copy(
+                                    style = MiuixTheme.textStyles.footnote2.copy(
                                         fontWeight = FontWeight.Bold,
                                         letterSpacing = 1.sp
                                     ),
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                                 )
 
-                                OutlinedTextField(
+                                TextField(
                                     value = inputSubdomain,
                                     onValueChange = { inputSubdomain = it.trim() },
                                     modifier = Modifier.fillMaxWidth(),
                                     singleLine = true,
+                                    label = stringResource(Res.string.onboarding_domain_input_placeholder),
+                                    useLabelAsPlaceholder = true,
                                     leadingIcon = {
                                         Icon(
                                             imageVector = Icons.Outlined.AccountBalance,
                                             contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary
+                                            tint = MiuixTheme.colorScheme.primary
                                         )
                                     },
                                     trailingIcon = {
                                         Text(
                                             text = ".instructure.com",
-                                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                            style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
+                                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.75f),
                                             modifier = Modifier.padding(end = 12.dp)
                                         )
                                     },
-                                    placeholder = {
-                                        Text(
-                                            text = stringResource(Res.string.onboarding_domain_input_placeholder),
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                        )
-                                    },
-                                    shape = RoundedCornerShape(18.dp),
-                                    colors = TextFieldDefaults.colors(
-                                        focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                        focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                                        unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                                    cornerRadius = 18.dp,
+                                    colors = TextFieldDefaults.textFieldColors(
+                                        backgroundColor = MiuixTheme.colorScheme.surface,
+                                        borderColor = MiuixTheme.colorScheme.primary,
+                                        labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                 )
 
@@ -479,25 +474,27 @@ fun OnboardingWelcomeDomainScreen(
                                     ) {
                                         Text(
                                             text = stringResource(Res.string.student_auth_mode_token).uppercase(),
-                                            style = MaterialTheme.typography.labelSmall.copy(
+                                            style = MiuixTheme.textStyles.footnote2.copy(
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 1.sp
                                             ),
-                                            color = MaterialTheme.colorScheme.primary,
+                                            color = MiuixTheme.colorScheme.primary,
                                             modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                                         )
 
-                                        OutlinedTextField(
+                                        TextField(
                                             value = inputToken,
                                             onValueChange = { inputToken = it.trim() },
                                             modifier = Modifier.fillMaxWidth(),
                                             singleLine = true,
+                                            label = "Pega tu token de Canvas aquí",
+                                            useLabelAsPlaceholder = true,
                                             visualTransformation = if (isTokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                             leadingIcon = {
                                                 Icon(
                                                     imageVector = Icons.Outlined.Key,
                                                     contentDescription = null,
-                                                    tint = MaterialTheme.colorScheme.primary
+                                                    tint = MiuixTheme.colorScheme.primary
                                                 )
                                             },
                                             trailingIcon = {
@@ -505,22 +502,15 @@ fun OnboardingWelcomeDomainScreen(
                                                     Icon(
                                                         imageVector = if (isTokenVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                                         contentDescription = if (isTokenVisible) "Ocultar" else "Mostrar",
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                                        tint = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.7f)
                                                     )
                                                 }
                                             },
-                                            placeholder = {
-                                                Text(
-                                                    text = "Pega tu token de Canvas aquí",
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
-                                                )
-                                            },
-                                            shape = RoundedCornerShape(18.dp),
-                                            colors = TextFieldDefaults.colors(
-                                                focusedContainerColor = MaterialTheme.colorScheme.surface,
-                                                unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                                                focusedIndicatorColor = MaterialTheme.colorScheme.primary,
-                                                unfocusedIndicatorColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                                            cornerRadius = 18.dp,
+                                            colors = TextFieldDefaults.textFieldColors(
+                                                backgroundColor = MiuixTheme.colorScheme.surface,
+                                                borderColor = MiuixTheme.colorScheme.primary,
+                                                labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                             )
                                         )
                                     }
@@ -530,8 +520,8 @@ fun OnboardingWelcomeDomainScreen(
 
                                 Text(
                                     text = stringResource(Res.string.onboarding_domain_quick_suggestions),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                     modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
                                 )
 
@@ -546,9 +536,9 @@ fun OnboardingWelcomeDomainScreen(
                                         Surface(
                                             shape = CircleShape,
                                             color = if (isSelected) {
-                                                MaterialTheme.colorScheme.primary
+                                                MiuixTheme.colorScheme.primary
                                             } else {
-                                                MaterialTheme.colorScheme.surfaceContainerHighest
+                                                MiuixTheme.colorScheme.surfaceContainerHighest
                                             },
                                             modifier = Modifier.clickable {
                                                 inputSubdomain = value
@@ -556,11 +546,11 @@ fun OnboardingWelcomeDomainScreen(
                                         ) {
                                             Text(
                                                 text = label,
-                                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
                                                 color = if (isSelected) {
-                                                    MaterialTheme.colorScheme.onPrimary
+                                                    MiuixTheme.colorScheme.onPrimary
                                                 } else {
-                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
                                                 },
                                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
                                             )
@@ -574,8 +564,8 @@ fun OnboardingWelcomeDomainScreen(
 
                         Text(
                             text = stringResource(Res.string.onboarding_domain_help),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f),
+                            style = MiuixTheme.textStyles.footnote2,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.85f),
                             textAlign = TextAlign.Center,
                             modifier = Modifier
                                 .clickable { showTokenInput = !showTokenInput }
@@ -608,15 +598,15 @@ fun OnboardingWelcomeDomainScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(56.dp),
-                            shape = RoundedCornerShape(28.dp),
+                            cornerRadius = 28.dp,
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
+                                color = MiuixTheme.colorScheme.primary,
+                                contentColor = MiuixTheme.colorScheme.onPrimary
                             )
                         ) {
                             Text(
                                 text = if (showTokenInput && inputToken.isNotBlank()) "Verificar Token" else stringResource(Res.string.onboarding_domain_continue_btn),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                                style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Icon(
@@ -637,7 +627,7 @@ fun OnboardingWelcomeDomainScreen(
 @Composable
 private fun WelcomeScallopedHeroBadge(
     modifier: Modifier = Modifier,
-    badgeColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
+    badgeColor: Color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f),
     content: @Composable () -> Unit
 ) {
     Box(

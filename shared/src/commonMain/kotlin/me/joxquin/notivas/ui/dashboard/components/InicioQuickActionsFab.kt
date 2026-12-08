@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.dashboard.components
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -18,11 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Calculate
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.FloatingActionButton
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun InicioQuickActionsFab(
@@ -63,7 +63,7 @@ fun InicioQuickActionsFab(
             ) {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    color = MiuixTheme.colorScheme.surface,
                     shadowElevation = 4.dp,
                     modifier = Modifier.clickable {
                         isFabMenuOpen = false
@@ -77,20 +77,20 @@ fun InicioQuickActionsFab(
                     ) {
                         Text(
                             text = "Consultar a Copilot",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
+                            color = MiuixTheme.colorScheme.onSurface
                         )
                         Box(
                             modifier = Modifier
                                 .size(30.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.tertiaryContainer),
+                                .background(MiuixTheme.colorScheme.tertiaryContainer),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.AutoAwesome,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+                                tint = MiuixTheme.colorScheme.onTertiaryContainer,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -99,7 +99,7 @@ fun InicioQuickActionsFab(
 
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    color = MiuixTheme.colorScheme.surface,
                     shadowElevation = 4.dp,
                     modifier = Modifier.clickable {
                         isFabMenuOpen = false
@@ -113,20 +113,20 @@ fun InicioQuickActionsFab(
                     ) {
                         Text(
                             text = "Simulador de notas",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
+                            color = MiuixTheme.colorScheme.onSurface
                         )
                         Box(
                             modifier = Modifier
                                 .size(30.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.primaryContainer),
+                                .background(MiuixTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Calculate,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                tint = MiuixTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
@@ -138,8 +138,7 @@ fun InicioQuickActionsFab(
         FloatingActionButton(
             onClick = { isFabMenuOpen = !isFabMenuOpen },
             shape = CircleShape,
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+            containerColor = MiuixTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.size(56.dp)
         ) {
             Icon(
@@ -148,7 +147,7 @@ fun InicioQuickActionsFab(
                 modifier = Modifier
                     .size(28.dp)
                     .rotate(fabRotation),
-                tint = MaterialTheme.colorScheme.onPrimaryContainer
+                tint = MiuixTheme.colorScheme.onSurface
             )
         }
     }

@@ -18,12 +18,6 @@ import androidx.compose.material.icons.filled.Grade
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,11 +27,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.Card as Card
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun ForoDetailHeroCard(
@@ -94,8 +92,8 @@ fun ForoDetailHeroCard(
         else -> MiuixTheme.colorScheme.onSurfaceVariantSummary
     }
     Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MiuixTheme.colorScheme.surfaceContainer),
+        cornerRadius = 18.dp,
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -130,7 +128,7 @@ fun ForoDetailHeroCard(
                             )
                             Text(
                                 text = "${points.toInt()} Pts • Calificado",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
                                 color = MiuixTheme.colorScheme.primary
                             )
                         }
@@ -160,7 +158,7 @@ fun ForoDetailHeroCard(
                     Box(contentAlignment = Alignment.Center) {
                         Text(
                             text = authorInitials,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                             color = MiuixTheme.colorScheme.primary
                         )
                     }
@@ -173,7 +171,7 @@ fun ForoDetailHeroCard(
                     ) {
                         Text(
                             text = authorName,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                             color = MiuixTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -194,12 +192,12 @@ fun ForoDetailHeroCard(
                     ) {
                         Text(
                             text = "Docente Canvas",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            style = MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp),
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                         Text(
                             text = "•",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            style = MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp),
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                         Row(
@@ -214,7 +212,7 @@ fun ForoDetailHeroCard(
                             )
                             Text(
                                 text = dueText,
-                                style = MaterialTheme.typography.bodySmall.copy(
+                                style = MiuixTheme.textStyles.footnote1.copy(
                                     fontSize = 11.sp,
                                     fontWeight = if (isExpired || isUrgent) FontWeight.Bold else FontWeight.Normal
                                 ),

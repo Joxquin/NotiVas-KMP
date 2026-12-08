@@ -17,15 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SystemUpdate
-import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,14 +35,18 @@ import me.joxquin.notivas.shared.resources.update_dialog_update
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import me.joxquin.notivas.ui.copilot.components.formatMarkdown
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.Surface
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateDialog(
     updateInfo: UpdateInfo,
@@ -77,13 +72,13 @@ fun UpdateDialog(
                     .height(200.dp)
                     .verticalScroll(rememberScrollState())
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.update_dialog_changelog_label),
                     style = MiuixTheme.textStyles.subtitle,
                     color = MiuixTheme.colorScheme.onSurface,
                 )
                 Spacer(modifier = Modifier.height(6.dp))
-                MiuixText(
+                Text(
                     text = formatMarkdown(notesText),
                     style = MiuixTheme.textStyles.body2,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -97,7 +92,7 @@ fun UpdateDialog(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.update_dialog_later),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -114,7 +109,7 @@ fun UpdateDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Primary,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.update_dialog_update),
                         style = MiuixTheme.textStyles.button,
                     )

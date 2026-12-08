@@ -44,17 +44,6 @@ import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.ui.platform.LocalUriHandler
 import me.joxquin.notivas.util.encodeUrlComponent
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -84,13 +73,23 @@ import me.joxquin.notivas.util.SelectedDocument
 import me.joxquin.notivas.util.fileDropTarget
 import me.joxquin.notivas.util.rememberDocumentPicker
 import org.jetbrains.compose.resources.stringResource
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.Surface
 
 enum class SubmissionTab {
     UPLOAD,
@@ -366,7 +365,7 @@ fun AssignmentSubmissionCard(
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(20.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.assignment_submission_locked_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
@@ -384,7 +383,7 @@ fun AssignmentSubmissionCard(
                         stringResource(Res.string.assignment_submission_locked_generic)
                     }
                 }
-                MiuixText(
+                Text(
                     text = lockedMessage,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -424,7 +423,7 @@ fun AssignmentSubmissionCard(
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_card_title),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -449,7 +448,7 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(13.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_status_submitted),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -474,7 +473,7 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(13.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_late_allowed_badge),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -498,13 +497,13 @@ fun AssignmentSubmissionCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_score_label),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(
                                 Res.string.assignment_quiz_score_format,
                                 scorePair.first,
@@ -533,7 +532,7 @@ fun AssignmentSubmissionCard(
                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(16.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_pending_grade),
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -581,7 +580,7 @@ fun AssignmentSubmissionCard(
                                             )
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
-                                            MiuixText(
+                                            Text(
                                                 text = attachment.displayName ?: attachment.filename ?: stringResource(Res.string.assignment_submission_submitted_file_title),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -594,14 +593,14 @@ fun AssignmentSubmissionCard(
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 if (attachment.size != null && attachment.size > 0L) {
-                                                    MiuixText(
+                                                    Text(
                                                         text = formatFileSize(attachment.size),
                                                         fontSize = 11.sp,
                                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                                     )
                                                 }
                                                 if (formattedSubmittedAt != null) {
-                                                    MiuixText(
+                                                    Text(
                                                         text = "• " + stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                                                         fontSize = 11.sp,
                                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -640,7 +639,7 @@ fun AssignmentSubmissionCard(
                                                     tint = MiuixTheme.colorScheme.primary,
                                                     modifier = Modifier.size(15.dp)
                                                 )
-                                                MiuixText(
+                                                Text(
                                                     text = stringResource(Res.string.assignment_submission_view_file),
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
@@ -673,7 +672,7 @@ fun AssignmentSubmissionCard(
                                                     tint = MiuixTheme.colorScheme.onSurface,
                                                     modifier = Modifier.size(15.dp)
                                                 )
-                                                MiuixText(
+                                                Text(
                                                     text = stringResource(Res.string.assignment_submission_download_file),
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
@@ -712,21 +711,21 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_submitted_text_title),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MiuixTheme.colorScheme.onSurface
                                 )
                             }
-                            MiuixText(
+                            Text(
                                 text = stripHtmlTags(submittedTextBody),
                                 fontSize = 12.sp,
                                 lineHeight = 16.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             if (formattedSubmittedAt != null) {
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                                     fontSize = 11.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -766,13 +765,13 @@ fun AssignmentSubmissionCard(
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_submitted_url_title),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MiuixTheme.colorScheme.onSurface
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = submittedUrl,
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -793,7 +792,7 @@ fun AssignmentSubmissionCard(
                                     }
                                     .padding(horizontal = 12.dp, vertical = 6.dp)
                             ) {
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_view_file),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
@@ -809,7 +808,7 @@ fun AssignmentSubmissionCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MiuixText(
+                    Text(
                         text = if (allowedAttempts != null && allowedAttempts > 0) {
                             stringResource(Res.string.assignment_submission_attempt_indicator, currentAttempt, allowedAttempts)
                         } else {
@@ -846,7 +845,7 @@ fun AssignmentSubmissionCard(
                                 tint = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
-                            MiuixText(
+                            Text(
                                 text = stringResource(
                                     if (showDeliveryOptions) Res.string.assignment_submission_toggle_hide_options
                                     else Res.string.assignment_submission_toggle_show_options
@@ -881,7 +880,7 @@ fun AssignmentSubmissionCard(
                             !hasMoreAttempts -> stringResource(Res.string.assignment_submission_no_more_attempts)
                             else -> stringResource(Res.string.assignment_submission_locked_generic)
                         }
-                        MiuixText(
+                        Text(
                             text = noticeText,
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -979,7 +978,7 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(36.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = if (isDraggingOver) {
                                         stringResource(Res.string.assignment_submission_drop_here)
                                     } else {
@@ -990,7 +989,7 @@ fun AssignmentSubmissionCard(
                                     color = if (isDraggingOver) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
                                 )
                                 if (!isDraggingOver) {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_drag_drop_hint),
                                         fontSize = 12.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1002,7 +1001,7 @@ fun AssignmentSubmissionCard(
                                         color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
                                         modifier = Modifier.clip(RoundedCornerShape(9999.dp))
                                     ) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(
                                                 Res.string.assignment_submission_required_format,
                                                 effectiveAllowedExtensions.joinToString(", ") { it.uppercase() }
@@ -1014,7 +1013,7 @@ fun AssignmentSubmissionCard(
                                         )
                                     }
                                 } else {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_formats_hint),
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1050,7 +1049,7 @@ fun AssignmentSubmissionCard(
                                     modifier = Modifier.size(28.dp)
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
-                                    MiuixText(
+                                    Text(
                                         text = selectedDocument?.name.orEmpty(),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
@@ -1058,7 +1057,7 @@ fun AssignmentSubmissionCard(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = formatFileSize(selectedDocument?.sizeBytes ?: 0L),
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1139,7 +1138,7 @@ fun AssignmentSubmissionCard(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        MiuixText(
+                                        Text(
                                             text = currentDraftFileName,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1152,7 +1151,7 @@ fun AssignmentSubmissionCard(
                                             shape = RoundedCornerShape(4.dp),
                                             color = MiuixTheme.colorScheme.surfaceContainerHighest
                                         ) {
-                                            MiuixText(
+                                            Text(
                                                 text = if (currentDraftFileName.endsWith(".docx", ignoreCase = true)) "DOCX" else "GDOC",
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -1162,7 +1161,7 @@ fun AssignmentSubmissionCard(
                                         }
                                     }
 
-                                    MiuixText(
+                                    Text(
                                         text = if (isSyncingNow) {
                                             stringResource(Res.string.draft_syncing_cloud_status)
                                         } else if (isDraftActive) {
@@ -1199,7 +1198,7 @@ fun AssignmentSubmissionCard(
                                         modifier = Modifier.size(16.dp),
                                         color = MiuixTheme.colorScheme.primary
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.draft_syncing_cloud_status),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
@@ -1232,7 +1231,7 @@ fun AssignmentSubmissionCard(
                                         tint = MiuixTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = if (detectedTemplateName != null) {
                                             "Iniciar copia de: ${detectedTemplateName.take(22)}..."
                                         } else {
@@ -1271,7 +1270,7 @@ fun AssignmentSubmissionCard(
                                         tint = MiuixTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(15.dp)
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = "Buscar plantilla en módulos del curso",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
@@ -1308,7 +1307,7 @@ fun AssignmentSubmissionCard(
                                             tint = MiuixTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(15.dp)
                                         )
-                                        MiuixText(
+                                        Text(
                                             text = "Abrir en Docs",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1398,7 +1397,7 @@ fun AssignmentSubmissionCard(
                                 .height(120.dp),
                             decorationBox = { innerTextField ->
                                 if (textBody.isEmpty()) {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_text_hint),
                                         fontSize = 13.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
@@ -1447,7 +1446,7 @@ fun AssignmentSubmissionCard(
                         modifier = Modifier.fillMaxWidth(),
                         decorationBox = { innerTextField ->
                             if (commentText.isEmpty()) {
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_comment_hint),
                                     fontSize = 12.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
@@ -1471,7 +1470,7 @@ fun AssignmentSubmissionCard(
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = msg,
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onErrorContainer
@@ -1491,7 +1490,7 @@ fun AssignmentSubmissionCard(
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = msg,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1544,13 +1543,13 @@ fun AssignmentSubmissionCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Column {
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.review_with_ai_button),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MiuixTheme.colorScheme.primary
                             )
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.review_with_ai_subtitle),
                                 fontSize = 11.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1586,10 +1585,10 @@ fun AssignmentSubmissionCard(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
-                            color = MiuixTheme.colorScheme.onPrimary,
+                            colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.onPrimary),
                             strokeWidth = 2.dp
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_submitting),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
@@ -1607,7 +1606,7 @@ fun AssignmentSubmissionCard(
                             tint = if (canSubmit) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(16.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
                                 if (isDraftActive) "Entregar borrador a Canvas" else "Crear borrador primero"
                             } else {

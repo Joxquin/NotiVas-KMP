@@ -31,16 +31,6 @@ import androidx.compose.material.icons.outlined.CloudQueue
 import androidx.compose.material.icons.outlined.CloudUpload
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -80,7 +70,7 @@ import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import me.joxquin.notivas.ui.onboarding.components.OnboardingStepIndicator
 import me.joxquin.notivas.util.rememberGoogleAuthLauncher
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
@@ -89,6 +79,13 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TextButton
 
 @Composable
 fun OnboardingGoogleDriveScreen(
@@ -132,7 +129,7 @@ fun OnboardingGoogleDriveScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(Res.string.back),
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MiuixTheme.colorScheme.onSurface
                     )
                 }
 
@@ -143,7 +140,7 @@ fun OnboardingGoogleDriveScreen(
                 )
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MiuixTheme.colorScheme.surface
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -172,11 +169,11 @@ fun OnboardingGoogleDriveScreen(
                 // 2. Titulo Expresivo y Subtitulo Claro
                 Text(
                     text = stringResource(Res.string.onboarding_cloud_link_title),
-                    style = MaterialTheme.typography.headlineLarge.copy(
+                    style = MiuixTheme.textStyles.title1.copy(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.5f).sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MiuixTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
@@ -184,8 +181,8 @@ fun OnboardingGoogleDriveScreen(
 
                 Text(
                     text = stringResource(Res.string.onboarding_cloud_link_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 8.dp)
                 )
@@ -200,8 +197,8 @@ fun OnboardingGoogleDriveScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, MiuixTheme.colorScheme.primary.copy(alpha = 0.5f)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(bottom = 16.dp)
@@ -216,19 +213,19 @@ fun OnboardingGoogleDriveScreen(
                             Icon(
                                 imageVector = Icons.Default.CheckCircle,
                                 contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MiuixTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp)
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = stringResource(Res.string.drive_connected_status),
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
+                                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                                    color = MiuixTheme.colorScheme.primary
                                 )
                                 Text(
                                     text = connectedEmail ?: "",
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MiuixTheme.colorScheme.onSurface,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -284,10 +281,10 @@ fun OnboardingGoogleDriveScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
-                    shape = RoundedCornerShape(28.dp),
+                    cornerRadius = 28.dp,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        color = MiuixTheme.colorScheme.primary,
+                        contentColor = MiuixTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(
@@ -296,7 +293,7 @@ fun OnboardingGoogleDriveScreen(
                         } else {
                             stringResource(Res.string.onboarding_drive_link_btn)
                         },
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
@@ -308,17 +305,16 @@ fun OnboardingGoogleDriveScreen(
 
                 if (connectedEmail == null) {
                     TextButton(
+                        text = stringResource(Res.string.onboarding_drive_skip_btn),
                         onClick = { showSkipWarningDialog = true },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(44.dp)
-                    ) {
-                        Text(
-                            text = stringResource(Res.string.onboarding_drive_skip_btn),
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            .height(44.dp),
+                        textStyle = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
+                        colors = ButtonDefaults.textButtonColors(
+                            textColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
-                    }
+                    )
                 }
             }
         }
@@ -342,7 +338,7 @@ fun OnboardingGoogleDriveScreen(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.onboarding_skip_dialog_btn_confirm),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -351,7 +347,7 @@ fun OnboardingGoogleDriveScreen(
                 onClick = { showSkipWarningDialog = false },
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.onboarding_skip_dialog_btn_cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -372,7 +368,7 @@ fun OnboardingGoogleDriveScreen(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.close),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -390,8 +386,8 @@ private fun DriveFeatureCard(
 ) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        color = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+        border = BorderStroke(1.dp, MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.35f)),
         modifier = modifier.fillMaxWidth()
     ) {
         Row(
@@ -403,7 +399,7 @@ private fun DriveFeatureCard(
         ) {
             Surface(
                 shape = CircleShape,
-                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                color = MiuixTheme.colorScheme.surfaceContainerHighest,
                 modifier = Modifier.size(44.dp)
             ) {
                 Box(
@@ -413,7 +409,7 @@ private fun DriveFeatureCard(
                     Icon(
                         imageVector = icon,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -422,14 +418,14 @@ private fun DriveFeatureCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
+                    color = MiuixTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     lineHeight = 16.sp
                 )
             }
@@ -442,8 +438,8 @@ private fun DriveScallopedHeroBadge(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
-    val badgeColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-    val iconColor = MaterialTheme.colorScheme.primary
+    val badgeColor = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f)
+    val iconColor = MiuixTheme.colorScheme.primary
 
     Box(
         modifier = modifier,

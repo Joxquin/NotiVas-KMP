@@ -2,8 +2,6 @@ package me.joxquin.notivas.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -19,6 +17,7 @@ import me.joxquin.notivas.ui.copilot.components.CopilotTableComposable
 import me.joxquin.notivas.ui.copilot.components.formatMarkdown
 import me.joxquin.notivas.ui.copilot.components.parseMessageBlocks
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Text
 
 /**
  * Renderizador unificado de contenido enriquecido con soporte integral para:
@@ -33,7 +32,7 @@ fun RichContentRenderer(
     modifier: Modifier = Modifier,
     maxLinesCollapsed: Int? = null,
     isExpanded: Boolean = true,
-    textStyle: TextStyle = MaterialTheme.typography.bodyMedium,
+    textStyle: TextStyle = MiuixTheme.textStyles.body2,
     textColor: Color = Color.Unspecified
 ) {
     val blocks = remember(text) { parseMessageBlocks(text) }

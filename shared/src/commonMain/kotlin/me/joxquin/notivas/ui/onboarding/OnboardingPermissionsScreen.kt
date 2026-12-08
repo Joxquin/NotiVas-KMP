@@ -35,17 +35,6 @@ import androidx.compose.material.icons.outlined.BatteryChargingFull
 import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Security
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +74,7 @@ import me.joxquin.notivas.ui.onboarding.components.OnboardingStepIndicator
 import me.joxquin.notivas.util.rememberBackgroundPermissionManager
 import me.joxquin.notivas.util.rememberNotificationPermissionLauncher
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
@@ -95,6 +84,13 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
 
 @Composable
 fun OnboardingPermissionsScreen(
@@ -141,7 +137,7 @@ fun OnboardingPermissionsScreen(
                 OnboardingStepIndicator(currentStep = 3, totalSteps = 4)
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MiuixTheme.colorScheme.surface
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -170,11 +166,11 @@ fun OnboardingPermissionsScreen(
                 // 2. Titulo expresivo y subtitulo claro
                 Text(
                     text = "Permisos",
-                    style = MaterialTheme.typography.headlineLarge.copy(
+                    style = MiuixTheme.textStyles.title1.copy(
                         fontWeight = FontWeight.Black,
                         letterSpacing = (-0.5).sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MiuixTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
@@ -182,8 +178,8 @@ fun OnboardingPermissionsScreen(
 
                 Text(
                     text = "NotiVas requiere los siguientes permisos para mantener tu horario y cursos siempre al dia.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 16.dp),
                     lineHeight = 20.sp
@@ -260,7 +256,7 @@ fun OnboardingPermissionsScreen(
             ) {
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.size(56.dp)
                 ) {
                     IconButton(
@@ -270,7 +266,7 @@ fun OnboardingPermissionsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
                             contentDescription = stringResource(Res.string.cd_permissions_info),
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = MiuixTheme.colorScheme.onSurface
                         )
                     }
                 }
@@ -280,15 +276,15 @@ fun OnboardingPermissionsScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(56.dp),
-                    shape = RoundedCornerShape(28.dp),
+                    cornerRadius = 28.dp,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        color = MiuixTheme.colorScheme.primary,
+                        contentColor = MiuixTheme.colorScheme.onPrimary
                     )
                 ) {
                     Text(
                         text = stringResource(Res.string.onboarding_domain_continue_btn),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                        style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Icon(
@@ -319,7 +315,7 @@ fun OnboardingPermissionsScreen(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.onboarding_miui_autostart_btn),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -333,7 +329,7 @@ fun OnboardingPermissionsScreen(
                 },
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.onboarding_miui_battery_btn),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -354,7 +350,7 @@ fun OnboardingPermissionsScreen(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.onboarding_permissions_help_btn),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -376,24 +372,24 @@ private fun ExpressivePermissionRow(
 ) {
     val containerColor by animateColorAsState(
         targetValue = if (isGranted) {
-            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.40f)
+            MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.40f)
         } else {
-            MaterialTheme.colorScheme.surfaceContainer
+            MiuixTheme.colorScheme.surfaceContainer
         },
         animationSpec = tween(300),
         label = "perm_row_bg"
     )
 
     val iconBgColor = if (isGranted) {
-        MaterialTheme.colorScheme.primary.copy(alpha = 0.20f)
+        MiuixTheme.colorScheme.primary.copy(alpha = 0.20f)
     } else {
-        MaterialTheme.colorScheme.surfaceContainerHigh
+        MiuixTheme.colorScheme.surfaceContainerHigh
     }
 
     val iconTint = if (isGranted) {
-        MaterialTheme.colorScheme.primary
+        MiuixTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
+        MiuixTheme.colorScheme.onSurfaceVariantSummary
     }
 
     Surface(
@@ -432,14 +428,14 @@ private fun ExpressivePermissionRow(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
+                    color = MiuixTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     lineHeight = 16.sp
                 )
             }
@@ -451,14 +447,14 @@ private fun ExpressivePermissionRow(
                 Icon(
                     imageVector = Icons.Default.Check,
                     contentDescription = stringResource(Res.string.cd_granted),
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)
                 )
             } else {
                 Icon(
                     imageVector = Icons.Outlined.ChevronRight,
                     contentDescription = stringResource(Res.string.cd_configure),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f),
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -474,8 +470,8 @@ private fun ScallopedHeroBadge(
     icon: ImageVector,
     modifier: Modifier = Modifier
 ) {
-    val badgeColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
-    val iconColor = MaterialTheme.colorScheme.primary
+    val badgeColor = MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.35f)
+    val iconColor = MiuixTheme.colorScheme.primary
 
     Box(
         modifier = modifier,

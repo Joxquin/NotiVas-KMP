@@ -1,8 +1,10 @@
 package me.joxquin.notivas.ui.onboarding
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,17 +30,6 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -59,8 +50,16 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.basic.TextFieldDefaults
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingErrorScreen(
     initialToken: String = "",
@@ -88,7 +87,7 @@ fun OnboardingErrorScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(Res.string.back),
-                        tint = MaterialTheme.colorScheme.onSurface
+                        tint = MiuixTheme.colorScheme.onSurface
                     )
                 }
 
@@ -96,18 +95,23 @@ fun OnboardingErrorScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    TextButton(onClick = onHelpClick) {
+                    Button(
+                        onClick = onHelpClick,
+                        colors = ButtonDefaults.buttonColors(
+                            color = Color.Transparent,
+                            contentColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                        ),
+                        insideMargin = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
                         Icon(
                             imageVector = Icons.Default.HelpOutline,
                             contentDescription = stringResource(Res.string.cd_help),
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = "Ayuda",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MiuixTheme.textStyles.footnote1
                         )
                     }
 
@@ -118,7 +122,7 @@ fun OnboardingErrorScreen(
                 }
             }
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MiuixTheme.colorScheme.surface
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -138,10 +142,10 @@ fun OnboardingErrorScreen(
                     modifier = Modifier
                         .size(80.dp)
                         .clip(RoundedCornerShape(24.dp))
-                        .background(MaterialTheme.colorScheme.errorContainer)
+                        .background(MiuixTheme.colorScheme.errorContainer)
                         .border(
                             width = 4.dp,
-                            color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
+                            color = MiuixTheme.colorScheme.errorContainer.copy(alpha = 0.5f),
                             shape = RoundedCornerShape(24.dp)
                         ),
                     contentAlignment = Alignment.Center
@@ -150,7 +154,7 @@ fun OnboardingErrorScreen(
                         imageVector = Icons.Default.CloudOff,
                         contentDescription = stringResource(Res.string.cd_connection_error),
                         modifier = Modifier.size(40.dp),
-                        tint = MaterialTheme.colorScheme.error
+                        tint = MiuixTheme.colorScheme.error
                     )
                 }
 
@@ -158,11 +162,11 @@ fun OnboardingErrorScreen(
 
                 Text(
                     text = "No pudimos conectar",
-                    style = MaterialTheme.typography.headlineMedium.copy(
+                    style = MiuixTheme.textStyles.title2.copy(
                         fontWeight = FontWeight.Bold,
                         fontSize = 26.sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MiuixTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
@@ -170,8 +174,8 @@ fun OnboardingErrorScreen(
 
                 Text(
                     text = "El token ingresado no es válido o ha expirado. Verifica que lo hayas copiado completo.",
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MiuixTheme.textStyles.body2.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
@@ -190,8 +194,8 @@ fun OnboardingErrorScreen(
                     ) {
                         Text(
                             text = "Token de acceso",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
+                            color = MiuixTheme.colorScheme.onSurface
                         )
 
                         Row(
@@ -209,30 +213,25 @@ fun OnboardingErrorScreen(
                             Icon(
                                 imageVector = Icons.Default.ContentPaste,
                                 contentDescription = stringResource(Res.string.cd_paste),
-                                tint = MaterialTheme.colorScheme.primary,
+                                tint = MiuixTheme.colorScheme.primary,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = "Pegar",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.primary
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                                color = MiuixTheme.colorScheme.primary
                             )
                         }
                     }
 
-                    OutlinedTextField(
+                    TextField(
                         value = token,
                         onValueChange = { token = it },
                         modifier = Modifier.fillMaxWidth(),
-                        placeholder = {
-                            Text(
-                                text = "Pega tu token de Canvas aqui...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
-                        },
-                        shape = RoundedCornerShape(16.dp),
+                        label = "Pega tu token de Canvas aqui...",
+                        useLabelAsPlaceholder = true,
+                        cornerRadius = 16.dp,
                         singleLine = true,
                         visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                         trailingIcon = {
@@ -240,16 +239,15 @@ fun OnboardingErrorScreen(
                                 Icon(
                                     imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                     contentDescription = if (passwordVisible) "Ocultar token" else "Mostrar token",
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
                         },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+                        colors = TextFieldDefaults.textFieldColors(
+                            backgroundColor = MiuixTheme.colorScheme.surface,
+                            borderColor = MiuixTheme.colorScheme.primary,
+                            labelColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     )
                 }
@@ -261,15 +259,11 @@ fun OnboardingErrorScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp),
-                    shape = RoundedCornerShape(26.dp),
+                    cornerRadius = 26.dp,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        contentColor = MaterialTheme.colorScheme.onPrimary
+                        color = MiuixTheme.colorScheme.primary,
+                        contentColor = MiuixTheme.colorScheme.onPrimary
                     ),
-                    elevation = ButtonDefaults.buttonElevation(
-                        defaultElevation = 2.dp,
-                        pressedElevation = 0.dp
-                    )
                 ) {
                     Icon(
                         imageVector = Icons.Default.Sync,
@@ -279,7 +273,7 @@ fun OnboardingErrorScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = "Reintentar conexion",
-                        style = MaterialTheme.typography.labelLarge.copy(
+                        style = MiuixTheme.textStyles.body2.copy(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 15.sp
                         )
@@ -302,14 +296,14 @@ fun OnboardingErrorScreen(
                         Icon(
                             imageVector = Icons.Default.Domain,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Cambiar dominio de universidad",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MiuixTheme.textStyles.footnote1,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
 
@@ -323,14 +317,14 @@ fun OnboardingErrorScreen(
                         Icon(
                             imageVector = Icons.Default.MenuBook,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = "Ver guia rapida para obtener tu token",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.primary
+                            style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
+                            color = MiuixTheme.colorScheme.primary
                         )
                     }
                 }

@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.dashboard.components
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,12 +25,6 @@ import androidx.compose.material.icons.filled.AssignmentTurnedIn
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +37,11 @@ import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun UrgentAssignmentsSection(
@@ -64,19 +64,19 @@ fun UrgentAssignmentsSection(
             ) {
                 Text(
                     text = stringResource(Res.string.urgent_tasks_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface
+                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
+                    color = MiuixTheme.colorScheme.onSurface
                 )
                 val count = urgentAssignments.size
                 if (count > 0) {
                     Surface(
                         shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        contentColor = MaterialTheme.colorScheme.onErrorContainer
+                        color = MiuixTheme.colorScheme.errorContainer,
+                        contentColor = MiuixTheme.colorScheme.onErrorContainer
                     ) {
                         Text(
                             text = stringResource(Res.string.urgent_badge_count, count),
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -92,13 +92,13 @@ fun UrgentAssignmentsSection(
             ) {
                 Text(
                     text = stringResource(Res.string.view_all),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary
+                    style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
+                    color = MiuixTheme.colorScheme.primary
                 )
                 Icon(
                     imageVector = Icons.Default.ChevronRight,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(16.dp)
                 )
             }
@@ -109,9 +109,9 @@ fun UrgentAssignmentsSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 4.dp),
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                cornerRadius = 22.dp,
+                colors = CardDefaults.defaultColors(
+                    color = MiuixTheme.colorScheme.surfaceContainer
                 )
             ) {
                 Row(
@@ -123,26 +123,26 @@ fun UrgentAssignmentsSection(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
+                            .background(MiuixTheme.colorScheme.surfaceContainerHigh),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Default.AssignmentTurnedIn,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(24.dp)
                         )
                     }
                     Column {
                         Text(
                             text = "¡Todo al día!",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
+                            color = MiuixTheme.colorScheme.onSurface
                         )
                         Text(
                             text = "No tienes entregas programadas para hoy ni mañana.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MiuixTheme.textStyles.footnote1,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
                 }
@@ -172,8 +172,8 @@ fun HeroUrgentCardMock(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        cornerRadius = 26.dp,
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainerHigh),
         modifier = modifier
             .width(300.dp)
             .height(180.dp)
@@ -195,13 +195,13 @@ fun HeroUrgentCardMock(
                     ) {
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surface,
+                            color = MiuixTheme.colorScheme.surface,
                             modifier = Modifier.weight(1f, fill = false)
                         ) {
                             Text(
                                 text = courseTag,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface,
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                                color = MiuixTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
@@ -212,7 +212,7 @@ fun HeroUrgentCardMock(
 
                         Surface(
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.tertiary
+                            color = MiuixTheme.colorScheme.tertiaryContainer
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -222,13 +222,13 @@ fun HeroUrgentCardMock(
                                 Icon(
                                     imageVector = Icons.Default.Timer,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onTertiary,
+                                    tint = MiuixTheme.colorScheme.onTertiaryContainer,
                                     modifier = Modifier.size(12.dp)
                                 )
                                 Text(
                                     text = timeRemaining,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onTertiary
+                                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                                    color = MiuixTheme.colorScheme.onTertiaryContainer
                                 )
                             }
                         }
@@ -238,20 +238,20 @@ fun HeroUrgentCardMock(
 
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(
+                        style = MiuixTheme.textStyles.body1.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 17.sp,
                             lineHeight = 22.sp
                         ),
-                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        color = MiuixTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                        style = MiuixTheme.textStyles.footnote1,
+                        color = MiuixTheme.colorScheme.onSurface.copy(alpha = 0.8f),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -269,20 +269,20 @@ fun HeroUrgentCardMock(
                         Icon(
                             imageVector = Icons.Default.AssignmentTurnedIn,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Rúbrica en PDF",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            style = MiuixTheme.textStyles.footnote2,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
                     }
 
                     Surface(
                         shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.onSurface,
-                        contentColor = MaterialTheme.colorScheme.surface
+                        color = MiuixTheme.colorScheme.onSurface,
+                        contentColor = MiuixTheme.colorScheme.surface
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -291,7 +291,7 @@ fun HeroUrgentCardMock(
                         ) {
                             Text(
                                 text = "Resolver",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold)
                             )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
@@ -315,8 +315,8 @@ fun SecondUrgentCardMock(
     modifier: Modifier = Modifier
 ) {
     Card(
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        cornerRadius = 26.dp,
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surface),
         modifier = modifier
             .width(280.dp)
             .height(180.dp)
@@ -335,24 +335,24 @@ fun SecondUrgentCardMock(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
                             text = courseTag,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                            color = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
 
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
                             text = deadline,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MiuixTheme.textStyles.footnote2,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
@@ -362,16 +362,16 @@ fun SecondUrgentCardMock(
 
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.SemiBold, fontSize = 16.sp),
+                    color = MiuixTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
             }
 
@@ -386,13 +386,13 @@ fun SecondUrgentCardMock(
                             modifier = Modifier
                                 .size(24.dp)
                                 .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                                .background(MiuixTheme.colorScheme.surfaceContainerHigh),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold),
+                                color = MiuixTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -400,12 +400,12 @@ fun SecondUrgentCardMock(
 
                 Surface(
                     shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh
                 ) {
                     Text(
                         text = "Ver avance",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold),
+                        color = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
                     )
                 }
@@ -447,23 +447,23 @@ fun UrgentCard(
     }
 
     val barColor = when {
-        isOverdue -> MaterialTheme.colorScheme.error
-        isWithin12Hours || isDueToday -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.primary
+        isOverdue -> MiuixTheme.colorScheme.error
+        isWithin12Hours || isDueToday -> MiuixTheme.colorScheme.tertiaryContainer
+        else -> MiuixTheme.colorScheme.primary
     }
 
     val (badgeBg, badgeText) = when {
-        isOverdue -> Pair(MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
-        isWithin12Hours || isDueToday -> Pair(MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
-        else -> Pair(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+        isOverdue -> Pair(MiuixTheme.colorScheme.errorContainer, MiuixTheme.colorScheme.onErrorContainer)
+        isWithin12Hours || isDueToday -> Pair(MiuixTheme.colorScheme.tertiaryContainer, MiuixTheme.colorScheme.onTertiaryContainer)
+        else -> Pair(MiuixTheme.colorScheme.surfaceContainerHigh, MiuixTheme.colorScheme.onSurface)
     }
 
     val ptsText = item.assignment.pointsPossible?.let { "${it.toInt()} pts" } ?: "20 pts"
 
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        cornerRadius = 24.dp,
+        colors = CardDefaults.defaultColors(
+            color = MiuixTheme.colorScheme.surfaceContainer
         ),
         modifier = modifier
             .width(285.dp)
@@ -492,12 +492,12 @@ fun UrgentCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
                             text = item.courseName.take(16),
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
+                            color = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -508,7 +508,7 @@ fun UrgentCard(
                     ) {
                         Text(
                             text = timeBadgeText,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
                             color = badgeText,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
@@ -518,11 +518,11 @@ fun UrgentCard(
                 // Título de la Tarea
                 Text(
                     text = item.assignment.name,
-                    style = MaterialTheme.typography.titleSmall.copy(
+                    style = MiuixTheme.textStyles.body2.copy(
                         fontWeight = FontWeight.Medium,
                         lineHeight = 20.sp
                     ),
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MiuixTheme.colorScheme.onSurface,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -535,12 +535,12 @@ fun UrgentCard(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(6.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh
                     ) {
                         Text(
                             text = "$ptsText • Virtual",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold),
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                         )
                     }
@@ -562,7 +562,7 @@ fun UrgentCard(
                             )
                             Text(
                                 text = "Pendiente",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
                                 color = badgeText
                             )
                         }

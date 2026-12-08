@@ -31,17 +31,6 @@ import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.OpenInBrowser
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -67,6 +56,8 @@ import me.joxquin.notivas.ui.foros.detail.components.ForoDetailConsignaCard
 import me.joxquin.notivas.ui.foros.detail.components.ForoDetailEditorSection
 import me.joxquin.notivas.ui.foros.detail.components.ForoDetailHeroCard
 import me.joxquin.notivas.ui.foros.detail.components.ForoDetailRepliesSection
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
@@ -94,8 +85,14 @@ import me.joxquin.notivas.ui.components.miuix.shortenCourseSubtitle
 import androidx.compose.foundation.layout.fillMaxHeight
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForoDetailScreen(
     viewModel: ForosViewModel,
@@ -117,8 +114,10 @@ fun ForoDetailScreen(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
-            androidx.compose.material3.CircularProgressIndicator(
-                color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
+            CircularProgressIndicator(
+                colors = ProgressIndicatorDefaults.progressIndicatorColors(
+                    foregroundColor = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary
+                )
             )
         }
         return
@@ -282,13 +281,13 @@ fun ForoDetailScreen(
                 item(key = "foro_pub_success") {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
+                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = stringResource(Res.string.foro_publish_success),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
+                            color = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(14.dp)
                         )
                     }
@@ -299,13 +298,13 @@ fun ForoDetailScreen(
                 item(key = "foro_pub_error") {
                     Surface(
                         shape = RoundedCornerShape(12.dp),
-                        color = MaterialTheme.colorScheme.errorContainer,
+                        color = MiuixTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
                             text = uiState.publishErrorMessage ?: "",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onErrorContainer,
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
+                            color = MiuixTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.padding(14.dp)
                         )
                     }

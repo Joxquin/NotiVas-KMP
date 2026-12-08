@@ -47,16 +47,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults as M3ButtonDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -109,11 +99,11 @@ import me.joxquin.notivas.ui.components.miuix.GlassConfirmDialog
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import me.joxquin.notivas.ui.components.miuix.SearchModeEasing
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.Icon as Icon
+import top.yukonga.miuix.kmp.basic.IconButton as IconButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
+import top.yukonga.miuix.kmp.basic.Text as Text
+import top.yukonga.miuix.kmp.basic.TextField as TextField
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.blur.Backdrop
@@ -128,6 +118,10 @@ import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as M3ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TextButton as M3TextButton
 
 /**
  * Overlay de historial de consultas de Copilot con input de busqueda reactivo integrado.
@@ -181,7 +175,7 @@ fun CopilotHistoryOverlay(
         onDismissRequest = { sessionToRename = null },
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MiuixTextField(
+            TextField(
                 value = renameText,
                 onValueChange = { renameText = it },
                 modifier = Modifier.fillMaxWidth()
@@ -191,7 +185,7 @@ fun CopilotHistoryOverlay(
                     modifier = Modifier.weight(1f),
                     onClick = { sessionToRename = null },
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.copilot_btn_cancel),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -208,7 +202,7 @@ fun CopilotHistoryOverlay(
                         }
                     },
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.copilot_btn_save),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -349,7 +343,7 @@ fun CopilotHistoryOverlay(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            MiuixIcon(
+                            Icon(
                                 imageVector = MiuixIcons.Symbol.Search.toImageVector(),
                                 contentDescription = null,
                                 modifier = Modifier.size(24.dp),
@@ -357,7 +351,7 @@ fun CopilotHistoryOverlay(
                             )
                             Box(Modifier.weight(1f)) {
                                 if (searchQuery.isEmpty()) {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.copilot_history_search_placeholder),
                                         color = colors.onSurfaceVariantSummary,
                                         style = MiuixTheme.textStyles.body1
@@ -366,14 +360,14 @@ fun CopilotHistoryOverlay(
                                 field()
                             }
                             if (searchQuery.isNotEmpty()) {
-                                MiuixIconButton(
+                                IconButton(
                                     onClick = {
                                         searchQuery = ""
                                         focusRequester.requestFocus()
                                     },
                                     modifier = Modifier.size(24.dp)
                                 ) {
-                                    MiuixIcon(
+                                    Icon(
                                         imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                                         contentDescription = cancelDesc,
                                         modifier = Modifier.size(18.dp),
@@ -399,14 +393,14 @@ fun CopilotHistoryOverlay(
                             renderEffect = if (blur > 0.5f) BlurEffect(blur, blur, TileMode.Decal) else null
                         }
                 ) {
-                    MiuixIconButton(
+                    IconButton(
                         onClick = onDismissRequest,
                         enabled = expanded,
                         modifier = Modifier
                             .size(44.dp)
                             .background(colors.surfaceContainerHigh, CircleShape)
                     ) {
-                        MiuixIcon(
+                        Icon(
                             imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                             contentDescription = cancelDesc,
                             modifier = Modifier.size(24.dp),
@@ -450,13 +444,13 @@ fun CopilotHistoryOverlay(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                MiuixIcon(
+                                Icon(
                                     imageVector = Icons.Default.Add,
                                     contentDescription = null,
                                     tint = colors.primary,
                                     modifier = Modifier.size(20.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.copilot_btn_new_query),
                                     style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                                     color = colors.primary
@@ -480,20 +474,20 @@ fun CopilotHistoryOverlay(
                                     verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    MiuixIcon(
+                                    Icon(
                                         imageVector = MiuixIcons.Symbol.BookCourseSchedule.toImageVector(),
                                         contentDescription = null,
                                         tint = colors.onSurfaceVariantSummary,
                                         modifier = Modifier.size(64.dp)
                                     )
                                     Spacer(modifier = Modifier.height(16.dp))
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.copilot_no_past_queries),
                                         style = MiuixTheme.textStyles.title3,
                                         color = colors.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(6.dp))
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.copilot_history_empty_hint),
                                         style = MiuixTheme.textStyles.footnote1,
                                         color = colors.onSurfaceVariantSummary
@@ -508,7 +502,7 @@ fun CopilotHistoryOverlay(
                                     verticalArrangement = Arrangement.Center,
                                     horizontalAlignment = Alignment.CenterHorizontally
                                 ) {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.copilot_history_no_results, searchQuery),
                                         style = MiuixTheme.textStyles.body1,
                                         color = colors.onSurfaceVariantSummary
@@ -604,14 +598,14 @@ private fun HistorySessionRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MiuixIcon(
+                Icon(
                     imageVector = Icons.Default.ChatBubbleOutline,
                     contentDescription = null,
                     tint = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier.size(20.dp)
                 )
                 Column {
-                    MiuixText(
+                    Text(
                         text = session.title,
                         style = MiuixTheme.textStyles.body1.copy(
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -621,7 +615,7 @@ private fun HistorySessionRow(
                         overflow = TextOverflow.Ellipsis
                     )
                     if (session.totalTokens > 0) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.copilot_tokens_count, session.totalTokens),
                             style = MiuixTheme.textStyles.footnote2,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary

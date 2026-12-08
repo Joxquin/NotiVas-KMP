@@ -1,5 +1,7 @@
 package me.joxquin.notivas.ui.onboarding
 
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,13 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -29,8 +24,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import me.joxquin.notivas.getPlatform
 import me.joxquin.notivas.ui.onboarding.components.OnboardingStepIndicator
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingVerifyingScreen() {
     val isWeb = remember { getPlatform().name.contains("Web") }
@@ -38,7 +37,7 @@ fun OnboardingVerifyingScreen() {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {},
+                title = "",
                 actions = {
                     OnboardingStepIndicator(
                         currentStep = 2,
@@ -46,10 +45,10 @@ fun OnboardingVerifyingScreen() {
                         modifier = Modifier.padding(end = 16.dp)
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+                color = Color.Transparent
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MiuixTheme.colorScheme.surface
     ) { innerPadding ->
         Column(
             modifier = Modifier
@@ -63,12 +62,12 @@ fun OnboardingVerifyingScreen() {
                 modifier = Modifier
                     .size(96.dp)
                     .clip(RoundedCornerShape(28.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)),
+                    .background(MiuixTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
                     modifier = Modifier.size(48.dp),
-                    color = MaterialTheme.colorScheme.primary,
+                    colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.primary),
                     strokeWidth = 4.dp
                 )
             }
@@ -77,8 +76,8 @@ fun OnboardingVerifyingScreen() {
 
             Text(
                 text = "Verificando Conexión...",
-                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
+                style = MiuixTheme.textStyles.title2.copy(fontWeight = FontWeight.Bold),
+                color = MiuixTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
 
@@ -86,8 +85,8 @@ fun OnboardingVerifyingScreen() {
 
             Text(
                 text = "Estamos conectando con tu campus de Canvas LMS y validando tus credenciales.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MiuixTheme.textStyles.body2,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 textAlign = TextAlign.Center
             )
         }

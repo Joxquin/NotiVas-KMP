@@ -55,17 +55,6 @@ import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -95,13 +84,14 @@ import me.joxquin.notivas.ui.components.aura.monetAuraBackground
 import me.joxquin.notivas.ui.copilot.components.formatMarkdown
 import me.joxquin.notivas.ui.foros.CopilotForoStrategy
 import org.jetbrains.compose.resources.stringResource
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
+import top.yukonga.miuix.kmp.basic.Text as Text
+import top.yukonga.miuix.kmp.basic.TextButton as TextButton
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -116,6 +106,11 @@ import top.yukonga.miuix.kmp.layout.BottomSheetDefaults
 import top.yukonga.miuix.kmp.material.GlassShape
 import top.yukonga.miuix.kmp.overlay.OverlayBottomSheet
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TabRow
 
 private enum class ForoCopilotProgressStep {
     READING_PROMPT,
@@ -144,7 +139,6 @@ private fun cleanModelName(activeModelName: String): String {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForoCopilotAssistantSheet(
     show: Boolean = true,
@@ -368,14 +362,14 @@ private fun CopilotLoadingViewMiuix(
             )
         }
 
-        MiuixText(
+        Text(
             text = stringResource(Res.string.copilot_scanning_title),
             fontSize = 17.sp,
             fontWeight = FontWeight.Bold,
             color = MiuixTheme.colorScheme.onSurface
         )
 
-        MiuixText(
+        Text(
             text = message,
             fontSize = 13.sp,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -430,8 +424,7 @@ private fun ProgressStepRowMiuix(
             CircularProgressIndicator(
                 modifier = Modifier.size(14.dp),
                 strokeWidth = 2.dp,
-                color = MiuixTheme.colorScheme.primary
-            )
+                colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.primary))
         } else {
             Box(
                 modifier = Modifier
@@ -441,7 +434,7 @@ private fun ProgressStepRowMiuix(
             )
         }
 
-        MiuixText(
+        Text(
             text = label,
             fontSize = 12.sp,
             fontWeight = if (isActive) FontWeight.SemiBold else FontWeight.Normal,
@@ -478,14 +471,14 @@ private fun CopilotErrorViewMiuix(
             )
         }
 
-        MiuixText(
+        Text(
             text = stringResource(Res.string.copilot_assist_failed_strategy),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
             color = MiuixTheme.colorScheme.onSurface
         )
 
-        MiuixText(
+        Text(
             text = error,
             fontSize = 13.sp,
             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -497,12 +490,12 @@ private fun CopilotErrorViewMiuix(
             modifier = Modifier.padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            MiuixTextButton(
+            TextButton(
                 text = stringResource(Res.string.copilot_assist_retry_btn),
                 onClick = onRetry,
                 colors = ButtonDefaults.textButtonColorsPrimary()
             )
-            MiuixTextButton(
+            TextButton(
                 text = stringResource(Res.string.review_action_close),
                 onClick = onClose,
                 colors = ButtonDefaults.textButtonColors(
@@ -590,13 +583,13 @@ private fun CopilotResultViewMiuix(
                         modifier = Modifier.weight(1f),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.copilot_assist_academic_copilot),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             color = MiuixTheme.colorScheme.primary
                         )
-                        MiuixText(
+                        Text(
                             text = topic.title,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
@@ -610,7 +603,7 @@ private fun CopilotResultViewMiuix(
                             .squircleSurface(MiuixTheme.colorScheme.primary.copy(alpha = 0.12f), 9999.dp)
                             .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = cleanModelName(activeModelName),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -685,7 +678,7 @@ private fun CopilotResultViewMiuix(
                                                             tint = MiuixTheme.colorScheme.primary,
                                                             modifier = Modifier.size(12.dp)
                                                         )
-                                                        MiuixText(
+                                                        Text(
                                                             text = stringResource(Res.string.copilot_assist_draft_suggested),
                                                             fontSize = 11.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -694,7 +687,7 @@ private fun CopilotResultViewMiuix(
                                                     }
                                                 }
 
-                                                MiuixText(
+                                                Text(
                                                     text = stringResource(Res.string.copilot_assist_words_count, strategy.wordCount),
                                                     fontSize = 11.sp,
                                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -706,7 +699,7 @@ private fun CopilotResultViewMiuix(
                                                     .squircleSurface(MiuixTheme.colorScheme.surfaceContainerHigh, 9999.dp)
                                                     .padding(horizontal = 8.dp, vertical = 3.dp)
                                             ) {
-                                                MiuixText(
+                                                Text(
                                                     text = stringResource(Res.string.copilot_assist_academic_tone),
                                                     fontSize = 10.sp,
                                                     fontWeight = FontWeight.Medium,
@@ -773,7 +766,7 @@ private fun CopilotResultViewMiuix(
                                                             tint = MiuixTheme.colorScheme.primary,
                                                             modifier = Modifier.size(13.dp)
                                                         )
-                                                        MiuixText(
+                                                        Text(
                                                             text = stringResource(Res.string.copilot_assist_objective_detected),
                                                             fontSize = 11.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -785,7 +778,7 @@ private fun CopilotResultViewMiuix(
                                                 val formattedObjective = remember(strategy.learningObjective) {
                                                     formatMarkdown(strategy.learningObjective)
                                                 }
-                                                MiuixText(
+                                                Text(
                                                     text = formattedObjective,
                                                     fontSize = 13.sp,
                                                     fontWeight = FontWeight.Medium,
@@ -897,7 +890,7 @@ private fun CopilotResultViewMiuix(
                                     pressFeedbackType = PressFeedbackType.None
                                 ) {
                                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                        MiuixText(
+                                        Text(
                                             text = "Selecciona un estilo para regenerar el borrador adaptando la profundidad conceptual y técnica:",
                                             fontSize = 12.sp,
                                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -963,7 +956,7 @@ private fun CopilotResultViewMiuix(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MiuixTextButton(
+                TextButton(
                     text = if (isCopied) stringResource(Res.string.copilot_assist_copied) else stringResource(Res.string.copilot_assist_copy_text),
                     onClick = {
                         clipboardManager.setText(AnnotatedString(strategy.suggestedDraft))
@@ -980,7 +973,7 @@ private fun CopilotResultViewMiuix(
                     )
                 )
 
-                MiuixTextButton(
+                TextButton(
                     text = stringResource(Res.string.copilot_assist_insert_btn),
                     onClick = {
                         onInsertDraft(strategy.suggestedDraft)
@@ -1008,12 +1001,12 @@ private fun MetricPillMiuix(
             .padding(horizontal = 8.dp, vertical = 6.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            MiuixText(
+            Text(
                 text = title,
                 fontSize = 10.sp,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
             )
-            MiuixText(
+            Text(
                 text = value,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -1047,7 +1040,7 @@ private fun StructurePhaseItemMiuix(
                 .squircleSurface(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f), 9999.dp),
             contentAlignment = Alignment.Center
         ) {
-            MiuixText(
+            Text(
                 text = phaseNumber,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -1061,13 +1054,13 @@ private fun StructurePhaseItemMiuix(
         ) {
             val formattedTitle = remember(title) { formatMarkdown(title) }
             val formattedDesc = remember(description) { formatMarkdown(description) }
-            MiuixText(
+            Text(
                 text = formattedTitle,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = MiuixTheme.colorScheme.onSurface
             )
-            MiuixText(
+            Text(
                 text = formattedDesc,
                 fontSize = 12.sp,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1102,7 +1095,7 @@ private fun ToneOptionRowMiuix(
             tint = iconColor,
             modifier = Modifier.size(16.dp)
         )
-        MiuixText(
+        Text(
             text = text,
             fontSize = 12.sp,
             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,

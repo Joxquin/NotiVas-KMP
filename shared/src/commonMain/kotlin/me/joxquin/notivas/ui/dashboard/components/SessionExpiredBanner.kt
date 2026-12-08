@@ -13,12 +13,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -30,13 +24,16 @@ import me.joxquin.notivas.shared.resources.session_expired_banner_action
 import me.joxquin.notivas.shared.resources.session_expired_banner_desc
 import me.joxquin.notivas.shared.resources.session_expired_banner_title
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Card as MiuixCard
 import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.util.DateTimeUtil
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
 
 @Composable
 fun SessionExpiredBanner(
@@ -66,13 +63,13 @@ fun SessionExpiredBanner(
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
-                MiuixText(
+                Text(
                     text = bannerTitle,
                     style = MiuixTheme.textStyles.title2,
                     color = MiuixTheme.colorScheme.onErrorContainer
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                MiuixText(
+                Text(
                     text = bannerDescription,
                     style = MiuixTheme.textStyles.body2,
                     color = MiuixTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f)
@@ -82,7 +79,7 @@ fun SessionExpiredBanner(
             MiuixTextButton(
                 text = stringResource(Res.string.session_expired_banner_action),
                 onClick = onReconnect,
-                colors = MiuixButtonDefaults.textButtonColors(
+                colors = ButtonDefaults.textButtonColors(
                     color = MiuixTheme.colorScheme.error,
                     textColor = MiuixTheme.colorScheme.onErrorContainer
                 )

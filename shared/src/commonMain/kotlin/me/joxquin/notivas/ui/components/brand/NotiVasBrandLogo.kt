@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.components.brand
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +38,7 @@ fun NotiVasBrandLogo(
                         .shadow(
                             elevation = elevation,
                             shape = CircleShape,
-                            spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                            spotColor = MiuixTheme.colorScheme.primary.copy(alpha = 0.25f)
                         )
                         .clip(CircleShape)
                         .background(Color.White)
@@ -149,8 +149,8 @@ fun NotiVasBrandLogo(
 fun NotiVasOutlineLogo(
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
-    tint: Color = MaterialTheme.colorScheme.primary,
-    accentTint: Color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
+    tint: Color = MiuixTheme.colorScheme.primary,
+    accentTint: Color = MiuixTheme.colorScheme.primary.copy(alpha = 0.5f)
 ) {
     Box(
         modifier = modifier.size(size),

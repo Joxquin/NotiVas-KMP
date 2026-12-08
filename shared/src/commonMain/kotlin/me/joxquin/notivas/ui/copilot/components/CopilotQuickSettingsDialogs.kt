@@ -12,13 +12,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,9 +38,9 @@ import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
-import top.yukonga.miuix.kmp.basic.RadioButton as MiuixRadioButton
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
+import top.yukonga.miuix.kmp.basic.RadioButton as RadioButton
+import top.yukonga.miuix.kmp.basic.Text as Text
+import top.yukonga.miuix.kmp.basic.TextField as TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults as MiuixTextFieldDefaults
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
@@ -55,6 +48,8 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
 
 val OPENROUTER_MODELS = listOf(
     "google/gemini-2.5-flash" to "Gemini 2.5 Flash",
@@ -120,7 +115,7 @@ fun CopilotProviderPickerDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        MiuixRadioButton(
+                        RadioButton(
                             selected = isSelected,
                             onClick = {
                                 if (visible) {
@@ -130,14 +125,14 @@ fun CopilotProviderPickerDialog(
                             }
                         )
                         Column {
-                            MiuixText(
+                            Text(
                                 text = title,
                                 style = MiuixTheme.textStyles.body1.copy(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
                                 ),
                                 color = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
                             )
-                            MiuixText(
+                            Text(
                                 text = subtitle,
                                 style = MiuixTheme.textStyles.body2,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -151,7 +146,7 @@ fun CopilotProviderPickerDialog(
                     modifier = Modifier.weight(1f),
                     onClick = onDismiss,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.close),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -203,7 +198,7 @@ fun CopilotModelPickerDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        MiuixRadioButton(
+                        RadioButton(
                             selected = isSelected,
                             onClick = {
                                 if (visible) {
@@ -212,7 +207,7 @@ fun CopilotModelPickerDialog(
                                 }
                             }
                         )
-                        MiuixText(
+                        Text(
                             text = label,
                             style = MiuixTheme.textStyles.body1.copy(
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
@@ -227,7 +222,7 @@ fun CopilotModelPickerDialog(
                     modifier = Modifier.weight(1f),
                     onClick = onDismiss,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.close),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -258,7 +253,7 @@ fun CopilotCustomInstructionsDialog(
         onDismissRequest = onDismiss,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MiuixTextField(
+            TextField(
                 value = instructionsText,
                 onValueChange = { instructionsText = it },
                 label = stringResource(Res.string.copilot_custom_instructions_title),
@@ -272,7 +267,7 @@ fun CopilotCustomInstructionsDialog(
                     modifier = Modifier.weight(1f),
                     onClick = onDismiss,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.cancel),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -287,7 +282,7 @@ fun CopilotCustomInstructionsDialog(
                         }
                     },
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.save),
                         style = MiuixTheme.textStyles.button,
                     )

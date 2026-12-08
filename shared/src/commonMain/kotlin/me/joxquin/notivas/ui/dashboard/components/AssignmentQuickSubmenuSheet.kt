@@ -31,15 +31,6 @@ import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Rule
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -78,8 +69,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssignmentQuickSubmenuSheet(
     assignmentUi: AssignmentUiModel?,
@@ -203,14 +199,14 @@ fun AssignmentQuickSubmenuSheet(
                     ) {
                         Text(
                             text = item.courseName.ifBlank { "Canvas LMS" },
-                            style = MaterialTheme.typography.labelMedium.copy(
+                            style = MiuixTheme.textStyles.footnote1.copy(
                                 fontWeight = FontWeight.SemiBold
                             ),
                             color = MiuixTheme.colorScheme.primary
                         )
                         Text(
                             text = item.assignment.name,
-                            style = MaterialTheme.typography.titleMedium.copy(
+                            style = MiuixTheme.textStyles.body1.copy(
                                 fontWeight = FontWeight.Bold
                             ),
                             color = MiuixTheme.colorScheme.onSurface
@@ -239,7 +235,7 @@ fun AssignmentQuickSubmenuSheet(
                                     )
                                     Text(
                                         text = pointsText,
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                 }
@@ -271,7 +267,7 @@ fun AssignmentQuickSubmenuSheet(
                                     )
                                     Text(
                                         text = "${stringResource(Res.string.task_due_label)} $dueText",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                 }
@@ -341,7 +337,7 @@ fun AssignmentQuickSubmenuSheet(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = actionTitle,
-                                style = MaterialTheme.typography.bodyMedium.copy(
+                                style = MiuixTheme.textStyles.body2.copy(
                                     fontWeight = FontWeight.SemiBold
                                 ),
                                 color = MiuixTheme.colorScheme.primary
@@ -349,7 +345,7 @@ fun AssignmentQuickSubmenuSheet(
                             Spacer(Modifier.height(2.dp))
                             Text(
                                 text = actionDesc,
-                                style = MaterialTheme.typography.bodySmall.copy(
+                                style = MiuixTheme.textStyles.footnote1.copy(
                                     fontSize = 11.sp
                                 ),
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -460,7 +456,7 @@ private fun MiuixSubmenuRow(
         }
         Text(
             text = title,
-            style = MaterialTheme.typography.bodyMedium.copy(
+            style = MiuixTheme.textStyles.body2.copy(
                 fontWeight = FontWeight.Medium
             ),
             color = MiuixTheme.colorScheme.onSurface

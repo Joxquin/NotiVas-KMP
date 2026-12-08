@@ -13,15 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card as M3Card
-import androidx.compose.material3.CardDefaults as M3CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton as M3TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -52,7 +43,7 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.NumberPicker
 import top.yukonga.miuix.kmp.basic.SnackbarDuration
 import top.yukonga.miuix.kmp.basic.TextButton
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassBottomSheet
 import top.yukonga.miuix.kmp.icon.MiuixIcons
@@ -63,8 +54,10 @@ import top.yukonga.miuix.kmp.theme.LocalDismissState
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import androidx.compose.foundation.layout.navigationBarsPadding
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomReminderBottomSheet(
     show: Boolean,
@@ -357,7 +350,7 @@ fun CustomReminderBottomSheet(
                             tint = MiuixTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.size(20.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = pastMsg,
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onErrorContainer,
@@ -383,7 +376,7 @@ fun CustomReminderBottomSheet(
                             tint = MiuixTheme.colorScheme.onErrorContainer,
                             modifier = Modifier.size(20.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.custom_reminder_due_warning),
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onErrorContainer,

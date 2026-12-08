@@ -50,15 +50,6 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Verified
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.Analytics
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text as M3Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -112,11 +103,11 @@ import me.joxquin.notivas.shared.resources.archive_tab_submitted
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.basic.InputField
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
@@ -136,8 +127,12 @@ import me.joxquin.notivas.ui.components.miuix.miuixPageScrollModifiers
 import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 import androidx.compose.foundation.layout.fillMaxHeight
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
 
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun TaskHistoryArchiveScreen(
     viewModel: ArchiveViewModel,
@@ -422,9 +417,9 @@ private fun ArchiveTabPill(
 private fun ArchiveSummaryCard(
     stats: ArchiveSummaryStats,
 ) {
-    MiuixCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
         insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
         pressFeedbackType = PressFeedbackType.None
     ) {
@@ -445,7 +440,7 @@ private fun ArchiveSummaryCard(
                         tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.archive_summary_card_title),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -459,7 +454,7 @@ private fun ArchiveSummaryCard(
                         .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.15f))
                         .padding(horizontal = 10.dp, vertical = 3.dp)
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.archive_semester_tag),
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -520,7 +515,7 @@ private fun ArchiveSummaryCard(
                     tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(15.dp)
                 )
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.archive_sync_banner, stats.totalLocalRecords),
                     fontSize = 11.sp,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -596,9 +591,9 @@ private fun AssignmentArchiveCard(
     onOpenUrl: (String) -> Unit,
     onRestoreToPending: () -> Unit
 ) {
-    MiuixCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
         insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
         pressFeedbackType = PressFeedbackType.Sink,
         onClick = onOpenAssignment
@@ -618,7 +613,7 @@ private fun AssignmentArchiveCard(
                         .background(MiuixTheme.colorScheme.surfaceContainerHigh)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    MiuixText(
+                    Text(
                         text = "${item.courseCode} • ${item.courseName}",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -652,7 +647,7 @@ private fun AssignmentArchiveCard(
                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(12.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.archive_discarded_date, dateFormatted),
                             fontSize = 10.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -673,7 +668,7 @@ private fun AssignmentArchiveCard(
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(12.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = dateFormatted,
                             fontSize = 10.sp,
                             color = MiuixTheme.colorScheme.primary
@@ -684,7 +679,7 @@ private fun AssignmentArchiveCard(
 
             // Title & Score
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MiuixText(
+                Text(
                     text = item.title,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -692,7 +687,7 @@ private fun AssignmentArchiveCard(
                 )
 
                 if (item.isDiscarded) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.archive_discarded_hint),
                         fontSize = 11.sp,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -705,14 +700,14 @@ private fun AssignmentArchiveCard(
                         val score = item.assignment.score ?: item.assignment.submission?.score
                         val maxPoints = item.assignment.pointsPossible ?: 20.0
                         if (score != null) {
-                            MiuixText(
+                            Text(
                                 text = "$score / $maxPoints pts",
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MiuixTheme.colorScheme.primary
                             )
                             val isMax = score >= maxPoints && maxPoints > 0
-                            MiuixText(
+                            Text(
                                 text = if (isMax) stringResource(Res.string.archive_max_score) else stringResource(
                                     Res.string.archive_graded_badge
                                 ),
@@ -720,7 +715,7 @@ private fun AssignmentArchiveCard(
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                         } else {
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.archive_graded_badge),
                                 fontSize = 12.sp,
                                 color = MiuixTheme.colorScheme.primary
@@ -747,7 +742,7 @@ private fun AssignmentArchiveCard(
                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(13.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.archive_auto_archived),
                             fontSize = 11.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -768,7 +763,7 @@ private fun AssignmentArchiveCard(
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(15.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.archive_action_restore_pending),
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -808,7 +803,7 @@ private fun AssignmentArchiveCard(
                                 modifier = Modifier.size(16.dp)
                             )
                         }
-                        MiuixText(
+                        Text(
                             text = artifactName,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
@@ -832,7 +827,7 @@ private fun AssignmentArchiveCard(
                                 tint = MiuixTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(13.dp)
                             )
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.archive_action_view_submission),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Medium,
@@ -851,9 +846,9 @@ private fun AssignmentArchiveCard(
 private fun ForumArchiveCard(
     item: ArchiveItem.ForumItem,
 ) {
-    MiuixCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
         insideMargin = androidx.compose.foundation.layout.PaddingValues(16.dp),
         pressFeedbackType = PressFeedbackType.Sink
     ) {
@@ -870,7 +865,7 @@ private fun ForumArchiveCard(
                         .background(MiuixTheme.colorScheme.surfaceContainerHigh)
                         .padding(horizontal = 8.dp, vertical = 3.dp)
                 ) {
-                    MiuixText(
+                    Text(
                         text = "${item.courseCode} • ${item.courseName}",
                         fontSize = 10.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -892,7 +887,7 @@ private fun ForumArchiveCard(
                         tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(13.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = item.timestamp?.take(10) ?: "",
                         fontSize = 10.sp,
                         color = MiuixTheme.colorScheme.primary
@@ -900,7 +895,7 @@ private fun ForumArchiveCard(
                 }
             }
 
-            MiuixText(
+            Text(
                 text = item.title,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -922,7 +917,7 @@ private fun ForumArchiveCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.archive_copilot_assisted),
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Medium,
@@ -954,7 +949,7 @@ private fun TextAdaptive(
     modifier: Modifier = Modifier
 ) {
     val defaultColor = if (color == Color.Unspecified) MiuixTheme.colorScheme.onSurface else color
-    MiuixText(
+    Text(
         text = text,
         fontSize = fontSize,
         fontWeight = fontWeight,

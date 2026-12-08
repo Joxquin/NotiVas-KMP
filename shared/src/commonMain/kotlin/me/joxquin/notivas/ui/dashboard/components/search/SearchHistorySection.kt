@@ -23,12 +23,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.School
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,13 +43,16 @@ import me.joxquin.notivas.shared.resources.search_quick_filter_materials
 import me.joxquin.notivas.shared.resources.search_quick_suggestions
 import me.joxquin.notivas.shared.resources.search_recent_title
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -93,7 +90,7 @@ fun SearchHistorySection(
 
                     Text(
                         text = stringResource(Res.string.search_clear_history),
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
                         color = primaryColor,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -120,9 +117,9 @@ fun SearchHistorySection(
         }
 
         // ─── 2. Acceso Directo Copilot IA ────────────────────────────────────
-        MiuixCard(
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
             insideMargin = androidx.compose.foundation.layout.PaddingValues(14.dp),
             pressFeedbackType = PressFeedbackType.Sink,
             onClick = onAskAi
@@ -150,12 +147,12 @@ fun SearchHistorySection(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = stringResource(Res.string.search_copilot_card_title),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                         color = onSurfaceColor
                     )
                     Text(
                         text = stringResource(Res.string.search_copilot_card_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MiuixTheme.textStyles.footnote1,
                         color = onVariantColor
                     )
                 }
@@ -235,7 +232,7 @@ private fun SearchChip(
             )
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
+                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Medium),
                 color = contentColor
             )
             Box(
@@ -286,7 +283,7 @@ private fun QuickFilterChip(
             )
             Text(
                 text = label,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
                 color = contentColor
             )
         }
