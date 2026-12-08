@@ -108,7 +108,7 @@ fun ImportTemplateDialog(
                                 width = if (isSelected) 2.dp else 1.dp,
                                 color = if (isSelected) MiuixTheme.colorScheme.primary
                                 else MiuixTheme.colorScheme.onSurfaceVariantSummary,
-                                cornerRadius = 16.dp,
+                                shape = RoundedCornerShape(16.dp),
                             )
                             .clickable { selectedTemplate = template },
                         colors = CardDefaults.defaultColors(

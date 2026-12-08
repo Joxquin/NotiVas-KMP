@@ -89,7 +89,7 @@ fun InicioTopAppBar(
                 )
             }
         },
-        title = if (isScrolled) title else "",,
+        title = if (isScrolled) title else "",
         actions = {
             if (actionsEnabled) {
                 IconButton(onClick = onNavigateToSchedule) {
