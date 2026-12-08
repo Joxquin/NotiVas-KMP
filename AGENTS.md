@@ -105,7 +105,7 @@ Card(
 ```
 
 ### 2. Campos de Búsqueda y Entrada (`TextField`, `MiuixGlassTextField` vs `GlassSearchOverlay`)
-- **Campos de formulario y diálogo:** Utilizar `TextField` nativo con título/etiqueta flotante (`label = "..."`) o `MiuixGlassTextField` (`GlassTextField` basado en `rememberTextFieldState()`) en superficies Glass de Miuix `0.9.5-rc03`.
+- **Campos de formulario y diálogo:** Utilizar `TextField` nativo con título/etiqueta flotante (`label = "..."`) o `MiuixGlassTextField` (`GlassTextField` basado en `rememberTextFieldState()`) en superficies Glass de Miuix `0.9.5-rc05`.
   ```kotlin
   val fieldColors = if (themeStyle == AppThemeStyle.MIUIX) {
       TextFieldDefaults.textFieldColors()
@@ -166,7 +166,7 @@ Card(
   - Debe recibir el fondo difuminado en tiempo real (`backdrop: Backdrop?`) provisto por la pantalla o `rememberMiuixBlurBackdrop()`.
   - El contenedor hijo scrollable debe incorporar `.navigationBarsPadding()` para desplazar con holgura los márgenes del sistema.
   - **Botones de acción y cierre en cabecera de BottomSheet:**
-    - En `GlassBottomSheet` con `progressiveBlur = true`, usar `GlassIconButton` con iconos de `MiuixIcons.Symbol.*.toImageVector()` en `startAction` / `endAction` para heredar el material, el backdrop y la animación del header (patrón oficial de Miuix `0.9.5-rc03`).
+    - En `GlassBottomSheet` con `progressiveBlur = true`, usar `GlassIconButton` con iconos de `MiuixIcons.Symbol.*.toImageVector()` en `startAction` / `endAction` para heredar el material, el backdrop y la animación del header (patrón oficial de Miuix `0.9.5-rc05`).
     - En `WindowBottomSheet` y `ModalBottomSheet` (o diálogos estándar), usar `top.yukonga.miuix.kmp.basic.IconButton` sin fondo de cápsula (`backgroundColor = Color.Unspecified`).
   - El botón de cierre en `startAction` utiliza `val dismissState = LocalDismissState.current` y `dismissState?.invoke()`.
   - `GlassBottomSheet` maneja sus propios márgenes laterales internos oficiales (`GlassBottomSheetDefaults.InsideMargin = DpSize(12.dp, 0.dp)`).
@@ -327,7 +327,7 @@ Compose Multiplatform procesa los recursos de strings mediante un motor propio y
 10. **¿Se eliminaron los colores hexadecimales estáticos?** Usar exclusivamente `MiuixTheme.colorScheme.*`.
 11. **¿Paquetes de materiales e imports correctos?** Importar `GlassShadows`, `GlassDefaults`, `RuntimeShader` e `isRuntimeShaderSupported` desde `top.yukonga.miuix.kmp.material.*` (no desde `.glass` ni `.blur`).
 12. **¿Regla de emojis cumplida?** Cero emojis en código, textos, logs o mensajes de commit.
-13. **¿Iconos en BottomSheet acordes al tipo de Sheet?** En `GlassBottomSheet` con `progressiveBlur = true`, usar `GlassIconButton` con `MiuixIcons.Symbol.*.toImageVector()` en `startAction`/`endAction` para heredar el material, el backdrop y la animación del header, como en el ejemplo oficial de Miuix `0.9.5-rc03`. En `WindowBottomSheet` y `ModalBottomSheet`, usar `IconButton` de `top.yukonga.miuix.kmp.basic`.
+13. **¿Iconos en BottomSheet acordes al tipo de Sheet?** En `GlassBottomSheet` con `progressiveBlur = true`, usar `GlassIconButton` con `MiuixIcons.Symbol.*.toImageVector()` en `startAction`/`endAction` para heredar el material, el backdrop y la animación del header, como en el ejemplo oficial de Miuix `0.9.5-rc05`. En `WindowBottomSheet` y `ModalBottomSheet`, usar `IconButton` de `top.yukonga.miuix.kmp.basic`.
 14. **¿`popupHost = {}` y `TopLayer` aplicados?** Todo `Scaffold` hijo en MIUIX debe pasar `popupHost = {}`, y cualquier overlay a pantalla completa sobre el `HorizontalPager` debe elevarse con `TopLayer`.
 
 <!-- graphify-rules-start (managed by `graphify init`) -->
