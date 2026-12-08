@@ -68,6 +68,9 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Download
 
 enum class ConsignaIconType {
     CAPACITY,
@@ -353,7 +356,7 @@ fun ConsignaSectionItem(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Download,
+                                            imageVector = MiuixIcons.Symbol.Download.toImageVector(),
                                             contentDescription = null,
                                             tint = onPrimaryColor,
                                             modifier = Modifier.size(16.dp)

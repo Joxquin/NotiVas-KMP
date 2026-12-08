@@ -112,6 +112,9 @@ import top.yukonga.miuix.kmp.basic.SwitchDefaults
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
 
 @Composable
 fun AjustesTokenScreen(
@@ -266,7 +269,7 @@ fun AjustesTokenScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Info,
+                                        imageVector = MiuixIcons.Symbol.Info.toImageVector(),
                                         contentDescription = null,
                                         tint = MiuixTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp)

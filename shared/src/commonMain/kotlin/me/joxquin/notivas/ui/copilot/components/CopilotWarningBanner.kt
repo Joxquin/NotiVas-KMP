@@ -33,6 +33,9 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Key
 
 @Composable
 fun CopilotWarningBanner(
@@ -95,7 +98,7 @@ fun CopilotWarningBanner(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Key,
+                        imageVector = MiuixIcons.Symbol.Key.toImageVector(),
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)

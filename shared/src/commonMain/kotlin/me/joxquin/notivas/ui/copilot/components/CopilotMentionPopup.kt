@@ -57,6 +57,9 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Folder
 
 /**
  * Componente flotante de autocompletado para menciones con '@'.
@@ -286,7 +289,7 @@ private fun getResourceIcon(type: MentionResourceType): ImageVector {
     return when (type) {
         MentionResourceType.ALL_COURSE -> Icons.Default.Class
         MentionResourceType.ASSIGNMENT -> Icons.AutoMirrored.Filled.Assignment
-        MentionResourceType.MODULE -> Icons.Default.Folder
+        MentionResourceType.MODULE -> MiuixIcons.Symbol.Folder.toImageVector()
         MentionResourceType.FILE -> Icons.Default.Description
         MentionResourceType.DISCUSSION -> Icons.Default.Forum
     }

@@ -40,6 +40,10 @@ import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 /**
  * Tarjeta contextual dedicada para evaluaciones en linea y cuestionarios (Quizzes) de Canvas.
@@ -141,7 +145,7 @@ fun AssignmentQuizCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else Icons.Default.Schedule,
+                            imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else MiuixIcons.Symbol.Schedule.toImageVector(),
                             contentDescription = null,
                             tint = if (isAlreadyCompleted) {
                                 MiuixTheme.colorScheme.primary
@@ -247,7 +251,7 @@ fun AssignmentQuizCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Info,
+                    imageVector = MiuixIcons.Symbol.Info.toImageVector(),
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier

@@ -91,6 +91,9 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Alarm
 
 @Composable
 fun OnboardingPermissionsScreen(
@@ -206,7 +209,7 @@ fun OnboardingPermissionsScreen(
 
                 // 4. Tarjeta 2: Alarmas Exactas
                 ExpressivePermissionRow(
-                    icon = Icons.Outlined.Alarm,
+                    icon = MiuixIcons.Symbol.Alarm.toImageVector(),
                     title = stringResource(Res.string.onboarding_alarms_title),
                     description = stringResource(Res.string.onboarding_alarms_desc),
                     isGranted = canScheduleAlarms,

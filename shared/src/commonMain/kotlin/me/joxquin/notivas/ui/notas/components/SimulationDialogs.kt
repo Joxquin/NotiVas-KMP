@@ -59,6 +59,10 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.TabRow
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Link
 
 // ─── 1. Dialog: Añadir Evaluación (Canvas vs Vacío) ─────────────────────────
 @Composable
@@ -210,7 +214,7 @@ fun AddAssignmentDialog(
                                         }
                                     }
                                     Icon(
-                                        imageVector = Icons.Default.Add,
+                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
                                         contentDescription = stringResource(Res.string.simulation_action_add),
                                         tint = MiuixTheme.colorScheme.primary,
                                     )
@@ -494,7 +498,7 @@ fun LinkPlaceholderDialog(
                                     }
                                 }
                                 Icon(
-                                    imageVector = Icons.Default.Link,
+                                    imageVector = MiuixIcons.Symbol.Link.toImageVector(),
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.primary,
                                 )

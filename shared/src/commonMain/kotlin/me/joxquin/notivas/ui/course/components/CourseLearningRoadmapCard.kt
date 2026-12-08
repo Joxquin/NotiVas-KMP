@@ -47,6 +47,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 @Composable
 fun CourseLearningRoadmapCard(
@@ -297,7 +301,7 @@ private fun RoadmapItemPreviewRow(
                 )
             } else if (item.isPending) {
                 Icon(
-                    imageVector = Icons.Outlined.Schedule,
+                    imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                     contentDescription = null,
                     tint = statusIconTint,
                     modifier = Modifier.size(14.dp)
@@ -311,7 +315,7 @@ private fun RoadmapItemPreviewRow(
                 )
             } else if (isLink) {
                 Icon(
-                    imageVector = Icons.Filled.Link,
+                    imageVector = MiuixIcons.Symbol.Link.toImageVector(),
                     contentDescription = null,
                     tint = statusIconTint,
                     modifier = Modifier.size(14.dp)

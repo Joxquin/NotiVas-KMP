@@ -61,6 +61,9 @@ import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 
 /**
  * Carrusel interactivo que unifica "Ver mi rendimiento" y "Configuración de fórmulas"
@@ -405,7 +408,7 @@ private fun FormulasSlideContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (unconfiguredCount > 0) Icons.Outlined.Tune else Icons.Default.CheckCircle,
+                        imageVector = if (unconfiguredCount > 0) MiuixIcons.Symbol.Tune.toImageVector() else Icons.Default.CheckCircle,
                         contentDescription = null,
                         tint = primaryColor,
                         modifier = Modifier.size(18.dp)
@@ -429,7 +432,7 @@ private fun FormulasSlideContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = if (unconfiguredCount > 0) Icons.Outlined.Tune else Icons.Default.CheckCircle,
+                        imageVector = if (unconfiguredCount > 0) MiuixIcons.Symbol.Tune.toImageVector() else Icons.Default.CheckCircle,
                         contentDescription = null,
                         tint = primaryColor,
                         modifier = Modifier.size(12.dp)

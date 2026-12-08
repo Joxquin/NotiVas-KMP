@@ -36,6 +36,9 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 @Composable
 fun ForoDetailHeroCard(
@@ -205,7 +208,7 @@ fun ForoDetailHeroCard(
                             horizontalArrangement = Arrangement.spacedBy(3.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Schedule,
+                                imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                                 contentDescription = null,
                                 tint = dueColor,
                                 modifier = Modifier.size(12.dp)

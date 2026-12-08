@@ -66,6 +66,9 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
 
 @Composable
 fun ForoDetailRepliesSection(
@@ -138,7 +141,7 @@ fun ForoDetailRepliesSection(
                             color = primaryColor
                         )
                         Icon(
-                            imageVector = if (isAllRepliesExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = if (isAllRepliesExpanded) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                             contentDescription = null,
                             tint = primaryColor,
                             modifier = Modifier.size(14.dp)
@@ -241,7 +244,7 @@ fun ForoDetailRepliesSection(
                         )
                         Spacer(Modifier.size(4.dp))
                         Icon(
-                            imageVector = if (isAllRepliesExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = if (isAllRepliesExpanded) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                             contentDescription = null,
                             tint = primaryColor,
                             modifier = Modifier.size(16.dp)

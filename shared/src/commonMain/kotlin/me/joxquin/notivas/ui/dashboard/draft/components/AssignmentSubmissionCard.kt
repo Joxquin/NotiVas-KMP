@@ -90,6 +90,14 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 enum class SubmissionTab {
     UPLOAD,
@@ -360,7 +368,7 @@ fun AssignmentSubmissionCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Lock,
+                        imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(20.dp)
@@ -468,7 +476,7 @@ fun AssignmentSubmissionCard(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Schedule,
+                                    imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(13.dp)
@@ -527,7 +535,7 @@ fun AssignmentSubmissionCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Schedule,
+                            imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                             contentDescription = null,
                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(16.dp)
@@ -667,7 +675,7 @@ fun AssignmentSubmissionCard(
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Default.Download,
+                                                    imageVector = MiuixIcons.Symbol.Download.toImageVector(),
                                                     contentDescription = null,
                                                     tint = MiuixTheme.colorScheme.onSurface,
                                                     modifier = Modifier.size(15.dp)
@@ -759,7 +767,7 @@ fun AssignmentSubmissionCard(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Link,
+                                    imageVector = MiuixIcons.Symbol.Link.toImageVector(),
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
@@ -840,7 +848,7 @@ fun AssignmentSubmissionCard(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                imageVector = if (showDeliveryOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                imageVector = if (showDeliveryOptions) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                                 contentDescription = null,
                                 tint = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
@@ -869,7 +877,7 @@ fun AssignmentSubmissionCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = if (isHardLocked) Icons.Default.Lock else Icons.Default.CheckCircle,
+                            imageVector = if (isHardLocked) MiuixIcons.Symbol.Lock.toImageVector() else Icons.Default.CheckCircle,
                             contentDescription = null,
                             tint = if (isHardLocked) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -1069,7 +1077,7 @@ fun AssignmentSubmissionCard(
                                         modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Refresh,
+                                            imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                             contentDescription = stringResource(Res.string.assignment_submission_change_file),
                                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                             modifier = Modifier.size(18.dp)

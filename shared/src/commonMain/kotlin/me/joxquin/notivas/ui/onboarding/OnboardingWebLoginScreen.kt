@@ -57,6 +57,10 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Key
+import top.yukonga.miuix.kmp.icon.symbol.Lock
 
 @Composable
 fun OnboardingWebLoginScreen(
@@ -96,7 +100,7 @@ fun OnboardingWebLoginScreen(
                 actions = {
                     IconButton(onClick = onUseManualToken) {
                         Icon(
-                            imageVector = Icons.Outlined.Key,
+                            imageVector = MiuixIcons.Symbol.Key.toImageVector(),
                             contentDescription = stringResource(Res.string.onboarding_token_switch_btn),
                             tint = MiuixTheme.colorScheme.primary
                         )
@@ -142,7 +146,7 @@ fun OnboardingWebLoginScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Lock,
+                        imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
                         tint = MiuixTheme.colorScheme.primary

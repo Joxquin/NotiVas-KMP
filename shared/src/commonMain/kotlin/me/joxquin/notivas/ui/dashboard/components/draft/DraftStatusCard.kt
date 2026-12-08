@@ -34,6 +34,9 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Send
 
 @Composable
 fun DraftStatusCard(
@@ -335,7 +338,7 @@ fun DraftStatusCard(
                     )
                     ActionButton(
                         text = stringResource(Res.string.draft_btn_send_to_canvas),
-                        icon = Icons.Default.Send,
+                        icon = MiuixIcons.Symbol.Send.toImageVector(),
                         bgColor = MiuixTheme.colorScheme.surfaceContainerHigh,
                         textColor = MiuixTheme.colorScheme.onSurface,
                         enabled = isDocumentReady,

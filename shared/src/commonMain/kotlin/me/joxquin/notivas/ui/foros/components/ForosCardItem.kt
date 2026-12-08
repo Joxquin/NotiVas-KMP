@@ -42,6 +42,10 @@ import me.joxquin.notivas.shared.resources.*
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
+import top.yukonga.miuix.kmp.icon.symbol.Timer
 
 private val HTML_TAG_REGEX = Regex("<[^>]*>")
 private val HTML_NBSP_REGEX = Regex("&nbsp;")
@@ -265,7 +269,7 @@ fun ForosCardItem(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = if (isUrgent) Icons.Default.Timer else Icons.Default.Schedule,
+                        imageVector = if (isUrgent) MiuixIcons.Symbol.Timer.toImageVector() else MiuixIcons.Symbol.Schedule.toImageVector(),
                         contentDescription = null,
                         tint = if (isUrgent) errorColor else primaryColor,
                         modifier = Modifier.size(14.dp)

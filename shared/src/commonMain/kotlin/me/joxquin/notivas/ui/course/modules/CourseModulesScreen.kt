@@ -80,6 +80,10 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.Lock
 
 @Composable
 fun CourseModulesScreen(
@@ -233,7 +237,7 @@ private fun ModuleExpandableCard(
                 // Indicador de completitud o bloqueo a la izquierda (según Imagen 1 y 2)
                 if (module.isLocked) {
                     Icon(
-                        imageVector = Icons.Filled.Lock,
+                        imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                         contentDescription = stringResource(Res.string.course_module_locked_status),
                         tint = onSurfaceVariantColor,
                         modifier = Modifier.size(20.dp)
@@ -316,7 +320,7 @@ private fun ModuleExpandableCard(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Filled.Lock,
+                                    imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                                     contentDescription = null,
                                     tint = onSurfaceVariantColor,
                                     modifier = Modifier.size(16.dp)
@@ -408,7 +412,7 @@ private fun ModuleItemDetailRow(
             item.type.equals("Discussion", ignoreCase = true) -> Icons.Default.Forum
             item.type.equals("Assignment", ignoreCase = true) || item.type.equals("Quiz", ignoreCase = true) -> Icons.AutoMirrored.Filled.Assignment
             item.type.equals("File", ignoreCase = true) -> Icons.Outlined.CloudDownload
-            item.type.equals("ExternalUrl", ignoreCase = true) -> Icons.Default.Link
+            item.type.equals("ExternalUrl", ignoreCase = true) -> MiuixIcons.Symbol.Link.toImageVector()
             else -> Icons.Outlined.Description
         }
 

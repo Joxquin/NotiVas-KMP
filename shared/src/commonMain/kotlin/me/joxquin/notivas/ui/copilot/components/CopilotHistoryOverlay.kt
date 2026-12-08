@@ -122,6 +122,9 @@ import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.ButtonDefaults as M3ButtonDefaults
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.TextButton as M3TextButton
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Delete
+import top.yukonga.miuix.kmp.icon.symbol.Edit
 
 /**
  * Overlay de historial de consultas de Copilot con input de busqueda reactivo integrado.
@@ -445,7 +448,7 @@ fun CopilotHistoryOverlay(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Add,
+                                    imageVector = MiuixIcons.Symbol.Add.toImageVector(),
                                     contentDescription = null,
                                     tint = colors.primary,
                                     modifier = Modifier.size(20.dp)
@@ -627,7 +630,7 @@ private fun HistorySessionRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onRename, modifier = Modifier.size(34.dp)) {
                     Icon(
-                        imageVector = Icons.Default.Edit,
+                        imageVector = MiuixIcons.Symbol.Edit.toImageVector(),
                         contentDescription = stringResource(Res.string.copilot_action_rename),
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(18.dp)
@@ -635,7 +638,7 @@ private fun HistorySessionRow(
                 }
                 IconButton(onClick = onDelete, modifier = Modifier.size(34.dp)) {
                     Icon(
-                        imageVector = Icons.Default.Delete,
+                        imageVector = MiuixIcons.Symbol.Delete.toImageVector(),
                         contentDescription = stringResource(Res.string.copilot_action_delete),
                         tint = MiuixTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)

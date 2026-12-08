@@ -32,6 +32,9 @@ import me.joxquin.notivas.shared.resources.*
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Search
 
 data class QuickChipItem(
     val label: String,
@@ -49,7 +52,7 @@ fun CopilotQuickChipsRow(
         QuickChipItem(
             label = stringResource(Res.string.copilot_chip_web_label),
             prompt = stringResource(Res.string.copilot_chip_web_prompt),
-            icon = Icons.Default.Search,
+            icon = MiuixIcons.Symbol.Search.toImageVector(),
             iconTint = MiuixTheme.colorScheme.primary
         ),
         QuickChipItem(

@@ -95,6 +95,9 @@ import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Key
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -332,7 +335,7 @@ fun OnboardingWelcomeDomainScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Outlined.Key,
+                                imageVector = MiuixIcons.Symbol.Key.toImageVector(),
                                 contentDescription = null,
                                 tint = if (showTokenInput) {
                                     MiuixTheme.colorScheme.onSurface
@@ -492,7 +495,7 @@ fun OnboardingWelcomeDomainScreen(
                                             visualTransformation = if (isTokenVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                             leadingIcon = {
                                                 Icon(
-                                                    imageVector = Icons.Outlined.Key,
+                                                    imageVector = MiuixIcons.Symbol.Key.toImageVector(),
                                                     contentDescription = null,
                                                     tint = MiuixTheme.colorScheme.primary
                                                 )

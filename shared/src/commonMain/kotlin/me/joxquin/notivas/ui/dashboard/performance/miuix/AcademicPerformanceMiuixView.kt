@@ -111,6 +111,10 @@ import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 
 /**
  * Vista nativa dedicada de Rendimiento Académico para Xiaomi HyperOS / Compose MIUIX UI.
@@ -170,7 +174,7 @@ fun AcademicPerformanceMiuixView(
                                 backdrop = backdrop
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                     contentDescription = stringResource(Res.string.performance_current_week),
                                     tint = primaryColor
                                 )
@@ -1031,7 +1035,7 @@ private fun MiuixCourseItemCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Icon(
-                    imageVector = Icons.Default.Tune,
+                    imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                     contentDescription = null,
                     tint = primaryColor,
                     modifier = Modifier.size(13.dp)

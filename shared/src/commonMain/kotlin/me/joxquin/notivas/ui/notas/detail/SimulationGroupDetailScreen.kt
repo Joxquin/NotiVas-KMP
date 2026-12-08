@@ -85,6 +85,10 @@ import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Link
 
 @Composable
 fun SimulationGroupDetailScreen(
@@ -236,7 +240,7 @@ fun SimulationGroupDetailScreen(
                             backdrop = backdrop
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Edit,
+                                imageVector = MiuixIcons.Symbol.Edit.toImageVector(),
                                 contentDescription = stringResource(Res.string.cd_edit),
                                 tint = MiuixTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
@@ -534,7 +538,7 @@ private fun GroupItemMiuixCard(
                         ),
                         insideMargin = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
                     ) {
-                        Icon(Icons.Default.Link, contentDescription = null, modifier = Modifier.size(14.dp))
+                        Icon(MiuixIcons.Symbol.Link.toImageVector(), contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.size(4.dp))
                         Text(
                             text = "Vincular",

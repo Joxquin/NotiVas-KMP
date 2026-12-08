@@ -110,6 +110,7 @@ import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 
 private enum class CopilotQuickMenuSubmenu {
     PROVIDER,
@@ -475,7 +476,7 @@ fun CopilotScreen(
             )
             GlassPopupItem(
                 text = stringResource(Res.string.copilot_custom_instructions_title),
-                icon = Icons.Default.Tune,
+                icon = MiuixIcons.Symbol.Tune.toImageVector(),
                 onClick = {
                     showQuickSettingsMenu = false
                     showCustomInstructionsDialog = true
@@ -483,7 +484,7 @@ fun CopilotScreen(
             )
             GlassPopupItem(
                 text = stringResource(Res.string.nav_ajustes),
-                icon = Icons.Default.Settings,
+                icon = MiuixIcons.Symbol.Settings.toImageVector(),
                 onClick = {
                     showQuickSettingsMenu = false
                     onNavigateToSettings()

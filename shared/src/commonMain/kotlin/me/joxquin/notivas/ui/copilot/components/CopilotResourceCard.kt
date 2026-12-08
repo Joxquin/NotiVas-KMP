@@ -46,6 +46,9 @@ import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 enum class ResourceCardType {
     ASSIGNMENT,
@@ -275,7 +278,7 @@ private fun ResourceCardBody(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Schedule,
+                            imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                             contentDescription = null,
                             tint = onSurfaceSecondaryColor,
                             modifier = Modifier.size(12.dp)

@@ -47,6 +47,9 @@ import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
 
 @Composable
 fun HeroSummaryCard(
@@ -74,7 +77,7 @@ fun HeroSummaryCard(
             stringResource(Res.string.hero_status_watch),
             MiuixTheme.colorScheme.surfaceContainerHigh,
             MiuixTheme.colorScheme.onSurface,
-            Icons.Default.Info
+            MiuixIcons.Symbol.Info.toImageVector()
         )
         RiskLevel.HighRisk -> Quadruple(
             stringResource(Res.string.hero_status_risk),
@@ -86,7 +89,7 @@ fun HeroSummaryCard(
             stringResource(Res.string.hero_status_no_data),
             MiuixTheme.colorScheme.surfaceContainerHigh,
             MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            Icons.Default.Info
+            MiuixIcons.Symbol.Info.toImageVector()
         )
     }
 

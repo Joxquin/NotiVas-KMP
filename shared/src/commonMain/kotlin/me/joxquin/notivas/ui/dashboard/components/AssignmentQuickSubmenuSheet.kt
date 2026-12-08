@@ -75,6 +75,8 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.symbol.Alarm
+import top.yukonga.miuix.kmp.icon.symbol.Share
 
 @Composable
 fun AssignmentQuickSubmenuSheet(
@@ -398,7 +400,7 @@ fun AssignmentQuickSubmenuSheet(
                             }
                         )
                         MiuixSubmenuRow(
-                            icon = Icons.Default.Alarm,
+                            icon = MiuixIcons.Symbol.Alarm.toImageVector(),
                             title = stringResource(Res.string.task_submenu_custom_reminder),
                             iconTint = MiuixTheme.colorScheme.primary,
                             onClick = {
@@ -406,7 +408,7 @@ fun AssignmentQuickSubmenuSheet(
                             }
                         )
                         MiuixSubmenuRow(
-                            icon = Icons.Default.Share,
+                            icon = MiuixIcons.Symbol.Share.toImageVector(),
                             title = stringResource(Res.string.task_submenu_share),
                             iconTint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             onClick = onDismissRequest

@@ -77,6 +77,10 @@ import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Link
 
 @Immutable
 data class SearchResultColors(
@@ -714,10 +718,10 @@ private fun SearchMaterialResultRow(
 ) {
     val icon = when (material.item.type.lowercase()) {
         "file" -> Icons.Outlined.Description
-        "externalurl", "url" -> Icons.Default.Link
+        "externalurl", "url" -> MiuixIcons.Symbol.Link.toImageVector()
         "discussion" -> Icons.Default.Forum
         "assignment" -> Icons.AutoMirrored.Outlined.Assignment
-        else -> Icons.Outlined.Folder
+        else -> MiuixIcons.Symbol.Folder.toImageVector()
     }
 
     Row(

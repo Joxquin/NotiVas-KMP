@@ -111,6 +111,9 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.TabRow
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Compress
 
 private enum class ForoCopilotProgressStep {
     READING_PROMPT,
@@ -907,7 +910,7 @@ private fun CopilotResultViewMiuix(
                                                 }
                                             )
                                             ToneOptionRowMiuix(
-                                                icon = Icons.Default.Compress,
+                                                icon = MiuixIcons.Symbol.Compress.toImageVector(),
                                                 text = stringResource(Res.string.copilot_assist_tone_concise),
                                                 isSelected = selectedTone == toneConcisePrompt,
                                                 onClick = {

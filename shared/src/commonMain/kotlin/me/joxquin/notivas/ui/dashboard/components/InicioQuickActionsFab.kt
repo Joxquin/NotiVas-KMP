@@ -36,6 +36,9 @@ import top.yukonga.miuix.kmp.basic.FloatingActionButton
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
 
 @Composable
 fun InicioQuickActionsFab(
@@ -142,7 +145,7 @@ fun InicioQuickActionsFab(
             modifier = Modifier.size(56.dp)
         ) {
             Icon(
-                imageVector = Icons.Default.Add,
+                imageVector = MiuixIcons.Symbol.Add.toImageVector(),
                 contentDescription = stringResource(Res.string.cd_quick_actions),
                 modifier = Modifier
                     .size(28.dp)

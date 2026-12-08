@@ -88,6 +88,11 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Share
 
 private val CARD_TAG_REGEX = Regex("""(?:\s*[-•*]?\s*)?::card\[(.*?)\]::\s*""")
 private val CARD_PROP_REGEX = Regex("""(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^,\s\]]+))""")
@@ -362,7 +367,7 @@ fun CopilotMessageBubble(
 
                         // Botón Compartir
                         CopilotActionButton(
-                            icon = Icons.Default.Share,
+                            icon = MiuixIcons.Symbol.Share.toImageVector(),
                             label = stringResource(Res.string.copilot_share),
 
                             onClick = {
@@ -377,7 +382,7 @@ fun CopilotMessageBubble(
                         // Botón Regenerar
                         if (onRegenerate != null) {
                             CopilotActionButton(
-                                icon = Icons.Default.Refresh,
+                                icon = MiuixIcons.Symbol.Refresh.toImageVector(),
                                 label = stringResource(Res.string.copilot_regenerate),
 
                                 onClick = onRegenerate
@@ -978,7 +983,7 @@ fun CopilotSourcesAccordion(
                 )
             }
             Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                imageVector = if (expanded) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                 contentDescription = null,
                 tint = MiuixTheme.colorScheme.onSurfaceSecondary,
                 modifier = Modifier.size(16.dp)

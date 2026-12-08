@@ -31,6 +31,9 @@ import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 
 enum class MainDestination(
     val titleRes: StringResource,
@@ -40,7 +43,7 @@ enum class MainDestination(
     Inicio(Res.string.nav_inicio, Icons.Filled.Home, Icons.Outlined.Home),
     Utilidades(Res.string.nav_utilidades, Icons.Filled.Analytics, Icons.Outlined.Analytics),
     Copilot(Res.string.nav_copilot, Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
-    Ajustes(Res.string.nav_ajustes, Icons.Filled.Settings, Icons.Outlined.Settings)
+    Ajustes(Res.string.nav_ajustes, MiuixIcons.Symbol.Settings.toImageVector(), MiuixIcons.Symbol.Settings.toImageVector())
 }
 
 @Composable

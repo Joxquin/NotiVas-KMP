@@ -86,6 +86,9 @@ import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Lock
 
 @Composable
 fun OnboardingGoogleDriveScreen(
@@ -252,7 +255,7 @@ fun OnboardingGoogleDriveScreen(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 DriveFeatureCard(
-                    icon = Icons.Outlined.Lock,
+                    icon = MiuixIcons.Symbol.Lock.toImageVector(),
                     title = stringResource(Res.string.onboarding_cloud_card_privacy_title),
                     description = stringResource(Res.string.onboarding_cloud_card_privacy_desc)
                 )

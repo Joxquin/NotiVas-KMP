@@ -62,6 +62,11 @@ import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Bookmark
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Send
 
 @Composable
 fun ForoDetailEditorSection(
@@ -356,7 +361,7 @@ fun ForoDetailEditorSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = if (isDraftSaved) Icons.Default.Check else Icons.Default.Bookmark,
+                        imageVector = if (isDraftSaved) Icons.Default.Check else MiuixIcons.Symbol.Bookmark.toImageVector(),
                         contentDescription = null,
                         tint = onSurface,
                         modifier = Modifier.size(16.dp)
@@ -426,7 +431,7 @@ fun ForoDetailEditorSection(
                         )
                         Spacer(Modifier.size(6.dp))
                         Icon(
-                            imageVector = if (isExpired) Icons.Default.Lock else Icons.Default.Send,
+                            imageVector = if (isExpired) MiuixIcons.Symbol.Lock.toImageVector() else MiuixIcons.Symbol.Send.toImageVector(),
                             contentDescription = null,
                             tint = publishBtnTextColor,
                             modifier = Modifier.size(16.dp)

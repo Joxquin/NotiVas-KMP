@@ -32,6 +32,9 @@ import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import kotlin.math.roundToInt
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Folder
 
 @Composable
 fun SimulationGroupSummaryCard(
@@ -66,7 +69,7 @@ fun SimulationGroupSummaryCard(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Outlined.Folder,
+                    imageVector = MiuixIcons.Symbol.Folder.toImageVector(),
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(24.dp)

@@ -37,6 +37,9 @@ import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Search
 
 private data class SuggestionItem(
     val icon: ImageVector,
@@ -66,7 +69,7 @@ fun CopilotQuickSuggestionsSection(
             iconTint = MiuixTheme.colorScheme.secondary
         ),
         SuggestionItem(
-            icon = Icons.Default.Search,
+            icon = MiuixIcons.Symbol.Search.toImageVector(),
             text = stringResource(Res.string.copilot_suggestion_research_q),
             iconTint = MiuixTheme.colorScheme.primary
         )

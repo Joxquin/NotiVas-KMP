@@ -45,6 +45,9 @@ import top.yukonga.miuix.kmp.basic.Surface
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.Button
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 
 @JsFun("() => window.NotiVasPairing && window.NotiVasPairing.createChannel()")
 private external fun jsCreatePairingChannel()
@@ -242,7 +245,7 @@ actual fun CanvasLoginWebView(
                         },
                         cornerRadius = 12.dp
                     ) {
-                        Icon(imageVector = Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(imageVector = MiuixIcons.Symbol.Refresh.toImageVector(), contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Generar nuevo código")
                     }
