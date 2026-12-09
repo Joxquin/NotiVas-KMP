@@ -7,7 +7,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -21,10 +20,15 @@ import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 
 data class RubricCriterionUi(
     val title: String,
@@ -86,12 +90,12 @@ fun AssignmentRubricCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Tune,
+                        imageVector = MiuixIcons.Symbol.Tune.toImageVector(),
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.task_rubric_header),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
@@ -100,7 +104,7 @@ fun AssignmentRubricCard(
                 }
 
                 if (criteria.isNotEmpty()) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.task_rubric_criteria_count, criteria.size),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
@@ -119,12 +123,12 @@ fun AssignmentRubricCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Info,
+                        imageVector = MiuixIcons.Symbol.Info.toImageVector(),
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(20.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.task_rubric_empty),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Normal,
@@ -175,7 +179,7 @@ private fun RubricItemMiuix(item: RubricCriterionUi, modifier: Modifier = Modifi
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                MiuixText(
+                Text(
                     text = item.title,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -186,7 +190,7 @@ private fun RubricItemMiuix(item: RubricCriterionUi, modifier: Modifier = Modifi
                 )
 
                 val pointsFormatted = if (item.points % 1.0 == 0.0) "${item.points.toInt()} pts" else "${item.points} pts"
-                MiuixText(
+                Text(
                     text = pointsFormatted,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
@@ -202,7 +206,7 @@ private fun RubricItemMiuix(item: RubricCriterionUi, modifier: Modifier = Modifi
                     .background(MiuixTheme.colorScheme.primary.copy(alpha = 0.65f))
             )
 
-            MiuixText(
+            Text(
                 text = item.description,
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Normal,

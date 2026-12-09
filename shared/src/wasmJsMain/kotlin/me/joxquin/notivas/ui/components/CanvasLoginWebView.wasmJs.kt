@@ -21,14 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,6 +36,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 
 @JsFun("() => window.NotiVasPairing && window.NotiVasPairing.createChannel()")
 private external fun jsCreatePairingChannel()
@@ -146,9 +150,9 @@ actual fun CanvasLoginWebView(
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer
+            cornerRadius = 24.dp,
+            colors = CardDefaults.defaultColors(
+                color = MiuixTheme.colorScheme.surfaceContainer
             )
         ) {
             Column(
@@ -162,14 +166,14 @@ actual fun CanvasLoginWebView(
                     modifier = Modifier
                         .size(64.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .background(MiuixTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.CheckCircle,
                         contentDescription = null,
                         modifier = Modifier.size(32.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MiuixTheme.colorScheme.primary
                     )
                 }
 
@@ -177,23 +181,23 @@ actual fun CanvasLoginWebView(
 
                 Text(
                     text = "Vincular con tu móvil",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MiuixTheme.textStyles.title3,
                     fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = MiuixTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center
                 )
 
                 Text(
                     text = "Abre NotiVas en tu celular > Ajustes > Vincular NotiVas Web e ingresa este código:",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
                 )
 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MiuixTheme.colorScheme.surfaceContainerHigh,
                     modifier = Modifier.padding(vertical = 8.dp)
                 ) {
                     Row(
@@ -204,18 +208,18 @@ actual fun CanvasLoginWebView(
                         if (pairingPin.isNotBlank()) {
                             Text(
                                 text = pairingPin,
-                                style = MaterialTheme.typography.headlineLarge.copy(
+                                style = MiuixTheme.textStyles.headline1.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     letterSpacing = 8.sp
                                 ),
-                                color = MaterialTheme.colorScheme.primary
+                                color = MiuixTheme.colorScheme.primary
                             )
                         } else {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                             Text(
                                 text = "Generando código...",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MiuixTheme.textStyles.body2,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                         }
                     }
@@ -224,24 +228,24 @@ actual fun CanvasLoginWebView(
                 if (pairingStatus == "WAITING" && pairingTimer > 0) {
                     Text(
                         text = "El código expira en $pairingTimer s",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MiuixTheme.textStyles.footnote2,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 } else if (pairingStatus == "EXPIRED" || pairingTimer <= 0) {
                     Text(
                         text = "Código expirado",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error
+                        style = MiuixTheme.textStyles.footnote2,
+                        color = MiuixTheme.colorScheme.error
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    OutlinedButton(
+                    Button(
                         onClick = {
                             pairingTimer = 120
                             jsCreatePairingChannel()
                         },
-                        shape = RoundedCornerShape(12.dp)
+                        cornerRadius = 12.dp
                     ) {
-                        Icon(imageVector = Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Icon(imageVector = MiuixIcons.Symbol.Refresh.toImageVector(), contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Generar nuevo código")
                     }
@@ -256,7 +260,7 @@ actual fun CanvasLoginWebView(
                                 .fillMaxWidth()
                                 .padding(bottom = 16.dp),
                             shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.errorContainer
+                            color = MiuixTheme.colorScheme.errorContainer
                         ) {
                             Row(
                                 modifier = Modifier.padding(12.dp),
@@ -265,13 +269,13 @@ actual fun CanvasLoginWebView(
                                 Icon(
                                     imageVector = Icons.Outlined.ErrorOutline,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.onErrorContainer
+                                    tint = MiuixTheme.colorScheme.onErrorContainer
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
                                     text = msg,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer
+                                    style = MiuixTheme.textStyles.footnote1,
+                                    color = MiuixTheme.colorScheme.onErrorContainer
                                 )
                             }
                         }

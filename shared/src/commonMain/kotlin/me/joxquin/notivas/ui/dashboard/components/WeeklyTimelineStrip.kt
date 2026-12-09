@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.dashboard.components
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -13,10 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -31,6 +28,9 @@ import me.joxquin.notivas.util.DateComponents
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun WeeklyTimelineStrip(
@@ -62,20 +62,20 @@ fun WeeklyTimelineStrip(
         ) {
             Text(
                 text = stringResource(Res.string.dashboard_this_week),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface
+                style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
+                color = MiuixTheme.colorScheme.onSurface
             )
             Text(
                 text = currentMonthYear,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                style = MiuixTheme.textStyles.footnote1,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
             )
         }
 
         Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            cornerRadius = 24.dp,
+            colors = CardDefaults.defaultColors(
+                color = MiuixTheme.colorScheme.surface
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -97,27 +97,27 @@ fun WeeklyTimelineStrip(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(16.dp))
-                                .background(MaterialTheme.colorScheme.primary)
+                                .background(MiuixTheme.colorScheme.primary)
                                 .clickable { onDateSelect(day.date) }
                                 .padding(horizontal = 10.dp, vertical = 8.dp)
                         ) {
                             Text(
                                 text = day.dayName,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
+                                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
+                                color = MiuixTheme.colorScheme.onPrimary.copy(alpha = 0.85f)
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
                                     .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                    .background(MiuixTheme.colorScheme.surfaceContainerHigh),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = day.dayNumber.toString(),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                    style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
+                                    color = MiuixTheme.colorScheme.onSurface
                                 )
                             }
                         }
@@ -131,16 +131,16 @@ fun WeeklyTimelineStrip(
                         ) {
                             Text(
                                 text = day.dayName,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                style = MiuixTheme.textStyles.footnote2,
+                                color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = day.dayNumber.toString(),
-                                style = MaterialTheme.typography.titleSmall.copy(
+                                style = MiuixTheme.textStyles.body2.copy(
                                     fontWeight = if (isToday) FontWeight.Bold else FontWeight.SemiBold
                                 ),
-                                color = if (isToday) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+                                color = if (isToday) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             if (day.taskCount > 0) {
@@ -148,7 +148,7 @@ fun WeeklyTimelineStrip(
                                     modifier = Modifier
                                         .size(5.dp)
                                         .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.tertiary)
+                                        .background(MiuixTheme.colorScheme.tertiaryContainer)
                                 )
                             } else {
                                 Box(

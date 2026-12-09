@@ -41,16 +41,6 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -114,6 +104,13 @@ import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 import me.joxquin.notivas.ui.components.miuix.miuixBackdropModifier
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.symbol.Settings
 
 private enum class CopilotQuickMenuSubmenu {
     PROVIDER,
@@ -124,7 +121,6 @@ private enum class CopilotQuickMenuSubmenu {
  * Orquestador UDF declarativo para el Asistente Académico Copilot / Copilot IA.
  * Soporta de forma nativa tanto Material Design 3 Expressive como HyperOS Miuix.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CopilotScreen(
     viewModel: CopilotViewModel,
@@ -480,7 +476,7 @@ fun CopilotScreen(
             )
             GlassPopupItem(
                 text = stringResource(Res.string.copilot_custom_instructions_title),
-                icon = Icons.Default.Tune,
+                icon = MiuixIcons.Symbol.Tune.toImageVector(),
                 onClick = {
                     showQuickSettingsMenu = false
                     showCustomInstructionsDialog = true
@@ -488,7 +484,7 @@ fun CopilotScreen(
             )
             GlassPopupItem(
                 text = stringResource(Res.string.nav_ajustes),
-                icon = Icons.Default.Settings,
+                icon = MiuixIcons.Symbol.Settings.toImageVector(),
                 onClick = {
                     showQuickSettingsMenu = false
                     onNavigateToSettings()

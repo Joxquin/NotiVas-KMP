@@ -24,21 +24,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,13 +42,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.repository.OpenRouterAccountBalance
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
-import top.yukonga.miuix.kmp.basic.RadioButton as MiuixRadioButton
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon as Icon
+import top.yukonga.miuix.kmp.basic.IconButton as IconButton
+import top.yukonga.miuix.kmp.basic.RadioButton as RadioButton
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
@@ -123,6 +108,16 @@ import me.joxquin.notivas.shared.resources.google_ai_studio_model_dialog_title
 import me.joxquin.notivas.shared.resources.google_ai_studio_model_dialog_desc
 import me.joxquin.notivas.shared.resources.google_ai_studio_custom_model_hint
 import me.joxquin.notivas.shared.resources.google_ai_studio_balance_title
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
 
 @Composable
 fun CopilotSettingsSection(
@@ -340,7 +335,7 @@ fun CopilotSettingsSection(
     val providerItems = remember { listOf("OpenRouter", "Google AI Studio") }
     Column(modifier = modifier.fillMaxWidth()) {
         SmallTitle(text = stringResource(Res.string.settings_copilot_section_title))
-        MiuixCard(
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -397,7 +392,7 @@ fun CopilotSettingsSection(
                                 )
                             } else {
                                 Icon(
-                                    imageVector = Icons.Default.Refresh,
+                                    imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                     contentDescription = stringResource(Res.string.sync),
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
@@ -469,11 +464,11 @@ private fun GlassProviderPickerDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    MiuixRadioButton(
+                    RadioButton(
                         selected = selected,
                         onClick = { onProviderSelected(option) },
                     )
-                    MiuixText(
+                    Text(
                         text = label,
                         style = MiuixTheme.textStyles.main,
                         color = if (selected) {
@@ -490,7 +485,7 @@ private fun GlassProviderPickerDialog(
                 onClick = onDismissRequest,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.close),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -540,8 +535,8 @@ private fun GlassApiKeyDialog(
                     PasswordVisualTransformation()
                 },
                 trailingIcon = {
-                    MiuixIconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
-                        MiuixIcon(
+                    IconButton(onClick = { isPasswordVisible = !isPasswordVisible }) {
+                        Icon(
                             imageVector = if (isPasswordVisible) {
                                 Icons.Default.VisibilityOff
                             } else {
@@ -560,7 +555,7 @@ private fun GlassApiKeyDialog(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Destructive,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.delete),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -570,7 +565,7 @@ private fun GlassApiKeyDialog(
                 onClick = onDismissRequest,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -580,7 +575,7 @@ private fun GlassApiKeyDialog(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.save),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -638,7 +633,7 @@ private fun GlassModelPickerDialog(
                         .padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    MiuixRadioButton(
+                    RadioButton(
                         selected = !isCustom && selectedOption == modelId,
                         onClick = {
                             isCustom = false
@@ -646,7 +641,7 @@ private fun GlassModelPickerDialog(
                         },
                         enabled = !isSaving,
                     )
-                    MiuixText(
+                    Text(
                         text = label,
                         style = MiuixTheme.textStyles.main,
                         color = MiuixTheme.colorScheme.onSurface,
@@ -663,12 +658,12 @@ private fun GlassModelPickerDialog(
                     .padding(vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                MiuixRadioButton(
+                RadioButton(
                     selected = isCustom,
                     onClick = { isCustom = true },
                     enabled = !isSaving,
                 )
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.openrouter_custom_model_title),
                     style = MiuixTheme.textStyles.main,
                     color = MiuixTheme.colorScheme.onSurface,
@@ -694,7 +689,7 @@ private fun GlassModelPickerDialog(
                 modifier = Modifier.weight(1f),
                 enabled = !isSaving,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -716,10 +711,10 @@ private fun GlassModelPickerDialog(
                 role = GlassDialogButtonRole.Primary,
             ) {
                 if (isSaving) {
-                    MiuixCircularProgressIndicator(modifier = Modifier.size(16.dp), size = 16.dp)
+                    CircularProgressIndicator(modifier = Modifier.size(16.dp), size = 16.dp)
                     Spacer(Modifier.size(8.dp))
                 }
-                MiuixText(
+                Text(
                     text = if (isSaving) {
                         stringResource(Res.string.openrouter_analyzing_model)
                     } else {
@@ -770,19 +765,19 @@ private fun GlassModelInfoDialog(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    MiuixText(
+                    Text(
                         text = info.name,
                         style = MiuixTheme.textStyles.subtitle,
                         color = MiuixTheme.colorScheme.onSurface,
                     )
                     if (info.contextLength != null && info.contextLength > 0) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.openrouter_model_context, info.contextLength),
                             style = MiuixTheme.textStyles.footnote1,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
                     }
-                    MiuixText(
+                    Text(
                         text = info.message,
                         style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.onSurface,
@@ -796,7 +791,7 @@ private fun GlassModelInfoDialog(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.close),
                     style = MiuixTheme.textStyles.button,
                 )

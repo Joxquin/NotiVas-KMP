@@ -1,7 +1,5 @@
 package me.joxquin.notivas.ui.theme
 
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 // ─── Warm Academic Copilot Palette (Stitch) ──────────────────────────────────
@@ -39,57 +37,3 @@ val DarkSurfaceContainer = Color(0xFF211F1C)
 val DarkSurfaceContainerHigh = Color(0xFF2B2A26)
 val DarkOnSurface = Color(0xFFE5E2DD)
 val DarkOnSurfaceVariant = Color(0xFFD8C3AD)
-
-val WarmLightColorScheme = lightColorScheme(
-    primary = AmberDark,
-    onPrimary = Color.White,
-    primaryContainer = AmberPrimary,
-    onPrimaryContainer = Color.White,
-    secondary = SageSecondary,
-    onSecondary = Color.White,
-    secondaryContainer = SageContainer,
-    onSecondaryContainer = OnSageContainer,
-    tertiary = TerracottaTertiary,
-    onTertiary = Color.White,
-    tertiaryContainer = TerracottaContainer,
-    onTertiaryContainer = OnTerracottaContainer,
-    background = CanvasSurface,
-    onBackground = CanvasOnSurface,
-    surface = CanvasSurface,
-    onSurface = CanvasOnSurface,
-    surfaceVariant = CanvasSurfaceVariant,
-    onSurfaceVariant = CanvasOnSurfaceVariant,
-    surfaceContainer = CanvasSurfaceContainer,
-    surfaceContainerLow = CanvasSurfaceContainerLow,
-    surfaceContainerHigh = CanvasSurfaceContainerHigh,
-    surfaceContainerHighest = CanvasSurfaceContainerHighest,
-    surfaceContainerLowest = CanvasSurfaceContainerLowest,
-    outline = CanvasOutline,
-    outlineVariant = CanvasOutlineVariant
-)
-
-val WarmDarkColorScheme = darkColorScheme(
-    primary = AmberPrimary,
-    onPrimary = Color(0xFF452B00),
-    primaryContainer = AmberDark,
-    onPrimaryContainer = Color.White,
-    secondary = Color(0xFFB5CF91),
-    onSecondary = Color(0xFF223608),
-    secondaryContainer = SageSecondary,
-    onSecondaryContainer = Color.White,
-    tertiary = Color(0xFFFFB59C),
-    onTertiary = Color(0xFF5C1B02),
-    tertiaryContainer = TerracottaTertiary,
-    onTertiaryContainer = Color.White,
-    background = DarkSurface,
-    onBackground = DarkOnSurface,
-    surface = DarkSurface,
-    onSurface = DarkOnSurface,
-    surfaceVariant = Color(0xFF534434),
-    onSurfaceVariant = DarkOnSurfaceVariant,
-    surfaceContainer = DarkSurfaceContainer,
-    surfaceContainerHigh = DarkSurfaceContainerHigh,
-    surfaceContainerLowest = Color(0xFF0F0E0D),
-    outline = Color(0xFF9F8D7C),
-    outlineVariant = Color(0xFF534434)
-)

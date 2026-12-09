@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,17 +45,6 @@ import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.ui.platform.LocalUriHandler
 import me.joxquin.notivas.util.encodeUrlComponent
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -84,13 +74,31 @@ import me.joxquin.notivas.util.SelectedDocument
 import me.joxquin.notivas.util.fileDropTarget
 import me.joxquin.notivas.util.rememberDocumentPicker
 import org.jetbrains.compose.resources.stringResource
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.TabRowDefaults
 import top.yukonga.miuix.kmp.basic.TabRowWithContour
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Download
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 enum class SubmissionTab {
     UPLOAD,
@@ -361,12 +369,12 @@ fun AssignmentSubmissionCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Lock,
+                        imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(20.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.assignment_submission_locked_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
@@ -384,7 +392,7 @@ fun AssignmentSubmissionCard(
                         stringResource(Res.string.assignment_submission_locked_generic)
                     }
                 }
-                MiuixText(
+                Text(
                     text = lockedMessage,
                     fontSize = 13.sp,
                     lineHeight = 18.sp,
@@ -424,7 +432,7 @@ fun AssignmentSubmissionCard(
                             tint = MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(20.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_card_title),
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
@@ -449,7 +457,7 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(13.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_status_submitted),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -469,12 +477,12 @@ fun AssignmentSubmissionCard(
                                 horizontalArrangement = Arrangement.spacedBy(4.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Schedule,
+                                    imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.onErrorContainer,
                                     modifier = Modifier.size(13.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_late_allowed_badge),
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -498,13 +506,13 @@ fun AssignmentSubmissionCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_score_label),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(
                                 Res.string.assignment_quiz_score_format,
                                 scorePair.first,
@@ -528,12 +536,12 @@ fun AssignmentSubmissionCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Schedule,
+                            imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                             contentDescription = null,
                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(16.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_pending_grade),
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -581,7 +589,7 @@ fun AssignmentSubmissionCard(
                                             )
                                         }
                                         Column(modifier = Modifier.weight(1f)) {
-                                            MiuixText(
+                                            Text(
                                                 text = attachment.displayName ?: attachment.filename ?: stringResource(Res.string.assignment_submission_submitted_file_title),
                                                 fontSize = 13.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -594,14 +602,14 @@ fun AssignmentSubmissionCard(
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 if (attachment.size != null && attachment.size > 0L) {
-                                                    MiuixText(
+                                                    Text(
                                                         text = formatFileSize(attachment.size),
                                                         fontSize = 11.sp,
                                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                                     )
                                                 }
                                                 if (formattedSubmittedAt != null) {
-                                                    MiuixText(
+                                                    Text(
                                                         text = "• " + stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                                                         fontSize = 11.sp,
                                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -640,7 +648,7 @@ fun AssignmentSubmissionCard(
                                                     tint = MiuixTheme.colorScheme.primary,
                                                     modifier = Modifier.size(15.dp)
                                                 )
-                                                MiuixText(
+                                                Text(
                                                     text = stringResource(Res.string.assignment_submission_view_file),
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
@@ -668,12 +676,12 @@ fun AssignmentSubmissionCard(
                                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                                             ) {
                                                 Icon(
-                                                    imageVector = Icons.Default.Download,
+                                                    imageVector = MiuixIcons.Symbol.Download.toImageVector(),
                                                     contentDescription = null,
                                                     tint = MiuixTheme.colorScheme.onSurface,
                                                     modifier = Modifier.size(15.dp)
                                                 )
-                                                MiuixText(
+                                                Text(
                                                     text = stringResource(Res.string.assignment_submission_download_file),
                                                     fontSize = 12.sp,
                                                     fontWeight = FontWeight.SemiBold,
@@ -712,21 +720,21 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_submitted_text_title),
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = MiuixTheme.colorScheme.onSurface
                                 )
                             }
-                            MiuixText(
+                            Text(
                                 text = stripHtmlTags(submittedTextBody),
                                 fontSize = 12.sp,
                                 lineHeight = 16.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             if (formattedSubmittedAt != null) {
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                                     fontSize = 11.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -760,19 +768,19 @@ fun AssignmentSubmissionCard(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Icon(
-                                    imageVector = Icons.Default.Link,
+                                    imageVector = MiuixIcons.Symbol.Link.toImageVector(),
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Column {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_submitted_url_title),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = MiuixTheme.colorScheme.onSurface
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = submittedUrl,
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -781,25 +789,22 @@ fun AssignmentSubmissionCard(
                                     )
                                 }
                             }
-                            Box(
-                                modifier = Modifier
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.primary,
-                                        cornerRadius = 10.dp
-                                    )
-                                    .clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        openUrlSafely(submittedUrl, uriHandler)
-                                    }
-                                    .padding(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                MiuixText(
-                                    text = stringResource(Res.string.assignment_submission_view_file),
-                                    fontSize = 11.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MiuixTheme.colorScheme.onPrimary
-                                )
-                            }
+                            TextButton(
+                                text = stringResource(Res.string.assignment_submission_view_file),
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    openUrlSafely(submittedUrl, uriHandler)
+                                },
+                                cornerRadius = 10.dp,
+                                minWidth = 0.dp,
+                                minHeight = 0.dp,
+                                colors = ButtonDefaults.textButtonColors(
+                                    color = MiuixTheme.colorScheme.primary,
+                                    textColor = MiuixTheme.colorScheme.onPrimary
+                                ),
+                                insideMargin = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                                textStyle = MiuixTheme.textStyles.button.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                            )
                         }
                     }
                 }
@@ -809,7 +814,7 @@ fun AssignmentSubmissionCard(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    MiuixText(
+                    Text(
                         text = if (allowedAttempts != null && allowedAttempts > 0) {
                             stringResource(Res.string.assignment_submission_attempt_indicator, currentAttempt, allowedAttempts)
                         } else {
@@ -822,31 +827,30 @@ fun AssignmentSubmissionCard(
                 }
 
                 if (canSubmit) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .squircleSurface(
-                                color = if (showDeliveryOptions) MiuixTheme.colorScheme.surfaceContainerHigh else MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
-                                cornerRadius = 12.dp
-                            )
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                showDeliveryOptions = !showDeliveryOptions
-                            }
-                            .padding(vertical = 11.dp, horizontal = 14.dp),
-                        contentAlignment = Alignment.Center
+                    Card(
+                        onClick = {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            showDeliveryOptions = !showDeliveryOptions
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        cornerRadius = 12.dp,
+                        colors = CardDefaults.defaultColors(
+                            color = if (showDeliveryOptions) MiuixTheme.colorScheme.surfaceContainerHigh else MiuixTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        ),
+                        insideMargin = PaddingValues(vertical = 11.dp, horizontal = 14.dp),
                     ) {
                         Row(
+                            modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
                         ) {
                             Icon(
-                                imageVector = if (showDeliveryOptions) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                                imageVector = if (showDeliveryOptions) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                                 contentDescription = null,
                                 tint = if (showDeliveryOptions) MiuixTheme.colorScheme.onSurface else MiuixTheme.colorScheme.primary,
                                 modifier = Modifier.size(18.dp)
                             )
-                            MiuixText(
+                            Text(
                                 text = stringResource(
                                     if (showDeliveryOptions) Res.string.assignment_submission_toggle_hide_options
                                     else Res.string.assignment_submission_toggle_show_options
@@ -870,7 +874,7 @@ fun AssignmentSubmissionCard(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
-                            imageVector = if (isHardLocked) Icons.Default.Lock else Icons.Default.CheckCircle,
+                            imageVector = if (isHardLocked) MiuixIcons.Symbol.Lock.toImageVector() else Icons.Default.CheckCircle,
                             contentDescription = null,
                             tint = if (isHardLocked) MiuixTheme.colorScheme.onSurfaceVariantSummary else MiuixTheme.colorScheme.primary,
                             modifier = Modifier.size(16.dp)
@@ -881,7 +885,7 @@ fun AssignmentSubmissionCard(
                             !hasMoreAttempts -> stringResource(Res.string.assignment_submission_no_more_attempts)
                             else -> stringResource(Res.string.assignment_submission_locked_generic)
                         }
-                        MiuixText(
+                        Text(
                             text = noticeText,
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -979,7 +983,7 @@ fun AssignmentSubmissionCard(
                                     tint = MiuixTheme.colorScheme.primary,
                                     modifier = Modifier.size(36.dp)
                                 )
-                                MiuixText(
+                                Text(
                                     text = if (isDraggingOver) {
                                         stringResource(Res.string.assignment_submission_drop_here)
                                     } else {
@@ -990,7 +994,7 @@ fun AssignmentSubmissionCard(
                                     color = if (isDraggingOver) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
                                 )
                                 if (!isDraggingOver) {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_drag_drop_hint),
                                         fontSize = 12.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1002,7 +1006,7 @@ fun AssignmentSubmissionCard(
                                         color = MiuixTheme.colorScheme.primary.copy(alpha = 0.12f),
                                         modifier = Modifier.clip(RoundedCornerShape(9999.dp))
                                     ) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(
                                                 Res.string.assignment_submission_required_format,
                                                 effectiveAllowedExtensions.joinToString(", ") { it.uppercase() }
@@ -1014,7 +1018,7 @@ fun AssignmentSubmissionCard(
                                         )
                                     }
                                 } else {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_formats_hint),
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1050,7 +1054,7 @@ fun AssignmentSubmissionCard(
                                     modifier = Modifier.size(28.dp)
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
-                                    MiuixText(
+                                    Text(
                                         text = selectedDocument?.name.orEmpty(),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
@@ -1058,7 +1062,7 @@ fun AssignmentSubmissionCard(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = formatFileSize(selectedDocument?.sizeBytes ?: 0L),
                                         fontSize = 11.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1070,7 +1074,7 @@ fun AssignmentSubmissionCard(
                                         modifier = Modifier.size(32.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Refresh,
+                                            imageVector = MiuixIcons.Symbol.Refresh.toImageVector(),
                                             contentDescription = stringResource(Res.string.assignment_submission_change_file),
                                             tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                             modifier = Modifier.size(18.dp)
@@ -1139,7 +1143,7 @@ fun AssignmentSubmissionCard(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
-                                        MiuixText(
+                                        Text(
                                             text = currentDraftFileName,
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1152,7 +1156,7 @@ fun AssignmentSubmissionCard(
                                             shape = RoundedCornerShape(4.dp),
                                             color = MiuixTheme.colorScheme.surfaceContainerHighest
                                         ) {
-                                            MiuixText(
+                                            Text(
                                                 text = if (currentDraftFileName.endsWith(".docx", ignoreCase = true)) "DOCX" else "GDOC",
                                                 fontSize = 9.sp,
                                                 fontWeight = FontWeight.Bold,
@@ -1162,7 +1166,7 @@ fun AssignmentSubmissionCard(
                                         }
                                     }
 
-                                    MiuixText(
+                                    Text(
                                         text = if (isSyncingNow) {
                                             stringResource(Res.string.draft_syncing_cloud_status)
                                         } else if (isDraftActive) {
@@ -1199,7 +1203,7 @@ fun AssignmentSubmissionCard(
                                         modifier = Modifier.size(16.dp),
                                         color = MiuixTheme.colorScheme.primary
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.draft_syncing_cloud_status),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
@@ -1208,23 +1212,20 @@ fun AssignmentSubmissionCard(
                                 }
                             }
                         } else if (!isDraftActive) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.primary,
-                                        cornerRadius = 12.dp
-                                    )
-                                    .clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onStartDraft(detectedTemplateName != null, detectedTemplateName)
-                                    }
-                                    .padding(vertical = 12.dp, horizontal = 16.dp),
-                                contentAlignment = Alignment.Center
+                            Card(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onStartDraft(detectedTemplateName != null, detectedTemplateName)
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                cornerRadius = 12.dp,
+                                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.primary),
+                                insideMargin = PaddingValues(vertical = 12.dp, horizontal = 16.dp),
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.PostAdd,
@@ -1232,7 +1233,7 @@ fun AssignmentSubmissionCard(
                                         tint = MiuixTheme.colorScheme.onPrimary,
                                         modifier = Modifier.size(16.dp)
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = if (detectedTemplateName != null) {
                                             "Iniciar copia de: ${detectedTemplateName.take(22)}..."
                                         } else {
@@ -1247,23 +1248,20 @@ fun AssignmentSubmissionCard(
                                 }
                             }
 
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        cornerRadius = 12.dp
-                                    )
-                                    .clickable {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        onExploreTemplates()
-                                    }
-                                    .padding(vertical = 11.dp, horizontal = 16.dp),
-                                contentAlignment = Alignment.Center
+                            Card(
+                                onClick = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onExploreTemplates()
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                cornerRadius = 12.dp,
+                                colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainerHigh),
+                                insideMargin = PaddingValues(vertical = 11.dp, horizontal = 16.dp),
                             ) {
                                 Row(
+                                    modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.FolderOpen,
@@ -1271,7 +1269,7 @@ fun AssignmentSubmissionCard(
                                         tint = MiuixTheme.colorScheme.onSurface,
                                         modifier = Modifier.size(15.dp)
                                     )
-                                    MiuixText(
+                                    Text(
                                         text = "Buscar plantilla en módulos del curso",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
@@ -1308,7 +1306,7 @@ fun AssignmentSubmissionCard(
                                             tint = MiuixTheme.colorScheme.onPrimary,
                                             modifier = Modifier.size(15.dp)
                                         )
-                                        MiuixText(
+                                        Text(
                                             text = "Abrir en Docs",
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Bold,
@@ -1318,18 +1316,15 @@ fun AssignmentSubmissionCard(
                                 }
 
                                 // Botón HTTP PATCH para renombrar en Google Drive
-                                Box(
-                                    modifier = Modifier
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 12.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            viewModel?.renameDraft(assignment.id, "v2")
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 11.dp),
-                                    contentAlignment = Alignment.Center
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        viewModel?.renameDraft(assignment.id, "v2")
+                                    },
+                                    backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                    cornerRadius = 12.dp,
+                                    minWidth = 46.dp,
+                                    minHeight = 40.dp,
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.EditNote,
@@ -1339,18 +1334,15 @@ fun AssignmentSubmissionCard(
                                     )
                                 }
 
-                                Box(
-                                    modifier = Modifier
-                                        .squircleSurface(
-                                            color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                            cornerRadius = 12.dp
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            onCancelDraft()
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 11.dp),
-                                    contentAlignment = Alignment.Center
+                                IconButton(
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        onCancelDraft()
+                                    },
+                                    backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                    cornerRadius = 12.dp,
+                                    minWidth = 46.dp,
+                                    minHeight = 40.dp,
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.DeleteOutline,
@@ -1398,7 +1390,7 @@ fun AssignmentSubmissionCard(
                                 .height(120.dp),
                             decorationBox = { innerTextField ->
                                 if (textBody.isEmpty()) {
-                                    MiuixText(
+                                    Text(
                                         text = stringResource(Res.string.assignment_submission_text_hint),
                                         fontSize = 13.sp,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
@@ -1447,7 +1439,7 @@ fun AssignmentSubmissionCard(
                         modifier = Modifier.fillMaxWidth(),
                         decorationBox = { innerTextField ->
                             if (commentText.isEmpty()) {
-                                MiuixText(
+                                Text(
                                     text = stringResource(Res.string.assignment_submission_comment_hint),
                                     fontSize = 12.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary.copy(alpha = 0.6f)
@@ -1471,7 +1463,7 @@ fun AssignmentSubmissionCard(
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = msg,
                             fontSize = 12.sp,
                             color = MiuixTheme.colorScheme.onErrorContainer
@@ -1491,7 +1483,7 @@ fun AssignmentSubmissionCard(
                             )
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        MiuixText(
+                        Text(
                             text = msg,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1544,13 +1536,13 @@ fun AssignmentSubmissionCard(
                             modifier = Modifier.size(18.dp)
                         )
                         Column {
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.review_with_ai_button),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MiuixTheme.colorScheme.primary
                             )
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.review_with_ai_subtitle),
                                 fontSize = 11.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1561,23 +1553,25 @@ fun AssignmentSubmissionCard(
             }
 
             // Botón principal de Entrega
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .squircleSurface(
-                        color = if (canSubmit && !isSubmitting) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainerHighest,
-                        cornerRadius = 14.dp
-                    )
-                    .clickable(enabled = canSubmit && !isSubmitting) {
-                        if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onSubmitDraftToCanvas()
-                        } else {
-                            handleSubmitDirect()
-                        }
+            Button(
+                onClick = {
+                    if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSubmitDraftToCanvas()
+                    } else {
+                        handleSubmitDirect()
                     }
-                    .padding(vertical = 13.dp),
-                contentAlignment = Alignment.Center
+                },
+                modifier = Modifier.fillMaxWidth(),
+                enabled = canSubmit && !isSubmitting,
+                cornerRadius = 14.dp,
+                colors = ButtonDefaults.buttonColors(
+                    color = MiuixTheme.colorScheme.primary,
+                    contentColor = MiuixTheme.colorScheme.onPrimary,
+                    disabledColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                    disabledContentColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                ),
+                insideMargin = PaddingValues(vertical = 13.dp)
             ) {
                 if (isSubmitting) {
                     Row(
@@ -1586,10 +1580,10 @@ fun AssignmentSubmissionCard(
                     ) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
-                            color = MiuixTheme.colorScheme.onPrimary,
+                            colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.onPrimary),
                             strokeWidth = 2.dp
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_submitting),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold,
@@ -1607,7 +1601,7 @@ fun AssignmentSubmissionCard(
                             tint = if (canSubmit) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             modifier = Modifier.size(16.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = if (selectedTab == SubmissionTab.DRIVE && isDriveConnected) {
                                 if (isDraftActive) "Entregar borrador a Canvas" else "Crear borrador primero"
                             } else {

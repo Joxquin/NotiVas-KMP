@@ -26,18 +26,6 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,11 +42,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.ui.components.miuix.GlassConfirmDialog
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
+import top.yukonga.miuix.kmp.basic.Text as Text
+import top.yukonga.miuix.kmp.basic.TextButton as TextButton
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
@@ -68,6 +56,11 @@ import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
 
 import me.joxquin.notivas.util.rememberGoogleAuthLauncher
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
 
 @Composable
 fun GoogleDriveSettingsSection(
@@ -111,7 +104,7 @@ fun GoogleDriveSettingsSection(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.close),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -155,7 +148,7 @@ fun GoogleDriveSettingsSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         SmallTitle(text = stringResource(Res.string.settings_drive_section_title))
-        MiuixCard(
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -216,7 +209,7 @@ fun GoogleDriveSettingsSection(
                                             }
                                         )
                                 )
-                                MiuixText(
+                                Text(
                                     text = if (connected) {
                                         stringResource(Res.string.drive_connected_status)
                                     } else {
@@ -231,7 +224,7 @@ fun GoogleDriveSettingsSection(
                                     }
                                 )
                             }
-                            MiuixText(
+                            Text(
                                 text = if (connected && !email.isNullOrBlank()) {
                                     email
                                 } else {
@@ -246,7 +239,7 @@ fun GoogleDriveSettingsSection(
                     }
 
                     if (connected) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.drive_last_sync_format, lastSyncText),
                             fontSize = 11.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -256,14 +249,14 @@ fun GoogleDriveSettingsSection(
 
                 // Botones de Acción Miuix
                 if (!connected) {
-                    MiuixTextButton(
+                    TextButton(
                         text = stringResource(Res.string.drive_connect_btn),
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             authLauncher.launchSignIn()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = MiuixButtonDefaults.textButtonColorsPrimary()
+                        colors = ButtonDefaults.textButtonColorsPrimary()
                     )
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -272,28 +265,28 @@ fun GoogleDriveSettingsSection(
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             // Botón Reconectar
-                            MiuixTextButton(
+                            TextButton(
                                 text = stringResource(Res.string.drive_reconnect_btn),
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     authLauncher.launchSignIn()
                                 },
                                 modifier = Modifier.weight(1f),
-                                colors = MiuixButtonDefaults.textButtonColors(
+                                colors = ButtonDefaults.textButtonColors(
                                     color = MiuixTheme.colorScheme.surfaceContainerHigh,
                                     textColor = MiuixTheme.colorScheme.primary
                                 )
                             )
 
                             // Botón Vaciar Caché
-                            MiuixTextButton(
+                            TextButton(
                                 text = stringResource(Res.string.drive_clear_cache_btn),
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                     showClearCacheDialog = true
                                 },
                                 modifier = Modifier.weight(1f),
-                                colors = MiuixButtonDefaults.textButtonColors(
+                                colors = ButtonDefaults.textButtonColors(
                                     color = MiuixTheme.colorScheme.surfaceContainerHigh,
                                     textColor = MiuixTheme.colorScheme.onSurface
                                 )
@@ -301,14 +294,14 @@ fun GoogleDriveSettingsSection(
                         }
 
                         // Botón Desvincular
-                        MiuixTextButton(
+                        TextButton(
                             text = stringResource(Res.string.drive_unlink_btn),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 showUnlinkDialog = true
                             },
                             modifier = Modifier.fillMaxWidth(),
-                            colors = MiuixButtonDefaults.textButtonColors(
+                            colors = ButtonDefaults.textButtonColors(
                                 color = MiuixTheme.colorScheme.errorContainer,
                                 textColor = MiuixTheme.colorScheme.onErrorContainer
                             )

@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.onboarding.components
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -41,9 +41,9 @@ fun OnboardingStepIndicator(
             )
 
             val targetColor = when {
-                isActive -> MaterialTheme.colorScheme.primary
-                isCompleted -> MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
-                else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                isActive -> MiuixTheme.colorScheme.primary
+                isCompleted -> MiuixTheme.colorScheme.primary.copy(alpha = 0.75f)
+                else -> MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.35f)
             }
 
             val color by animateColorAsState(

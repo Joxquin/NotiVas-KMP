@@ -19,11 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,10 +39,17 @@ import me.joxquin.notivas.shared.resources.hero_status_regular
 import me.joxquin.notivas.shared.resources.hero_status_risk
 import me.joxquin.notivas.shared.resources.hero_status_watch
 import me.joxquin.notivas.shared.resources.hero_summary_title
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
 
 @Composable
 fun HeroSummaryCard(
@@ -75,7 +77,7 @@ fun HeroSummaryCard(
             stringResource(Res.string.hero_status_watch),
             MiuixTheme.colorScheme.surfaceContainerHigh,
             MiuixTheme.colorScheme.onSurface,
-            Icons.Default.Info
+            MiuixIcons.Symbol.Info.toImageVector()
         )
         RiskLevel.HighRisk -> Quadruple(
             stringResource(Res.string.hero_status_risk),
@@ -87,7 +89,7 @@ fun HeroSummaryCard(
             stringResource(Res.string.hero_status_no_data),
             MiuixTheme.colorScheme.surfaceContainerHigh,
             MiuixTheme.colorScheme.onSurfaceVariantSummary,
-            Icons.Default.Info
+            MiuixIcons.Symbol.Info.toImageVector()
         )
     }
 
@@ -216,13 +218,15 @@ fun HeroSummaryCard(
                     )
                 }
                 LinearProgressIndicator(
-                    progress = { progressRatio.coerceIn(0f, 1f) },
+                    progress = progressRatio.coerceIn(0f, 1f),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
                         .clip(CircleShape),
-                    color = MiuixTheme.colorScheme.primary,
-                    trackColor = MiuixTheme.colorScheme.surfaceContainerHigh
+                    colors = ProgressIndicatorDefaults.progressIndicatorColors(
+                        foregroundColor = MiuixTheme.colorScheme.primary,
+                        backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh
+                    )
                 )
             }
         }

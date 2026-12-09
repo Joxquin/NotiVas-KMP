@@ -34,24 +34,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.VpnKey
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,21 +89,33 @@ import me.joxquin.notivas.ui.navigation.miuix.LocalMiuixSnackbarHostState
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.basic.Scaffold as Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextButton as MiuixTextButton
-import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
-import top.yukonga.miuix.kmp.basic.TextFieldDefaults as MiuixTextFieldDefaults
+import top.yukonga.miuix.kmp.basic.TextField as TextField
+import top.yukonga.miuix.kmp.basic.TextFieldDefaults as TextFieldDefaults
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.preference.SwitchPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.SnackbarHost
+import top.yukonga.miuix.kmp.basic.Switch
+import top.yukonga.miuix.kmp.basic.SwitchDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AjustesTokenScreen(
     authMode: AuthMode,
@@ -147,7 +141,6 @@ fun AjustesTokenScreen(
 
     // Notificaciones de feedback
     val miuixSnackbarHostState = LocalMiuixSnackbarHostState.current
-    val materialSnackbarHostState = remember { SnackbarHostState() }
 
     val strTokenCopied = stringResource(Res.string.token_copy_clipboard)
     val strCreatedSuccess = stringResource(Res.string.token_create_student_token_success)
@@ -217,12 +210,11 @@ fun AjustesTokenScreen(
     val backdrop = rememberMiuixBlurBackdrop()
     val scrollBehavior = MiuixScrollBehavior()
 
-    MiuixScaffold(
+    Scaffold(
         popupHost = {},
         topBar = {
             MiuixBlurredBar(
                 backdrop = backdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = title,
@@ -241,7 +233,7 @@ fun AjustesTokenScreen(
             extraTop = 8.dp,
             extraStart = 0.dp,
             extraEnd = 0.dp,
-            extraBottom = if (isWideScreen) 24.dp else 32.dp
+            extraBottom = if (isWideScreen) 24.dp else 32.dp,
         )
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -257,11 +249,11 @@ fun AjustesTokenScreen(
                 // Si la sesión es web: banner informativo + acción principal destacada
                 if (isWebSession) {
                     item {
-                        MiuixCard(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 6.dp),
-                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
                             insideMargin = PaddingValues(16.dp)
                         ) {
                             Row(
@@ -276,7 +268,7 @@ fun AjustesTokenScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Info,
+                                        imageVector = MiuixIcons.Symbol.Info.toImageVector(),
                                         contentDescription = null,
                                         tint = MiuixTheme.colorScheme.primary,
                                         modifier = Modifier.size(22.dp)
@@ -285,13 +277,13 @@ fun AjustesTokenScreen(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = stringResource(Res.string.token_banner_web_session_title),
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                        style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
                                         color = MiuixTheme.colorScheme.onSurface
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
                                         text = stringResource(Res.string.token_banner_web_session_desc),
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MiuixTheme.textStyles.footnote1,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                         lineHeight = 18.sp
                                     )
@@ -317,11 +309,11 @@ fun AjustesTokenScreen(
                     }
 
                     item {
-                        MiuixCard(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 4.dp),
-                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
                             insideMargin = PaddingValues(16.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -333,13 +325,13 @@ fun AjustesTokenScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = stringResource(Res.string.token_active_value_label),
-                                            style = MaterialTheme.typography.labelSmall,
+                                            style = MiuixTheme.textStyles.footnote2,
                                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
                                             text = if (isTokenVisible) (currentToken ?: "") else maskedToken,
-                                            style = MaterialTheme.typography.bodyMedium.copy(
+                                            style = MiuixTheme.textStyles.body2.copy(
                                                 fontFamily = FontFamily.Monospace,
                                                 fontWeight = FontWeight.SemiBold
                                             ),
@@ -386,7 +378,7 @@ fun AjustesTokenScreen(
                                         } else {
                                             stringResource(Res.string.token_active_no_expiration)
                                         },
-                                        style = MaterialTheme.typography.bodySmall,
+                                        style = MiuixTheme.textStyles.footnote1,
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
                                 }
@@ -403,11 +395,11 @@ fun AjustesTokenScreen(
                 item {
                     val disabledAlpha = if (isWebSession) 0.5f else 1f
                     Box(modifier = Modifier.alpha(disabledAlpha)) {
-                        MiuixCard(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 4.dp),
-                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)
+                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer)
                         ) {
                             SwitchPreference(
                                 title = stringResource(Res.string.token_auto_renew_title),
@@ -431,17 +423,17 @@ fun AjustesTokenScreen(
                 item {
                     val disabledAlpha = if (isWebSession) 0.5f else 1f
                     Box(modifier = Modifier.alpha(disabledAlpha)) {
-                        MiuixCard(
+                        Card(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 4.dp),
-                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
                             insideMargin = PaddingValues(16.dp)
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                                val fieldColors = MiuixTextFieldDefaults.textFieldColors()
+                                val fieldColors = TextFieldDefaults.textFieldColors()
 
-                                MiuixTextField(
+                                TextField(
                                     value = newTokenInput,
                                     onValueChange = { if (!isWebSession) newTokenInput = it },
                                     label = stringResource(Res.string.token_new_input_label),

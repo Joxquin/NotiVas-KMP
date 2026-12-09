@@ -31,21 +31,6 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.outlined.Assignment
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -56,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -89,8 +75,21 @@ import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Slider
+import top.yukonga.miuix.kmp.basic.SliderDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Edit
+import top.yukonga.miuix.kmp.icon.symbol.Link
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SimulationGroupDetailScreen(
     groupId: Long,
@@ -227,7 +226,6 @@ fun SimulationGroupDetailScreen(
         topBar = {
             MiuixBlurredBar(
                 backdrop = backdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = group.name,
@@ -241,7 +239,7 @@ fun SimulationGroupDetailScreen(
                             backdrop = backdrop
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Edit,
+                                imageVector = MiuixIcons.Symbol.Edit.toImageVector(),
                                 contentDescription = stringResource(Res.string.cd_edit),
                                 tint = MiuixTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
@@ -269,7 +267,7 @@ fun SimulationGroupDetailScreen(
             extraTop = 8.dp,
             extraStart = 0.dp,
             extraEnd = 0.dp,
-            extraBottom = 24.dp
+            extraBottom = 24.dp,
         )
         Box(
             modifier = Modifier
@@ -516,10 +514,10 @@ private fun GroupItemMiuixCard(
                     },
                     valueRange = 0f..maxScore,
                     modifier = Modifier.weight(1f),
-                    colors = SliderDefaults.colors(
+                    colors = SliderDefaults.sliderColors(
                         thumbColor = MiuixTheme.colorScheme.primary,
-                        activeTrackColor = MiuixTheme.colorScheme.primary,
-                        inactiveTrackColor = MiuixTheme.colorScheme.surfaceContainerHigh
+                        foregroundColor = MiuixTheme.colorScheme.primary,
+                        backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh
                     )
                 )
             }
@@ -531,13 +529,19 @@ private fun GroupItemMiuixCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (item.canvasAssignmentId == null) {
-                    TextButton(onClick = onLink) {
-                        Icon(Icons.Default.Link, contentDescription = null, modifier = Modifier.size(14.dp))
+                    Button(
+                        onClick = onLink,
+                        colors = ButtonDefaults.buttonColors(
+                            color = Color.Transparent,
+                            contentColor = MiuixTheme.colorScheme.primary
+                        ),
+                        insideMargin = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(MiuixIcons.Symbol.Link.toImageVector(), contentDescription = null, modifier = Modifier.size(14.dp))
                         Spacer(Modifier.size(4.dp))
                         Text(
                             text = "Vincular",
-                            fontSize = 12.sp,
-                            color = MiuixTheme.colorScheme.primary
+                            fontSize = 12.sp
                         )
                     }
                 }

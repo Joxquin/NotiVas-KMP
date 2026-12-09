@@ -39,14 +39,6 @@ import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -82,8 +74,17 @@ import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Link
+import top.yukonga.miuix.kmp.icon.symbol.Lock
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CourseModulesScreen(
     viewModel: CourseDetailViewModel,
@@ -107,7 +108,6 @@ fun CourseModulesScreen(
         topBar = {
             MiuixBlurredBar(
                 backdrop = blurBackdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = stringResource(Res.string.course_modules_screen_title),
@@ -123,7 +123,9 @@ fun CourseModulesScreen(
         val contentPadding = miuixPageContentPadding(
             innerPadding = innerPadding,
             extraTop = 8.dp,
-            extraBottom = 24.dp
+            extraBottom = 24.dp,
+            extraStart = 16.dp,
+            extraEnd = 16.dp,
         )
 
         Box(
@@ -236,7 +238,7 @@ private fun ModuleExpandableCard(
                 // Indicador de completitud o bloqueo a la izquierda (según Imagen 1 y 2)
                 if (module.isLocked) {
                     Icon(
-                        imageVector = Icons.Filled.Lock,
+                        imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                         contentDescription = stringResource(Res.string.course_module_locked_status),
                         tint = onSurfaceVariantColor,
                         modifier = Modifier.size(20.dp)
@@ -319,7 +321,7 @@ private fun ModuleExpandableCard(
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
-                                    imageVector = Icons.Filled.Lock,
+                                    imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                                     contentDescription = null,
                                     tint = onSurfaceVariantColor,
                                     modifier = Modifier.size(16.dp)
@@ -411,7 +413,7 @@ private fun ModuleItemDetailRow(
             item.type.equals("Discussion", ignoreCase = true) -> Icons.Default.Forum
             item.type.equals("Assignment", ignoreCase = true) || item.type.equals("Quiz", ignoreCase = true) -> Icons.AutoMirrored.Filled.Assignment
             item.type.equals("File", ignoreCase = true) -> Icons.Outlined.CloudDownload
-            item.type.equals("ExternalUrl", ignoreCase = true) -> Icons.Default.Link
+            item.type.equals("ExternalUrl", ignoreCase = true) -> MiuixIcons.Symbol.Link.toImageVector()
             else -> Icons.Outlined.Description
         }
 

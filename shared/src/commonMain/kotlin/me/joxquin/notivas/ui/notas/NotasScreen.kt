@@ -26,16 +26,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.Assignment
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -88,8 +78,14 @@ import top.yukonga.miuix.kmp.icon.symbol.Tune
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotasScreen(
     viewModel: NotasViewModel,
@@ -180,7 +176,6 @@ fun NotasScreen(
             topBar = {
                 MiuixBlurredBar(
                     backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
                 ) {
                     MiuixPageTopAppBar(
                         title = stringResource(Res.string.grades_progreso_title),
@@ -215,7 +210,7 @@ fun NotasScreen(
             extraTop = 8.dp,
             extraStart = 0.dp,
             extraEnd = 0.dp,
-            extraBottom = 24.dp
+            extraBottom = 24.dp,
         )
         Box(
             modifier = Modifier

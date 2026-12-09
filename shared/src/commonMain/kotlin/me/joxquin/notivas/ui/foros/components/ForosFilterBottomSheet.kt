@@ -25,13 +25,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
@@ -65,8 +58,12 @@ import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import androidx.compose.foundation.layout.navigationBarsPadding
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ForosFilterBottomSheet(
     show: Boolean,
@@ -160,13 +157,13 @@ fun ForosFilterBottomSheet(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clickable { onTabSelected(tab) }
-                                .padding(horizontal = 16.dp, vertical = 13.dp),
+                                .padding(horizontal = 12.dp, vertical = 13.dp),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
                                 text = label,
-                                style = MaterialTheme.typography.bodyMedium.copy(
+                                style = MiuixTheme.textStyles.body2.copy(
                                     fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
                                 ),
                                 color = if (isSelected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurface
@@ -184,7 +181,7 @@ fun ForosFilterBottomSheet(
                                     Box(contentAlignment = Alignment.Center) {
                                         Text(
                                             text = count.toString(),
-                                            style = MaterialTheme.typography.labelSmall.copy(
+                                            style = MiuixTheme.textStyles.footnote2.copy(
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold
                                             ),

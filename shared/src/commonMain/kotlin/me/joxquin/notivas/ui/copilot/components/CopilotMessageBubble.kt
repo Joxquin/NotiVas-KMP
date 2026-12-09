@@ -13,6 +13,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,14 +40,8 @@ import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Source
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -88,6 +83,17 @@ import me.joxquin.notivas.util.MathFormatter
 import me.joxquin.notivas.util.PlatformShareHandler
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
+import top.yukonga.miuix.kmp.icon.symbol.Refresh
+import top.yukonga.miuix.kmp.icon.symbol.Share
 
 private val CARD_TAG_REGEX = Regex("""(?:\s*[-•*]?\s*)?::card\[(.*?)\]::\s*""")
 private val CARD_PROP_REGEX = Regex("""(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^,\s\]]+))""")
@@ -318,7 +324,7 @@ fun CopilotMessageBubble(
                         Icon(
                             imageVector = Icons.Default.CheckCircle,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.secondary,
+                            tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                             modifier = Modifier.size(15.dp)
                         )
                         Text(
@@ -362,7 +368,7 @@ fun CopilotMessageBubble(
 
                         // Botón Compartir
                         CopilotActionButton(
-                            icon = Icons.Default.Share,
+                            icon = MiuixIcons.Symbol.Share.toImageVector(),
                             label = stringResource(Res.string.copilot_share),
 
                             onClick = {
@@ -377,7 +383,7 @@ fun CopilotMessageBubble(
                         // Botón Regenerar
                         if (onRegenerate != null) {
                             CopilotActionButton(
-                                icon = Icons.Default.Refresh,
+                                icon = MiuixIcons.Symbol.Refresh.toImageVector(),
                                 label = stringResource(Res.string.copilot_regenerate),
 
                                 onClick = onRegenerate
@@ -942,19 +948,12 @@ fun CopilotSourcesAccordion(
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .squircleSurface(
-                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                cornerRadius = 10.dp
-            )
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onClick = { expanded = !expanded }
-            )
-            .padding(8.dp)
+    Card(
+        onClick = { expanded = !expanded },
+        modifier = modifier.fillMaxWidth(),
+        cornerRadius = 10.dp,
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainerHigh),
+        insideMargin = PaddingValues(8.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -978,7 +977,7 @@ fun CopilotSourcesAccordion(
                 )
             }
             Icon(
-                imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                imageVector = if (expanded) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                 contentDescription = null,
                 tint = MiuixTheme.colorScheme.onSurfaceSecondary,
                 modifier = Modifier.size(16.dp)

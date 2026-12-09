@@ -16,12 +16,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -36,8 +30,15 @@ import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 
 
@@ -124,12 +125,12 @@ fun AssignmentDetailHeroCard(
                     horizontalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Schedule,
+                        imageVector = MiuixIcons.Symbol.Schedule.toImageVector(),
                         contentDescription = null,
                         tint = dueColor,
                         modifier = Modifier.size(14.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = dueText,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -155,7 +156,7 @@ fun AssignmentDetailHeroCard(
                         tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         modifier = Modifier.size(14.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = gradingText,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium,

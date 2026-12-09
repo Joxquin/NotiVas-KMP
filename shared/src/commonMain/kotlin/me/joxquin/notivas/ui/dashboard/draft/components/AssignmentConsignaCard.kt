@@ -2,6 +2,7 @@ package me.joxquin.notivas.ui.dashboard.draft.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,12 +27,6 @@ import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -66,10 +61,19 @@ import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.di.AppModule
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Download
 
 enum class ConsignaIconType {
     CAPACITY,
@@ -221,7 +225,7 @@ fun ConsignaHeaderTitle(
             tint = primaryColor,
             modifier = Modifier.size(20.dp)
         )
-        MiuixText(
+        Text(
             text = stringResource(Res.string.task_consigna_title),
             fontSize = 16.sp,
             fontWeight = FontWeight.Bold,
@@ -321,7 +325,7 @@ fun ConsignaSectionItem(
                                         }
                                     }
                                 }
-                                MiuixText(
+                                Text(
                                     text = section.title,
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
@@ -342,25 +346,29 @@ fun ConsignaSectionItem(
 
                             // Botón interactivo para Descargar Guía / Archivo
                             section.downloadLink?.let { (label, url) ->
-                                Box(
-                                    modifier = Modifier
-                                        .squircleSurface(primaryColor, 12.dp)
-                                        .clickable {
-                                            try { uriHandler.openUri(url) } catch (_: Exception) {}
-                                        }
-                                        .padding(horizontal = 14.dp, vertical = 9.dp)
+                                Button(
+                                    onClick = {
+                                        try { uriHandler.openUri(url) } catch (_: Exception) {}
+                                    },
+                                    cornerRadius = 12.dp,
+                                    minWidth = 0.dp,
+                                    colors = ButtonDefaults.buttonColors(
+                                        color = primaryColor,
+                                        contentColor = onPrimaryColor
+                                    ),
+                                    insideMargin = PaddingValues(horizontal = 14.dp, vertical = 9.dp)
                                 ) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Default.Download,
+                                            imageVector = MiuixIcons.Symbol.Download.toImageVector(),
                                             contentDescription = null,
                                             tint = onPrimaryColor,
                                             modifier = Modifier.size(16.dp)
                                         )
-                                        MiuixText(
+                                        Text(
                                             text = label.ifBlank { "Descargar Guia de Laboratorio" },
                                             fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold,
@@ -401,7 +409,7 @@ fun ConsignaSectionItem(
                                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                                         ) {
                                             if (!bullet.index.isNullOrBlank()) {
-                                                MiuixText(
+                                                Text(
                                                     text = bullet.index,
                                                     fontSize = 13.5.sp,
                                                     fontWeight = FontWeight.Bold,
@@ -420,7 +428,7 @@ fun ConsignaSectionItem(
                                             Column(modifier = Modifier.weight(1f)) {
                                                 if (bullet.isHighlighted) {
                                                     if (bullet.label.isNotBlank()) {
-                                                        MiuixText(
+                                                        Text(
                                                             text = bullet.label + ":",
                                                             fontSize = 13.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -432,7 +440,7 @@ fun ConsignaSectionItem(
                                                         shape = RoundedCornerShape(6.dp),
                                                         color = errorContainerColor
                                                     ) {
-                                                        MiuixText(
+                                                        Text(
                                                             text = bullet.value,
                                                             fontSize = 12.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -496,7 +504,7 @@ fun ConsignaSectionItem(
                                             tint = primaryColor,
                                             modifier = Modifier.size(14.dp)
                                         )
-                                        MiuixText(
+                                        Text(
                                             text = label,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,

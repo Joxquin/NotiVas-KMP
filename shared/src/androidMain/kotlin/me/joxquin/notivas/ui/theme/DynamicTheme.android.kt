@@ -1,27 +1,10 @@
 package me.joxquin.notivas.ui.theme
 
 import android.os.Build
-import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
-
-@Composable
-actual fun dynamicColorSchemeOrDefault(
-    darkTheme: Boolean,
-    dynamicColor: Boolean
-): ColorScheme? {
-    if (!dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
-        return null
-    }
-    val context = LocalContext.current
-    return if (darkTheme) {
-        dynamicDarkColorScheme(context)
-    } else {
-        dynamicLightColorScheme(context)
-    }
-}
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 
 actual fun isDynamicColorAvailable(): Boolean {
     return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -29,15 +12,14 @@ actual fun isDynamicColorAvailable(): Boolean {
 
 @Composable
 actual fun SystemAppearanceEffect(darkTheme: Boolean) {
-    val view = androidx.compose.ui.platform.LocalView.current
+    val view = LocalView.current
     if (!view.isInEditMode) {
-        androidx.compose.runtime.SideEffect {
+        SideEffect {
             val window = (view.context as? android.app.Activity)?.window ?: return@SideEffect
-            androidx.core.view.WindowCompat.getInsetsController(window, view).apply {
+            WindowCompat.getInsetsController(window, view).apply {
                 isAppearanceLightStatusBars = !darkTheme
                 isAppearanceLightNavigationBars = !darkTheme
             }
         }
     }
 }
-

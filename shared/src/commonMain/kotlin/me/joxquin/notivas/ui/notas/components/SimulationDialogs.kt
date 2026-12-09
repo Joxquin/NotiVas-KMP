@@ -23,18 +23,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.outlined.Assignment
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -54,10 +42,10 @@ import me.joxquin.notivas.data.model.SimulationItem
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
+import top.yukonga.miuix.kmp.basic.Icon as Icon
 import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
-import top.yukonga.miuix.kmp.basic.TextField as MiuixTextField
+import top.yukonga.miuix.kmp.basic.Text as Text
+import top.yukonga.miuix.kmp.basic.TextField as TextField
 import top.yukonga.miuix.kmp.basic.TextFieldDefaults as MiuixTextFieldDefaults
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
@@ -65,6 +53,16 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import kotlin.math.roundToInt
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Checkbox
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TabRow
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Add
+import top.yukonga.miuix.kmp.icon.symbol.Link
 
 // ─── 1. Dialog: Añadir Evaluación (Canvas vs Vacío) ─────────────────────────
 @Composable
@@ -108,7 +106,7 @@ fun AddAssignmentDialog(
                         .padding(horizontal = 8.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(
                             Res.string.simulation_tab_canvas_format,
                             availableAssignments.size,
@@ -131,7 +129,7 @@ fun AddAssignmentDialog(
                         .padding(horizontal = 8.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.simulation_empty_assignment_tab),
                         style = MiuixTheme.textStyles.button,
                         color = if (tabIndex == 1) MiuixTheme.colorScheme.onPrimary
@@ -148,7 +146,7 @@ fun AddAssignmentDialog(
                             .padding(vertical = 24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.simulation_no_canvas_assignments),
                             style = MiuixTheme.textStyles.footnote1,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -179,7 +177,7 @@ fun AddAssignmentDialog(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        MiuixText(
+                                        Text(
                                             text = assignment.name,
                                             style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                                             maxLines = 1,
@@ -197,7 +195,7 @@ fun AddAssignmentDialog(
                                                         else MiuixTheme.colorScheme.surfaceContainer,
                                                     ),
                                             ) {
-                                                MiuixText(
+                                                Text(
                                                     text = if (isGraded) {
                                                         stringResource(
                                                             Res.string.simulation_graded_score_format,
@@ -215,8 +213,8 @@ fun AddAssignmentDialog(
                                             }
                                         }
                                     }
-                                    MiuixIcon(
-                                        imageVector = Icons.Default.Add,
+                                    Icon(
+                                        imageVector = MiuixIcons.Symbol.Add.toImageVector(),
                                         contentDescription = stringResource(Res.string.simulation_action_add),
                                         tint = MiuixTheme.colorScheme.primary,
                                     )
@@ -227,19 +225,19 @@ fun AddAssignmentDialog(
                 }
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.simulation_placeholder_hint),
                         style = MiuixTheme.textStyles.footnote1,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
-                    MiuixTextField(
+                    TextField(
                         value = placeholderName,
                         onValueChange = { placeholderName = it },
                         label = stringResource(Res.string.simulation_placeholder_name_label),
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
-                    MiuixTextField(
+                    TextField(
                         value = placeholderScoreText,
                         onValueChange = { placeholderScoreText = it },
                         label = stringResource(Res.string.simulation_placeholder_score_label),
@@ -255,7 +253,7 @@ fun AddAssignmentDialog(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.close),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -272,7 +270,7 @@ fun AddAssignmentDialog(
                     enabled = placeholderName.isNotBlank(),
                     role = GlassDialogButtonRole.Primary,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.simulation_create_empty),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -305,7 +303,7 @@ fun EditGroupDialog(
         onDismissRequest = onDismiss,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            MiuixTextField(
+            TextField(
                 value = name,
                 onValueChange = { name = it },
                 label = stringResource(Res.string.group_create_name_label),
@@ -317,7 +315,7 @@ fun EditGroupDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                MiuixTextField(
+                TextField(
                     value = weightText,
                     onValueChange = {
                         weightText = it
@@ -325,7 +323,7 @@ fun EditGroupDialog(
                     },
                     label = stringResource(Res.string.group_create_weight_label),
                     trailingIcon = {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.simulation_percent_symbol),
                             modifier = Modifier.padding(end = 8.dp),
                         )
@@ -338,7 +336,7 @@ fun EditGroupDialog(
                     modifier = Modifier.weight(1f),
                 )
 
-                MiuixTextField(
+                TextField(
                     value = targetAssessmentsText,
                     onValueChange = { targetAssessmentsText = it },
                     label = stringResource(Res.string.group_create_assessments_label),
@@ -368,11 +366,11 @@ fun EditGroupDialog(
                     onCheckedChange = null,
                 )
                 Column(modifier = Modifier.padding(start = 6.dp)) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.group_create_drop_lowest_title),
                         style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.group_create_drop_lowest_desc),
                         style = MiuixTheme.textStyles.footnote2,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -381,7 +379,7 @@ fun EditGroupDialog(
             }
 
             if (dropLowest) {
-                MiuixTextField(
+                TextField(
                     value = minToDropText,
                     onValueChange = { minToDropText = it },
                     label = stringResource(Res.string.group_create_min_to_drop_label),
@@ -396,7 +394,7 @@ fun EditGroupDialog(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -423,7 +421,7 @@ fun EditGroupDialog(
                 modifier = Modifier.weight(1f),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.save),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -457,7 +455,7 @@ fun LinkPlaceholderDialog(
                         .padding(vertical = 16.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.simulation_no_canvas_assignments_available),
                         style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -485,22 +483,22 @@ fun LinkPlaceholderDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    MiuixText(
+                                    Text(
                                         text = assignment.name,
                                         style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium),
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     if (rawScore != null) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(Res.string.simulation_canvas_score_format, rawScore.toInt()),
                                             style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
                                             color = MiuixTheme.colorScheme.primary,
                                         )
                                     }
                                 }
-                                MiuixIcon(
-                                    imageVector = Icons.Default.Link,
+                                Icon(
+                                    imageVector = MiuixIcons.Symbol.Link.toImageVector(),
                                     contentDescription = null,
                                     tint = MiuixTheme.colorScheme.primary,
                                 )
@@ -515,7 +513,7 @@ fun LinkPlaceholderDialog(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -542,19 +540,19 @@ fun AddGroupDialog(
         onDismissRequest = onDismiss,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MiuixTextField(
+            TextField(
                 value = name,
                 onValueChange = { name = it },
                 label = stringResource(Res.string.group_create_name_label),
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
-            MiuixTextField(
+            TextField(
                 value = weightText,
                 onValueChange = { weightText = it },
                 label = stringResource(Res.string.group_create_weight_label),
                 trailingIcon = {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.simulation_percent_symbol),
                         modifier = Modifier.padding(end = 8.dp),
                     )
@@ -569,7 +567,7 @@ fun AddGroupDialog(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -585,7 +583,7 @@ fun AddGroupDialog(
                 enabled = name.isNotBlank() && (weightText.toFloatOrNull() ?: 0f) > 0f,
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.groups_add_group_btn),
                     style = MiuixTheme.textStyles.button,
                 )

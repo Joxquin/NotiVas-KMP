@@ -14,12 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AutoAwesome
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SuggestionChip
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,10 +23,10 @@ import androidx.compose.ui.unit.dp
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon as Icon
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 
@@ -60,9 +54,9 @@ fun CourseCopilotPromptCard(
         stringResource(chip.label) to stringResource(chip.prompt, courseName)
     }
 
-    MiuixCard(
+    Card(
         modifier = modifier.fillMaxWidth(),
-        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
         insideMargin = PaddingValues(16.dp),
         pressFeedbackType = PressFeedbackType.None
     ) {
@@ -71,19 +65,19 @@ fun CourseCopilotPromptCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                MiuixIcon(
+                Icon(
                     imageVector = Icons.Default.AutoAwesome,
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp)
                 )
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.course_copilot_card_title),
                     style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.SemiBold),
                     color = MiuixTheme.colorScheme.onSurface
                 )
             }
-            MiuixText(
+            Text(
                 text = stringResource(Res.string.course_copilot_card_subtitle),
                 style = MiuixTheme.textStyles.body2,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -93,7 +87,7 @@ fun CourseCopilotPromptCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 chips.forEach { (label, prompt) ->
-                    MiuixText(
+                    Text(
                         text = label,
                         style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium),
                         color = MiuixTheme.colorScheme.primary,

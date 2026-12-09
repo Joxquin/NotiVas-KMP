@@ -1,6 +1,7 @@
 package me.joxquin.notivas.ui.dashboard.draft.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,14 +18,6 @@ import androidx.compose.material.icons.filled.FactCheck
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,10 +31,20 @@ import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Info
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
 
 /**
  * Tarjeta contextual dedicada para evaluaciones en linea y cuestionarios (Quizzes) de Canvas.
@@ -120,7 +123,7 @@ fun AssignmentQuizCard(
                         tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.assignment_quiz_card_title),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold,
@@ -143,7 +146,7 @@ fun AssignmentQuizCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else Icons.Default.Schedule,
+                            imageVector = if (isAlreadyCompleted) Icons.Default.CheckCircle else MiuixIcons.Symbol.Schedule.toImageVector(),
                             contentDescription = null,
                             tint = if (isAlreadyCompleted) {
                                 MiuixTheme.colorScheme.primary
@@ -152,7 +155,7 @@ fun AssignmentQuizCard(
                             },
                             modifier = Modifier.size(13.dp)
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(
                                 if (isAlreadyCompleted) {
                                     Res.string.assignment_quiz_badge_completed
@@ -191,13 +194,13 @@ fun AssignmentQuizCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_quiz_score_label),
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Medium,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
-                        MiuixText(
+                        Text(
                             text = stringResource(
                                 Res.string.assignment_quiz_score_format,
                                 scorePair.first,
@@ -209,7 +212,7 @@ fun AssignmentQuizCard(
                         )
                     }
                     if (formattedSubmittedAt != null) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                             fontSize = 11.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -228,7 +231,7 @@ fun AssignmentQuizCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.assignment_submission_submitted_at_prefix, formattedSubmittedAt),
                         fontSize = 12.sp,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -249,14 +252,14 @@ fun AssignmentQuizCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Info,
+                    imageVector = MiuixIcons.Symbol.Info.toImageVector(),
                     contentDescription = null,
                     tint = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     modifier = Modifier
                         .size(16.dp)
                         .padding(top = 2.dp)
                 )
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.assignment_quiz_info_notice),
                     fontSize = 12.sp,
                     lineHeight = 16.sp,
@@ -265,20 +268,18 @@ fun AssignmentQuizCard(
             }
 
             // Boton de Accion Principal para abrir en Canvas LMS
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .squircleSurface(
-                        color = MiuixTheme.colorScheme.primary,
-                        cornerRadius = 14.dp
-                    )
-                    .clickable {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        onOpenCanvas()
-                    }
-                    .padding(vertical = 13.dp, horizontal = 16.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+            Button(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onOpenCanvas()
+                },
+                modifier = Modifier.fillMaxWidth(),
+                cornerRadius = 14.dp,
+                colors = ButtonDefaults.buttonColors(
+                    color = MiuixTheme.colorScheme.primary,
+                    contentColor = MiuixTheme.colorScheme.onPrimary
+                ),
+                insideMargin = PaddingValues(vertical = 13.dp, horizontal = 16.dp)
             ) {
                 Icon(
                     imageVector = Icons.Default.OpenInBrowser,
@@ -287,7 +288,7 @@ fun AssignmentQuizCard(
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(Modifier.width(8.dp))
-                MiuixText(
+                Text(
                     text = stringResource(
                         if (isAlreadyCompleted) {
                             Res.string.assignment_quiz_action_view

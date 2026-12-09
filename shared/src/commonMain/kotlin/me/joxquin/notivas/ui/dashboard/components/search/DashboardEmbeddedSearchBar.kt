@@ -39,11 +39,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -85,13 +80,16 @@ import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
 import me.joxquin.notivas.ui.dashboard.CourseStat
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.InputField
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.icon.symbol.SearchBoxClear
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Surface
 
 /**
  * Cápsula ancla en el Feed que reporta su posición Y en la ventana global
@@ -404,7 +402,7 @@ fun DashboardAnimatedSearchOverlay(
                     enter = expandHorizontally() + slideInHorizontally(initialOffsetX = { it }),
                     exit = shrinkHorizontally() + slideOutHorizontally(targetOffsetX = { it })
                 ) {
-                    MiuixText(
+                    Text(
                         text = cancelText,
                         fontWeight = FontWeight.SemiBold,
                         color = MiuixTheme.colorScheme.primary,

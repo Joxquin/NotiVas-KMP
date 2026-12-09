@@ -18,17 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,14 +42,26 @@ import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import me.joxquin.notivas.ui.onboarding.components.OnboardingStepIndicator
 import me.joxquin.notivas.getPlatform
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Key
+import top.yukonga.miuix.kmp.icon.symbol.Lock
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OnboardingWebLoginScreen(
     universityUrl: String,
@@ -85,39 +86,23 @@ fun OnboardingWebLoginScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = stringResource(Res.string.onboarding_login_sso),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        Text(
-                            text = universityUrl.removePrefix("https://").removePrefix("http://"),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                },
+                title = stringResource(Res.string.onboarding_login_sso),
+                subtitle = universityUrl.removePrefix("https://").removePrefix("http://"),
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(Res.string.back),
-                            tint = MaterialTheme.colorScheme.onSurface
+                            tint = MiuixTheme.colorScheme.onSurface
                         )
                     }
                 },
                 actions = {
                     IconButton(onClick = onUseManualToken) {
                         Icon(
-                            imageVector = Icons.Outlined.Key,
+                            imageVector = MiuixIcons.Symbol.Key.toImageVector(),
                             contentDescription = stringResource(Res.string.onboarding_token_switch_btn),
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MiuixTheme.colorScheme.primary
                         )
                     }
                     OnboardingStepIndicator(
@@ -126,12 +111,10 @@ fun OnboardingWebLoginScreen(
                         modifier = Modifier.padding(end = 16.dp, start = 4.dp)
                     )
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface
-                )
+                color = MiuixTheme.colorScheme.surface
             )
         },
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MiuixTheme.colorScheme.surface
     ) { paddingValues ->
         Column(
             modifier = Modifier
@@ -146,13 +129,13 @@ fun OnboardingWebLoginScreen(
             ) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary
+                    colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.primary)
                 )
             }
 
             // Barra informativa sutil
             Surface(
-                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                color = MiuixTheme.colorScheme.surfaceContainer,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 6.dp),
@@ -163,16 +146,16 @@ fun OnboardingWebLoginScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.Lock,
+                        imageVector = MiuixIcons.Symbol.Lock.toImageVector(),
                         contentDescription = null,
                         modifier = Modifier.size(18.dp),
-                        tint = MaterialTheme.colorScheme.primary
+                        tint = MiuixTheme.colorScheme.primary
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                     Text(
                         text = "Inicia sesion con tu cuenta institucional. NotiVas capturara tu sesion automaticamente de forma segura.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MiuixTheme.textStyles.footnote1,
+                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         fontSize = 12.sp,
                         lineHeight = 16.sp
                     )
@@ -226,7 +209,7 @@ fun OnboardingWebLoginScreen(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Primary,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.onboarding_token_dialog_btn_generate),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -240,7 +223,7 @@ fun OnboardingWebLoginScreen(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.onboarding_token_dialog_btn_cookies),
                         style = MiuixTheme.textStyles.button,
                     )

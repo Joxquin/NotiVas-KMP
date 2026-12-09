@@ -1,5 +1,7 @@
 package me.joxquin.notivas.ui.dashboard.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,13 +11,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +21,12 @@ import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
 import me.joxquin.notivas.util.DateComponents
 import me.joxquin.notivas.util.DateTimeUtil
+import top.yukonga.miuix.kmp.basic.Badge
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 
 @Composable
 fun SelectedDateAssignmentsSection(
@@ -50,35 +51,31 @@ fun SelectedDateAssignmentsSection(
         ) {
             Text(
                 text = "Entregas: $dateFormatted",
-                style = MaterialTheme.typography.titleSmall,
+                style = MiuixTheme.textStyles.body2,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
+                color = MiuixTheme.colorScheme.primary
             )
             TextButton(
+                text = "Ver todo",
                 onClick = onClearDate,
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-            ) {
-                Text(
-                    text = "Ver todo",
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+                insideMargin = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+                textStyle = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold)
+            )
         }
 
         if (assignments.isEmpty()) {
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large,
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                cornerRadius = 16.dp,
+                colors = CardDefaults.defaultColors(
+                    color = MiuixTheme.colorScheme.surfaceContainer
                 )
             ) {
                 Text(
                     text = "No hay entregas programadas para esta fecha.",
                     modifier = Modifier.padding(16.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MiuixTheme.textStyles.body2,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
             }
         } else {
@@ -100,18 +97,18 @@ fun ExpressiveAssignmentCard(
 ) {
     val assignment = uiModel.assignment
     val accentColor = when (assignment.status) {
-        "upcoming" -> MaterialTheme.colorScheme.primary
-        "completed" -> MaterialTheme.colorScheme.tertiary
-        else -> MaterialTheme.colorScheme.error
+        "upcoming" -> MiuixTheme.colorScheme.primary
+        "completed" -> MiuixTheme.colorScheme.tertiaryContainer
+        else -> MiuixTheme.colorScheme.error
     }
 
     Card(
         modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onClick),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer
+        cornerRadius = 16.dp,
+        colors = CardDefaults.defaultColors(
+            color = MiuixTheme.colorScheme.surfaceContainer
         )
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -122,7 +119,7 @@ fun ExpressiveAssignmentCard(
             ) {
                 Text(
                     text = uiModel.courseName,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MiuixTheme.textStyles.footnote2,
                     color = accentColor,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -138,8 +135,8 @@ fun ExpressiveAssignmentCard(
                             else -> "Entregada"
                         }
                         Badge(
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+                            containerColor = MiuixTheme.colorScheme.tertiaryContainer,
+                            contentColor = MiuixTheme.colorScheme.onTertiaryContainer
                         ) {
                             Text(gradeText, fontWeight = FontWeight.Bold)
                         }
@@ -147,8 +144,8 @@ fun ExpressiveAssignmentCard(
 
                     "missing" -> {
                         Badge(
-                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                            contentColor = MaterialTheme.colorScheme.onErrorContainer
+                            containerColor = MiuixTheme.colorScheme.errorContainer,
+                            contentColor = MiuixTheme.colorScheme.onErrorContainer
                         ) {
                             Text("Vencida", fontWeight = FontWeight.Bold)
                         }
@@ -157,8 +154,8 @@ fun ExpressiveAssignmentCard(
                     else -> {
                         if (assignment.dueAt == null) {
                             Badge(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                containerColor = MiuixTheme.colorScheme.surfaceContainerHighest,
+                                contentColor = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             ) {
                                 Text("Sin fecha", fontWeight = FontWeight.Medium)
                             }
@@ -170,16 +167,16 @@ fun ExpressiveAssignmentCard(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = assignment.name,
-                style = MaterialTheme.typography.titleMedium,
+                style = MiuixTheme.textStyles.body1,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface,
+                color = MiuixTheme.colorScheme.onSurface,
                 lineHeight = 22.sp
             )
 
             Spacer(modifier = Modifier.height(8.dp))
             HorizontalDivider(
                 thickness = 0.5.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                color = MiuixTheme.colorScheme.dividerLine.copy(alpha = 0.4f)
             )
             Spacer(modifier = Modifier.height(8.dp))
 
@@ -191,8 +188,8 @@ fun ExpressiveAssignmentCard(
                 val ptsText = assignment.pointsPossible?.let { "${it.toInt()} pts" } ?: "Sin puntos"
                 Text(
                     text = "Valor: $ptsText",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = MiuixTheme.textStyles.footnote1,
+                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
 
                 val dueText = assignment.dueAt?.let { iso ->
@@ -210,9 +207,9 @@ fun ExpressiveAssignmentCard(
                 val dueLabel = if (assignment.status == "missing") "Venció:" else "Vence:"
                 Text(
                     text = "$dueLabel $dueText",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MiuixTheme.textStyles.footnote1,
                     fontWeight = FontWeight.Medium,
-                    color = if (assignment.status == "missing") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
+                    color = if (assignment.status == "missing") MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.onSurface
                 )
             }
         }

@@ -27,16 +27,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.FolderOpen
 import androidx.compose.material.icons.filled.OpenInBrowser
 import androidx.compose.material.icons.filled.Tune
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -99,12 +89,17 @@ import me.joxquin.notivas.ui.components.miuix.miuixPageScrollModifiers
 import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 import me.joxquin.notivas.ui.components.miuix.shortenCourseSubtitle
 import androidx.compose.foundation.layout.fillMaxHeight
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
 /**
  * Pantalla dedicada de Detalle de Tarea y Gestión de Borrador Sincronizado.
  * Sigue la arquitectura unificada de Foros: se integra con el TopAppBar y FloatingNavigationBar del shell.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AssignmentDraftScreen(
     assignmentUi: AssignmentUiModel,
@@ -229,7 +224,6 @@ fun AssignmentDraftScreen(
             topBar = {
                 MiuixBlurredBar(
                     backdrop = backdrop,
-                    scrollBehavior = scrollBehavior
                 ) {
                     MiuixPageTopAppBar(
                         title = stringResource(Res.string.assignment_detail_title),
@@ -261,7 +255,12 @@ fun AssignmentDraftScreen(
             },
             modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
-        val contentPadding = miuixPageContentPadding(innerPadding)
+        val contentPadding = miuixPageContentPadding(
+            innerPadding,
+            extraStart = 16.dp,
+            extraEnd = 16.dp,
+            extraBottom = 16.dp,
+        )
         Box(
             modifier = Modifier
                 .fillMaxSize()

@@ -23,18 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForwardIos
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -77,11 +65,11 @@ import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 import me.joxquin.notivas.ui.util.LocalIsWideScreen
 import me.joxquin.notivas.util.AppVersion
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.Card as Card
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.basic.Scaffold as Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.glass.GlassDialog
@@ -89,8 +77,13 @@ import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.TextButton
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AjustesLicensesScreen(
     onBack: () -> Unit,
@@ -142,12 +135,11 @@ fun AjustesLicensesScreen(
     val scrollBehavior = MiuixScrollBehavior()
     val isWideScreen = LocalIsWideScreen.current
 
-    MiuixScaffold(
+    Scaffold(
         popupHost = {},
         topBar = {
             MiuixBlurredBar(
                 backdrop = backdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = title,
@@ -165,7 +157,7 @@ fun AjustesLicensesScreen(
             extraTop = 8.dp,
             extraStart = 0.dp,
             extraEnd = 0.dp,
-            extraBottom = if (isWideScreen) 24.dp else 32.dp
+            extraBottom = if (isWideScreen) 24.dp else 32.dp,
         )
 
         Box(modifier = Modifier.fillMaxSize()) {
@@ -222,7 +214,7 @@ fun AjustesLicensesScreen(
 
                 item {
                     Spacer(modifier = Modifier.height(16.dp))
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.licenses_footer_note),
                         fontSize = 12.sp,
                         lineHeight = 17.sp,
@@ -266,7 +258,7 @@ fun AjustesLicensesScreen(
                     onClick = { entry?.let { openUrl(it.url) } },
                     modifier = Modifier.weight(1f),
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.licenses_open_github),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -276,7 +268,7 @@ fun AjustesLicensesScreen(
                     modifier = Modifier.weight(1f),
                     role = GlassDialogButtonRole.Primary,
                 ) {
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.licenses_close),
                         style = MiuixTheme.textStyles.button,
                     )
@@ -307,20 +299,20 @@ private fun LicenseTextView(
             .verticalScroll(rememberScrollState())
     ) {
         when {
-            text != null -> MiuixText(
+            text != null -> Text(
                 text = text,
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
                 color = MiuixTheme.colorScheme.onSurface
             )
 
-            loadFailed -> MiuixText(
+            loadFailed -> Text(
                 text = stringResource(Res.string.licenses_load_error),
                 fontSize = 12.sp,
                 color = MiuixTheme.colorScheme.error
             )
 
-            else -> MiuixText(
+            else -> Text(
                 text = stringResource(Res.string.licenses_loading),
                 fontSize = 12.sp,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary

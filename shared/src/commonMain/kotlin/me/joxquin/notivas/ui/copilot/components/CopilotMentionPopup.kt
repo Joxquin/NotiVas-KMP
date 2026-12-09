@@ -33,13 +33,6 @@ import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Folder
 import androidx.compose.material.icons.filled.School
-import androidx.compose.material3.Divider
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,6 +52,14 @@ import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Folder
 
 /**
  * Componente flotante de autocompletado para menciones con '@'.
@@ -111,15 +112,13 @@ fun CopilotMentionPopup(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (mentionStep == MentionStep.COURSE_RESOURCES) {
-                            Box(
-                                modifier = Modifier
-                                    .size(28.dp)
-                                    .squircleSurface(
-                                        color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                        cornerRadius = 9999.dp
-                                    )
-                                    .clickable(onClick = onBackToCourses),
-                                contentAlignment = Alignment.Center
+                            IconButton(
+                                onClick = onBackToCourses,
+                                modifier = Modifier.size(28.dp),
+                                backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                                cornerRadius = 9999.dp,
+                                minWidth = 28.dp,
+                                minHeight = 28.dp,
                             ) {
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -139,15 +138,13 @@ fun CopilotMentionPopup(
                         )
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .squircleSurface(
-                                color = MiuixTheme.colorScheme.surfaceContainerHigh,
-                                cornerRadius = 9999.dp
-                            )
-                            .clickable(onClick = onDismiss),
-                        contentAlignment = Alignment.Center
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.size(24.dp),
+                        backgroundColor = MiuixTheme.colorScheme.surfaceContainerHigh,
+                        cornerRadius = 9999.dp,
+                        minWidth = 24.dp,
+                        minHeight = 24.dp,
                     ) {
                         Icon(
                             imageVector = Icons.Default.Close,
@@ -288,7 +285,7 @@ private fun getResourceIcon(type: MentionResourceType): ImageVector {
     return when (type) {
         MentionResourceType.ALL_COURSE -> Icons.Default.Class
         MentionResourceType.ASSIGNMENT -> Icons.AutoMirrored.Filled.Assignment
-        MentionResourceType.MODULE -> Icons.Default.Folder
+        MentionResourceType.MODULE -> MiuixIcons.Symbol.Folder.toImageVector()
         MentionResourceType.FILE -> Icons.Default.Description
         MentionResourceType.DISCUSSION -> Icons.Default.Forum
     }

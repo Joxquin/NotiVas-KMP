@@ -21,12 +21,6 @@ import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,13 +32,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import androidx.compose.foundation.layout.PaddingValues
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Schedule
+import top.yukonga.miuix.kmp.icon.symbol.Timer
 
 private val HTML_TAG_REGEX = Regex("<[^>]*>")
 private val HTML_NBSP_REGEX = Regex("&nbsp;")
@@ -128,7 +129,7 @@ fun ForosCardItem(
                 ) {
                     Text(
                         text = topic.courseName ?: "Canvas",
-                        style = MaterialTheme.typography.labelSmall.copy(
+                        style = MiuixTheme.textStyles.footnote2.copy(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
                         ),
@@ -148,7 +149,7 @@ fun ForosCardItem(
                     ) {
                         Text(
                             text = if (isGraded) stringResource(Res.string.foro_graded_closed) else stringResource(Res.string.foro_closed_expired),
-                            style = MaterialTheme.typography.labelSmall.copy(
+                            style = MiuixTheme.textStyles.footnote2.copy(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             ),
@@ -163,7 +164,7 @@ fun ForosCardItem(
                     ) {
                         Text(
                             text = stringResource(Res.string.foro_points_graded, points?.toInt() ?: 0),
-                            style = MaterialTheme.typography.labelSmall.copy(
+                            style = MiuixTheme.textStyles.footnote2.copy(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Bold
                             ),
@@ -178,7 +179,7 @@ fun ForosCardItem(
                     ) {
                         Text(
                             text = stringResource(Res.string.foro_formative),
-                            style = MaterialTheme.typography.labelSmall.copy(
+                            style = MiuixTheme.textStyles.footnote2.copy(
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.Medium
                             ),
@@ -192,7 +193,7 @@ fun ForosCardItem(
             // Título del Foro
             Text(
                 text = topic.title,
-                style = MaterialTheme.typography.titleMedium.copy(
+                style = MiuixTheme.textStyles.body1.copy(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
                     lineHeight = 20.sp
@@ -205,7 +206,7 @@ fun ForosCardItem(
             // Resumen de la consigna / mensaje
             Text(
                 text = cleanMessage,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp, lineHeight = 16.sp),
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
@@ -241,12 +242,12 @@ fun ForosCardItem(
                         Column {
                             Text(
                                 text = stringResource(Res.string.foro_score_obtained),
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp),
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             Text(
                                 text = "$score / ${points ?: score} pts",
-                                style = MaterialTheme.typography.labelMedium.copy(
+                                style = MiuixTheme.textStyles.footnote1.copy(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
                                 ),
@@ -268,14 +269,14 @@ fun ForosCardItem(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = if (isUrgent) Icons.Default.Timer else Icons.Default.Schedule,
+                        imageVector = if (isUrgent) MiuixIcons.Symbol.Timer.toImageVector() else MiuixIcons.Symbol.Schedule.toImageVector(),
                         contentDescription = null,
                         tint = if (isUrgent) errorColor else primaryColor,
                         modifier = Modifier.size(14.dp)
                     )
                     Text(
                         text = dueText,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
                         color = if (isUrgent) errorColor else primaryColor
                     )
                 }
@@ -292,7 +293,7 @@ fun ForosCardItem(
                     )
                     Text(
                         text = stringResource(Res.string.foro_replies_count, repliesCount),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
@@ -310,7 +311,7 @@ fun ForosCardItem(
                     )
                     Text(
                         text = authorName,
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -344,7 +345,7 @@ fun ForosCardItem(
                             )
                             Text(
                                 text = stringResource(Res.string.foro_available_to_participate),
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp),
                                 color = MiuixTheme.colorScheme.onSurface
                             )
                         }
@@ -352,7 +353,7 @@ fun ForosCardItem(
                 } else {
                     Text(
                         text = stringResource(Res.string.foro_closed_status),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
@@ -371,7 +372,7 @@ fun ForosCardItem(
                     ) {
                         Text(
                             text = stringResource(Res.string.foros_btn_enter_forum),
-                            style = MaterialTheme.typography.labelMedium.copy(
+                            style = MiuixTheme.textStyles.footnote1.copy(
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             ),
@@ -389,9 +390,9 @@ fun ForosCardItem(
         }
     }
 
-    MiuixCard(
+    Card(
         modifier = modifier.fillMaxWidth(),
-        colors = MiuixCardDefaults.defaultColors(color = cardBg),
+        colors = CardDefaults.defaultColors(color = cardBg),
         insideMargin = PaddingValues(16.dp),
         pressFeedbackType = PressFeedbackType.Sink,
         onClick = onClick

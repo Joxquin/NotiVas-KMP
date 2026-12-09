@@ -19,12 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -44,10 +38,13 @@ import me.joxquin.notivas.shared.resources.schedule_upcoming_status
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun DashboardTodayTasksSection(
@@ -71,13 +68,13 @@ fun DashboardTodayTasksSection(
         ) {
             Text(
                 text = sectionTitle ?: stringResource(Res.string.dashboard_todays_tasks_section),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
                 color = onSurfaceColor
             )
 
             Text(
                 text = stringResource(Res.string.dashboard_see_all),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
                 color = primaryColor,
                 modifier = Modifier.clickable(onClick = onSeeAll)
             )
@@ -85,16 +82,16 @@ fun DashboardTodayTasksSection(
 
         if (tasks.isEmpty()) {
             val emptyContainerColor = MiuixTheme.colorScheme.surfaceContainer
-            MiuixCard(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = MiuixCardDefaults.defaultColors(color = emptyContainerColor),
+                colors = CardDefaults.defaultColors(color = emptyContainerColor),
                 insideMargin = PaddingValues(20.dp),
                 pressFeedbackType = PressFeedbackType.None
             ) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Text(
                         text = stringResource(Res.string.dashboard_no_tasks_today),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MiuixTheme.textStyles.footnote1,
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                     )
                 }
@@ -150,9 +147,9 @@ private fun TodayTaskCard(
         MiuixTheme.colorScheme.primary
     }
 
-    MiuixCard(
+    Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = MiuixCardDefaults.defaultColors(color = containerColor),
+        colors = CardDefaults.defaultColors(color = containerColor),
         insideMargin = PaddingValues(14.dp),
         pressFeedbackType = PressFeedbackType.Sink,
         onClick = onClick
@@ -196,7 +193,7 @@ private fun TaskCardContent(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = item.assignment.name,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                 color = onSurfaceColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -209,7 +206,7 @@ private fun TaskCardContent(
             ) {
                 Text(
                     text = item.courseName,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MiuixTheme.textStyles.footnote1,
                     color = onVariantColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -223,7 +220,7 @@ private fun TaskCardContent(
                 )
                 Text(
                     text = statusLabel,
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
                     color = accentColor,
                     maxLines = 1,
                     softWrap = false
@@ -233,7 +230,7 @@ private fun TaskCardContent(
 
         Text(
             text = timeFormatted,
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
             color = onVariantColor,
             maxLines = 1,
             softWrap = false

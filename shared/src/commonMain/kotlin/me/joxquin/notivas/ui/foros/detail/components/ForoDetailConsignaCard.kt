@@ -20,12 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Rule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +37,11 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.copilot.components.formatMarkdown
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun ForoDetailConsignaCard(
@@ -63,8 +62,8 @@ fun ForoDetailConsignaCard(
     }
 
     Card(
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MiuixTheme.colorScheme.surfaceContainer),
+        cornerRadius = 18.dp,
+        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -100,7 +99,7 @@ fun ForoDetailConsignaCard(
 
                     Text(
                         text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_consigna_header),
-                        style = MaterialTheme.typography.labelSmall.copy(
+                        style = MiuixTheme.textStyles.footnote2.copy(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.5.sp
@@ -115,7 +114,7 @@ fun ForoDetailConsignaCard(
                     } else {
                         org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_optional)
                     },
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                    style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                 )
             }
@@ -124,7 +123,7 @@ fun ForoDetailConsignaCard(
             me.joxquin.notivas.ui.components.RichContentRenderer(
                 text = cleanMessage,
 
-                textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 21.sp),
+                textStyle = MiuixTheme.textStyles.body2.copy(fontSize = 14.sp, lineHeight = 21.sp),
                 textColor = MiuixTheme.colorScheme.onSurface
             )
 
@@ -159,7 +158,7 @@ fun ForoDetailConsignaCard(
                                 )
                                 Text(
                                     text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_rubric_header_format, points?.toInt() ?: 0),
-                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                    style = MiuixTheme.textStyles.body2.copy(
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold
                                     ),
@@ -239,18 +238,18 @@ private fun RubricItem(
             ) {
                 Text(
                     text = number,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                     color = primaryColor
                 )
                 Column {
                     Text(
                         text = title,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.body2.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold),
                         color = onSurface
                     )
                     Text(
                         text = subtitle,
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                        style = MiuixTheme.textStyles.footnote1.copy(fontSize = 11.sp),
                         color = onSurfaceVariant
                     )
                 }
@@ -258,7 +257,7 @@ private fun RubricItem(
 
             Text(
                 text = score,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
                 color = primaryColor
             )
         }

@@ -1,14 +1,12 @@
-# Guía de Arquitectura de UI Dual: Material Design 3 y HyperOS MIUIX
+# Guía de Arquitectura de UI: HyperOS MIUIX
 
-Este documento establece los estándares y patrones obligatorios para la creación e incorporación de nuevas pantallas (`views`) y componentes en **NotiVas-KMP**, garantizando consistencia arquitectónica, compatibilidad dual y respeto absoluto al sistema de color dinámico Monet.
+Este documento establece los estándares y patrones obligatorios para la creación e incorporación de nuevas pantallas (`views`) y componentes en **NotiVas-KMP**, garantizando consistencia arquitectónica y respeto absoluto al sistema de color dinámico Monet.
 
 ---
 
-## 1. Arquitectura del TopAppBar: Material 3 vs. HyperOS MIUIX
+## 1. Arquitectura del TopAppBar: HyperOS MIUIX
 
-La aplicación opera bajo dos paradigmas de diseño visual con arquitecturas de navegación diferentes:
-
-### A. HyperOS MIUIX (`AppThemeStyle.MIUIX`)
+La aplicación opera bajo el paradigma de diseño visual de HyperOS MIUIX con la siguiente arquitectura de navegación:
 En MIUIX se utiliza la arquitectura oficial de `miuix-nav` basada en la implementación de referencia oficial de `compose-miuix-ui` (`miuix/example`):
 0. **Scaffold Raíz Transparente (`MiuixPopupHost`, `TopLayerHost`, `LocalAppPageInsets`):**
    - El árbol principal de navegación debe estar envuelto en un `top.yukonga.miuix.kmp.basic.Scaffold(containerColor = Color.Transparent, contentWindowInsets = WindowInsets(0))`.
@@ -42,43 +40,6 @@ En MIUIX se utiliza la arquitectura oficial de `miuix-nav` basada en la implemen
    - Métodos seguros: `navigator.push(MiuixRoute.RecentActivity)`, `navigator.pop()`, `navigator.replace(...)`.
    - Soporte nativo para swipe-to-dismiss con `entry(swipeDismiss = NavSwipeDirection.LeftToRight)`.
 
----
-
-### B. Material Design 3 (`AppThemeStyle.MATERIAL`)
-En Material Design 3 se utiliza el enfoque estándar de Jetpack Compose mediante `Scaffold`:
-- Cada pantalla hija (o submódulo) envuelve su estructura en un `Scaffold` con su respectivo `androidx.compose.material3.TopAppBar`:
-  ```kotlin
-  Scaffold(
-      topBar = {
-          TopAppBar(
-              title = { Text(stringResource(Res.string.mi_pantalla_title)) },
-              navigationIcon = {
-                  IconButton(onClick = onBack) {
-                      Icon(
-                          imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                          contentDescription = "Atrás",
-                          tint = MaterialTheme.colorScheme.onSurface
-                      )
-                  }
-              },
-              colors = TopAppBarDefaults.topAppBarColors(
-                  containerColor = MaterialTheme.colorScheme.surface,
-                  scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer
-              )
-          )
-      },
-      containerColor = MaterialTheme.colorScheme.surface
-  ) { paddingValues ->
-      LazyColumn(
-          contentPadding = PaddingValues(
-              top = paddingValues.calculateTopPadding() + 8.dp,
-              bottom = 120.dp,
-              start = 16.dp,
-              end = 16.dp
-          )
-      ) { ... }
-  }
-  ```
 
 ---
 
@@ -107,22 +68,12 @@ Card(
 ### 2. Campos de Búsqueda y Entrada (`TextField`, `MiuixGlassTextField` vs `GlassSearchOverlay`)
 - **Campos de formulario y diálogo:** Utilizar `TextField` nativo con título/etiqueta flotante (`label = "..."`) o `MiuixGlassTextField` (`GlassTextField` basado en `rememberTextFieldState()`) en superficies Glass de Miuix `0.9.5-rc05`.
   ```kotlin
-  val fieldColors = if (themeStyle == AppThemeStyle.MIUIX) {
-      TextFieldDefaults.textFieldColors()
-  } else {
-      TextFieldDefaults.textFieldColors(
-          backgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-          labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-          borderColor = MaterialTheme.colorScheme.primary
-      )
-  }
-
   TextField(
       value = textValue,
       onValueChange = { textValue = it },
       label = stringResource(Res.string.mi_campo_label),
       modifier = Modifier.fillMaxWidth(),
-      colors = fieldColors
+      colors = TextFieldDefaults.textFieldColors()
   )
   ```
   *Nota sobre parámetros de `TextFieldDefaults.textFieldColors` en MIUIX:* solo acepta `backgroundColor`, `labelColor` y `borderColor`. No usar `color`, `textColor` ni `cursorColor`.
@@ -160,8 +111,8 @@ Card(
   )
   ```
 
-### 5. Hojas y Diálogos Rápidos (GlassBottomSheet vs WindowBottomSheet)
-- **HyperOS MIUIX (`GlassBottomSheet`):**
+### 5. Hojas y Diálogos Rápidos (GlassBottomSheet / WindowBottomSheet)
+- **`GlassBottomSheet`:**
   - Utilizar el componente oficial HyperOS Liquid Glass `top.yukonga.miuix.kmp.glass.GlassBottomSheet`.
   - Debe recibir el fondo difuminado en tiempo real (`backdrop: Backdrop?`) provisto por la pantalla o `rememberMiuixBlurBackdrop()`.
   - El contenedor hijo scrollable debe incorporar `.navigationBarsPadding()` para desplazar con holgura los márgenes del sistema.
@@ -170,8 +121,6 @@ Card(
     - En `WindowBottomSheet` y `ModalBottomSheet` (o diálogos estándar), usar `top.yukonga.miuix.kmp.basic.IconButton` sin fondo de cápsula (`backgroundColor = Color.Unspecified`).
   - El botón de cierre en `startAction` utiliza `val dismissState = LocalDismissState.current` y `dismissState?.invoke()`.
   - `GlassBottomSheet` maneja sus propios márgenes laterales internos oficiales (`GlassBottomSheetDefaults.InsideMargin = DpSize(12.dp, 0.dp)`).
-- **Material Design 3 (`WindowBottomSheet` o `ModalBottomSheet`):**
-  - En la rama Material se puede utilizar `WindowBottomSheet` con colores de `MaterialTheme.colorScheme` o `ModalBottomSheet`.
 - **Márgenes consistentes y prevención de doble padding:**
   - `WindowBottomSheet` ya incluye por defecto un margen horizontal interno de 24.dp (`insideMargin: DpSize = BottomSheetDefaults.insideMargin`).
   - **Prohibido agregar padding horizontal adicional al contenedor raíz:** La `Column` o `LazyColumn` que aloja el contenido dentro del sheet **NO** debe tener `.padding(horizontal = 16.dp)`, ya que esto suma márgenes innecesarios comprimiendo antiestéticamente las tarjetas y botones. Usar únicamente:
@@ -226,9 +175,7 @@ Para diálogos y hojas emergentes de selección de fecha y hora (como recordator
 ### 11. Renderizado de Fórmulas y Bloques Matemáticos (`CopilotMathBlockComposable`)
 - **Párrafo Propio y Dedicado:** Cualquier cálculo, fórmula LaTeX o expresión matemática en Copilot IA debe aislarse de los bloques de texto ordinarios y renderizarse en su propio contenedor visual dedicado (`CopilotContentBlock.MathBlock`).
 - **Limpieza de LaTeX (`MathFormatter`):** Convertir la notación LaTeX a texto Unicode matemático limpio (`MathFormatter.formatLatexToMathText`), traduciendo fracciones (`\frac{a}{b}` a `(a) / (b)`), raíces (`\sqrt`), operadores (`\times` a `×`, `\cdot` a `·`), letras griegas (`\mu`, `\alpha`, `\beta`) y estilos tipográficos (`\mathbf`, `\text`).
-- **Estética Dual:**
-  - **HyperOS MIUIX:** Contenedor con `Modifier.squircleSurface(color = MiuixTheme.colorScheme.surfaceContainer, cornerRadius = 14.dp)`, borde suave `squircleBorder`, insignia de "Cálculo" en acento primario y botón háptico para copiar la fórmula limpia al portapapeles.
-  - **Material Design 3:** `androidx.compose.material3.Card` con `surfaceContainerHigh` y esquinas redondeadas de 14.dp.
+- **Estética MIUIX:** Contenedor con `Modifier.squircleSurface(color = MiuixTheme.colorScheme.surfaceContainer, cornerRadius = 14.dp)`, borde suave `squircleBorder`, insignia de "Cálculo" en acento primario y botón háptico para copiar la fórmula limpia al portapapeles.
 
 ### 12. Conjugación y Transiciones de Búsqueda HyperOS (`me.joxquin.notivas.ui.components.miuix`)
 Al implementar overlays o pantallas de búsqueda con el `TopAppBar`:
@@ -297,38 +244,37 @@ Compose Multiplatform procesa los recursos de strings mediante un motor propio y
 **Prohibido el uso de colores hexadecimales fijos** (como `Color(0xFF1F1F23)`, `Color(0xFF292A2D)`, `Color(0xFF83DA85)`, `Color(0xFFE3E2E6)`) en el código de componentes MIUIX. Esto rompería la compatibilidad con el modo claro/oscuro dinámico y la paleta Monet del sistema.
 
 ### Mapeo de tokens de color Monet en MIUIX:
-| Función en UI | Token en Miuix (`MiuixTheme.colorScheme`) | Token en Material 3 (`MaterialTheme.colorScheme`) |
-| :--- | :--- | :--- |
-| **Fondo de Pantalla** | `surface` | `surface` |
-| **Fondo de Tarjeta (Card)** | `surfaceContainer` | `surfaceContainerLow` o `surfaceContainer` |
-| **Píldoras, Inputs, Badges Inactivos** | `surfaceContainerHigh` | `surfaceContainerHigh` |
-| **Contenedor Destacado / Activo** | `surfaceContainerHighest` | `surfaceContainerHighest` |
-| **Color de Acento / Seleccionado** | `primary` | `primary` |
-| **Texto en Acento** | `onPrimary` | `onPrimary` |
-| **Texto Principal** | `onSurface` | `onSurface` |
-| **Texto Secundario / Resumen** | `onSurfaceVariantSummary` | `onSurfaceVariant` o `outline` |
-| **Acciones / Enlaces Secundarios** | `onSurfaceVariantActions` | `secondary` |
-| **Líneas Divisoras / Bordes** | `dividerLine` o `outline` | `outlineVariant` |
-| **Alerta / Error (Contenedor)** | `errorContainer` | `errorContainer` |
-| **Alerta / Error (Texto / Icono)** | `onErrorContainer` o `error` | `onErrorContainer` o `error` |
+| Función en UI | Token (`MiuixTheme.colorScheme`) |
+| :--- | :--- |
+| **Fondo de Pantalla** | `surface` |
+| **Fondo de Tarjeta (Card)** | `surfaceContainer` |
+| **Píldoras, Inputs, Badges Inactivos** | `surfaceContainerHigh` |
+| **Contenedor Destacado / Activo** | `surfaceContainerHighest` |
+| **Color de Acento / Seleccionado** | `primary` |
+| **Texto en Acento** | `onPrimary` |
+| **Texto Principal** | `onSurface` |
+| **Texto Secundario / Resumen** | `onSurfaceVariantSummary` |
+| **Acciones / Enlaces Secundarios** | `onSurfaceVariantActions` |
+| **Líneas Divisoras / Bordes** | `dividerLine` o `outline` |
+| **Alerta / Error (Contenedor)** | `errorContainer` |
+| **Alerta / Error (Texto / Icono)** | `onErrorContainer` o `error` |
 
 ---
 
 ## 6. Checklist para Nuevas Vistas (Views)
-1. **¿Se implementó el diseño dual?** Ramificar con `if (themeStyle == AppThemeStyle.MIUIX) { ... } else { ... }`.
-2. **¿Se respetó el TopAppBar en MIUIX?** Comprobar que la vista no duplique el `TopAppBar` y que esté integrada con `MiuixBlurredBar` y `MiuixPageTopAppBar` de `MiuixPageUtils.kt`.
-3. **¿Se usaron los componentes nativos correctos?** Usar `Card`, `TextField` (with title para formularios, no `InputField`), `SmallTitle`, `TextButton`.
-4. **¿Márgenes y paddings consistentes?** Padding horizontal de 16.dp en pantallas completas; en `WindowBottomSheet`, **NO** añadir `.padding(horizontal = ...)` al contenedor raíz, ya que el bottom sheet ya aplica 24.dp por defecto (`BottomSheetDefaults.insideMargin`).
-5. **¿Selectores de fecha/hora unificados?** Utilizar una sola tarjeta con `visibleItemCount = 3`, fecha relativa continua e inicialización en el futuro (+1h).
-6. **¿Expresiones matemáticas aisladas?** Usar `CopilotMathBlockComposable` en un párrafo propio para fórmulas de Copilot.
-7. **¿Navegación protegida contra doble `onBack`?** No usar `LaunchedEffect` para retroceder tras eliminar; proteger con banderas y guardar caché `lastValidModel`.
-8. **¿Botones no redundantes?** Los botones de cabecera deben ocultarse cuando el estado vacío ya provee el CTA principal.
-9. **¿Formato de strings e i18n correcto?** Comprobar que los porcentajes usen `%1$d%` (no `%%`), y que todas las claves existan en `values` y `values-es`.
-10. **¿Se eliminaron los colores hexadecimales estáticos?** Usar exclusivamente `MiuixTheme.colorScheme.*`.
-11. **¿Paquetes de materiales e imports correctos?** Importar `GlassShadows`, `GlassDefaults`, `RuntimeShader` e `isRuntimeShaderSupported` desde `top.yukonga.miuix.kmp.material.*` (no desde `.glass` ni `.blur`).
-12. **¿Regla de emojis cumplida?** Cero emojis en código, textos, logs o mensajes de commit.
-13. **¿Iconos en BottomSheet acordes al tipo de Sheet?** En `GlassBottomSheet` con `progressiveBlur = true`, usar `GlassIconButton` con `MiuixIcons.Symbol.*.toImageVector()` en `startAction`/`endAction` para heredar el material, el backdrop y la animación del header, como en el ejemplo oficial de Miuix `0.9.5-rc05`. En `WindowBottomSheet` y `ModalBottomSheet`, usar `IconButton` de `top.yukonga.miuix.kmp.basic`.
-14. **¿`popupHost = {}` y `TopLayer` aplicados?** Todo `Scaffold` hijo en MIUIX debe pasar `popupHost = {}`, y cualquier overlay a pantalla completa sobre el `HorizontalPager` debe elevarse con `TopLayer`.
+1. **¿Se respetó la arquitectura MIUIX?** Comprobar que la vista no duplique el `TopAppBar` y que esté integrada con `MiuixBlurredBar` y `MiuixPageTopAppBar` de `MiuixPageUtils.kt`.
+2. **¿Se usaron los componentes nativos correctos?** Usar `Card`, `TextField` (with title para formularios, no `InputField`), `SmallTitle`, `TextButton`.
+3. **¿Márgenes y paddings consistentes?** Padding horizontal de 16.dp en pantallas completas; en `WindowBottomSheet`, **NO** añadir `.padding(horizontal = ...)` al contenedor raíz, ya que el bottom sheet ya aplica 24.dp por defecto (`BottomSheetDefaults.insideMargin`).
+4. **¿Selectores de fecha/hora unificados?** Utilizar una sola tarjeta con `visibleItemCount = 3`, fecha relativa continua e inicialización en el futuro (+1h).
+5. **¿Expresiones matemáticas aisladas?** Usar `CopilotMathBlockComposable` en un párrafo propio para fórmulas de Copilot.
+6. **¿Navegación protegida contra doble `onBack`?** No usar `LaunchedEffect` para retroceder tras eliminar; proteger con banderas y guardar caché `lastValidModel`.
+7. **¿Botones no redundantes?** Los botones de cabecera deben ocultarse cuando el estado vacío ya provee el CTA principal.
+8. **¿Formato de strings e i18n correcto?** Comprobar que los porcentajes usen `%1$d%` (no `%%`), y que todas las claves existan en `values` y `values-es`.
+9. **¿Se eliminaron los colores hexadecimales estáticos?** Usar exclusivamente `MiuixTheme.colorScheme.*`.
+10. **¿Paquetes de materiales e imports correctos?** Importar `GlassShadows`, `GlassDefaults`, `RuntimeShader` e `isRuntimeShaderSupported` desde `top.yukonga.miuix.kmp.material.*` (no desde `.glass` ni `.blur`).
+11. **¿Regla de emojis cumplida?** Cero emojis en código, textos, logs o mensajes de commit.
+12. **¿Iconos en BottomSheet acordes al tipo de Sheet?** En `GlassBottomSheet` con `progressiveBlur = true`, usar `GlassIconButton` con `MiuixIcons.Symbol.*.toImageVector()` en `startAction`/`endAction` para heredar el material, el backdrop y la animación del header, como en el ejemplo oficial de Miuix `0.9.5-rc05`. En `WindowBottomSheet` y `ModalBottomSheet`, usar `IconButton` de `top.yukonga.miuix.kmp.basic`.
+13. **¿`popupHost = {}` y `TopLayer` aplicados?** Todo `Scaffold` hijo en MIUIX debe pasar `popupHost = {}`, y cualquier overlay a pantalla completa sobre el `HorizontalPager` debe elevarse con `TopLayer`.
 
 <!-- graphify-rules-start (managed by `graphify init`) -->
 ## Use Graphify before grep

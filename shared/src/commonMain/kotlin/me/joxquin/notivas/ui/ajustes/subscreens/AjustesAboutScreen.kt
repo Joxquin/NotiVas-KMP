@@ -25,16 +25,6 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Policy
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,14 +55,20 @@ import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 import me.joxquin.notivas.util.AppVersion
 import org.jetbrains.compose.resources.stringResource
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
-import top.yukonga.miuix.kmp.basic.Scaffold as MiuixScaffold
+import top.yukonga.miuix.kmp.basic.Scaffold as Scaffold
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AjustesAboutScreen(
     onBack: () -> Unit,
@@ -89,12 +85,11 @@ fun AjustesAboutScreen(
     val scrollBehavior = MiuixScrollBehavior()
     val isWideScreen = me.joxquin.notivas.ui.util.LocalIsWideScreen.current
 
-    MiuixScaffold(
+    Scaffold(
         popupHost = {},
         topBar = {
             MiuixBlurredBar(
                 backdrop = backdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = title,
@@ -112,7 +107,7 @@ fun AjustesAboutScreen(
             extraTop = 8.dp,
             extraStart = 0.dp,
             extraEnd = 0.dp,
-            extraBottom = if (isWideScreen) 24.dp else 32.dp
+            extraBottom = if (isWideScreen) 24.dp else 32.dp,
         )
 
         Box(modifier = Modifier.fillMaxSize()) {

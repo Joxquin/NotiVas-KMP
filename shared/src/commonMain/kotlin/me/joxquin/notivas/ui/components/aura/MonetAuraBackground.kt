@@ -1,5 +1,6 @@
 package me.joxquin.notivas.ui.components.aura
 
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -338,7 +338,7 @@ fun Modifier.monetAuraBackground(
     isTransitioning: Boolean = false
 ): Modifier {
     val shaderSupported = remember { isRuntimeShaderSupported() }
-    val colorScheme = MaterialTheme.colorScheme
+    val colorScheme = MiuixTheme.colorScheme
     val surface = if (surfaceColor != Color.Unspecified) surfaceColor else colorScheme.surface
 
     if (!shaderSupported) {
@@ -379,7 +379,7 @@ fun Modifier.monetAuraBackground(
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            colorScheme.tertiary.copy(alpha = 0.30f * alpha),
+                            colorScheme.tertiaryContainer.copy(alpha = 0.30f * alpha),
                             Color.Transparent
                         ),
                         center = Offset(size.width * (1f - animX), size.height * (1f - animY)),
@@ -393,7 +393,7 @@ fun Modifier.monetAuraBackground(
     val painter = remember { MonetAuraPainter() }
     val primary = colorScheme.primary
     val secondary = colorScheme.secondary
-    val tertiary = colorScheme.tertiary
+    val tertiary = colorScheme.tertiaryContainer
     val primaryContainer = colorScheme.primaryContainer
     val tertiaryContainer = colorScheme.tertiaryContainer
 

@@ -19,13 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,15 +36,18 @@ import me.joxquin.notivas.shared.resources.close
 import me.joxquin.notivas.shared.resources.session_expired_banner_title
 import me.joxquin.notivas.ui.components.CanvasLoginWebView
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
-import top.yukonga.miuix.kmp.basic.IconButton as MiuixIconButton
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon as Icon
+import top.yukonga.miuix.kmp.basic.IconButton as IconButton
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.icon.symbol.Close1
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.LinearProgressIndicator
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
 
 @Composable
 fun QuickReloginSheet(
@@ -90,11 +86,11 @@ fun QuickReloginSheet(
                     enter = fadeIn(),
                     exit = fadeOut()
                 ) {
-                    MiuixCircularProgressIndicator(modifier = Modifier.size(20.dp))
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp))
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                MiuixIconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                    MiuixIcon(
+                IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
+                    Icon(
                         imageVector = MiuixIcons.Symbol.Close1.toImageVector(),
                         contentDescription = stringResource(Res.string.close)
                     )

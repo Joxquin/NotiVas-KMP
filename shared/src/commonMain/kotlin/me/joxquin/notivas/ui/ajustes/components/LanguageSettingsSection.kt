@@ -1,5 +1,7 @@
 package me.joxquin.notivas.ui.ajustes.components
 
+import top.yukonga.miuix.kmp.overlay.OverlayDialog
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,14 +16,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Translate
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,11 +42,16 @@ import me.joxquin.notivas.shared.resources.language_english
 import me.joxquin.notivas.shared.resources.language_english_summary
 import me.joxquin.notivas.shared.resources.close
 import me.joxquin.notivas.shared.resources.change
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.Card as Card
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDropdownPreference
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextButton
 
 @Composable
 fun LanguageSettingsSection(
@@ -86,105 +85,85 @@ fun LanguageSettingsSection(
     val currentLanguageLabel = languageLabels[appLanguage] ?: stringResource(Res.string.language_system)
     var showMaterialLanguageDialog by remember { mutableStateOf(false) }
 
-    if (showMaterialLanguageDialog) {
-        AlertDialog(
-            onDismissRequest = { showMaterialLanguageDialog = false },
-            icon = {
-                Icon(
-                    imageVector = Icons.Default.Translate,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            },
-            title = {
-                Text(
-                    text = stringResource(Res.string.settings_language_dialog_title),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Bold
-                    )
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(Res.string.settings_language_dialog_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
-                    languageOptions.forEach { lang ->
-                        val isSelected = lang == appLanguage
-                        val label = languageLabels[lang] ?: lang.displayName
-                        val summary = languageSummaries[lang] ?: ""
+    OverlayDialog(
+        show = showMaterialLanguageDialog,
+        title = stringResource(Res.string.settings_language_dialog_title),
+        onDismissRequest = { showMaterialLanguageDialog = false },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                text = stringResource(Res.string.settings_language_dialog_desc),
+                style = MiuixTheme.textStyles.footnote1,
+                color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+                modifier = Modifier.padding(bottom = 6.dp)
+            )
+            languageOptions.forEach { lang ->
+                val isSelected = lang == appLanguage
+                val label = languageLabels[lang] ?: lang.displayName
+                val summary = languageSummaries[lang] ?: ""
 
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (isSelected) {
-                                MaterialTheme.colorScheme.primaryContainer
-                            } else {
-                                MaterialTheme.colorScheme.surfaceContainerLow
-                            },
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onLanguageChange(lang)
-                                    showMaterialLanguageDialog = false
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) {
+                        MiuixTheme.colorScheme.surfaceContainerHigh
+                    } else {
+                        MiuixTheme.colorScheme.surfaceContainer
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            onLanguageChange(lang)
+                            showMaterialLanguageDialog = false
+                        }
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = label,
+                                style = MiuixTheme.textStyles.body2.copy(
+                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                ),
+                                color = MiuixTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = summary,
+                                style = MiuixTheme.textStyles.footnote1,
+                                color = if (isSelected) {
+                                    MiuixTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+                                } else {
+                                    MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 }
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = label,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
-                                        ),
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
-                                    )
-                                    Text(
-                                        text = summary,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        }
-                                    )
-                                }
+                            )
+                        }
 
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Default.Check,
-                                        contentDescription = stringResource(Res.string.selected),
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            }
+                        if (isSelected) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = stringResource(Res.string.selected),
+                                tint = MiuixTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp)
+                            )
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showMaterialLanguageDialog = false }) {
-                    Text(stringResource(Res.string.close))
-                }
             }
-        )
+            TextButton(
+                text = stringResource(Res.string.close),
+                onClick = { showMaterialLanguageDialog = false },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
         SmallTitle(text = stringResource(Res.string.settings_language_section_title))
-        MiuixCard(
+        Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 4.dp)

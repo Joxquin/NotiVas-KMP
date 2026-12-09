@@ -3,6 +3,7 @@ package me.joxquin.notivas.ui.copilot.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,14 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Key
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +27,16 @@ import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Key
 
 @Composable
 fun CopilotWarningBanner(
@@ -96,7 +99,7 @@ fun CopilotWarningBanner(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Default.Key,
+                        imageVector = MiuixIcons.Symbol.Key.toImageVector(),
                         contentDescription = null,
                         tint = MiuixTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp)
@@ -117,19 +120,19 @@ fun CopilotWarningBanner(
                 }
             }
 
-            Box(
-                modifier = Modifier
-                    .squircleSurface(
-                        color = MiuixTheme.colorScheme.error,
-                        cornerRadius = 9999.dp
-                    )
-                    .clickable(onClick = onNavigateToSettings)
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
+            Button(
+                onClick = onNavigateToSettings,
+                colors = ButtonDefaults.buttonColors(
+                    color = MiuixTheme.colorScheme.error,
+                    contentColor = MiuixTheme.colorScheme.onError
+                ),
+                cornerRadius = 9999.dp,
+                minHeight = 32.dp,
+                insideMargin = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
             ) {
                 Text(
                     text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.copilot_warning_btn_settings),
                     style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.SemiBold),
-                    color = MiuixTheme.colorScheme.onError
                 )
             }
         }

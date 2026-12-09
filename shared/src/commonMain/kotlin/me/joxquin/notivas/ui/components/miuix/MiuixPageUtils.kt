@@ -176,20 +176,37 @@ fun miuixPageContentPadding(
     innerPadding: PaddingValues,
     outerPadding: PaddingValues = PaddingValues(0.dp),
     extraTop: Dp = 0.dp,
-    extraStart: Dp = 16.dp,
-    extraEnd: Dp = 16.dp,
-    extraBottom: Dp = 16.dp,
+    extraStart: Dp = 0.dp,
+    extraEnd: Dp = 0.dp,
+    extraBottom: Dp = 0.dp,
 ): PaddingValues {
-    val topPadding = innerPadding.calculateTopPadding() + extraTop
-    val bottomPadding = outerPadding.calculateBottomPadding() + extraBottom
+    val pagePadding = LocalAppPageInsets.current.contentInsets.asPaddingValues()
+    return remember(innerPadding, outerPadding, pagePadding, extraTop, extraStart, extraEnd, extraBottom) {
+        object : PaddingValues {
+            override fun calculateLeftPadding(layoutDirection: LayoutDirection): Dp = maxOf(
+                innerPadding.calculateLeftPadding(layoutDirection),
+                outerPadding.calculateLeftPadding(layoutDirection),
+                pagePadding.calculateLeftPadding(layoutDirection),
+            ) + if (layoutDirection == LayoutDirection.Ltr) extraStart else extraEnd
 
-    return remember(topPadding, bottomPadding, extraStart, extraEnd) {
-        PaddingValues(
-            top = topPadding,
-            start = extraStart,
-            end = extraEnd,
-            bottom = bottomPadding,
-        )
+            override fun calculateRightPadding(layoutDirection: LayoutDirection): Dp = maxOf(
+                innerPadding.calculateRightPadding(layoutDirection),
+                outerPadding.calculateRightPadding(layoutDirection),
+                pagePadding.calculateRightPadding(layoutDirection),
+            ) + if (layoutDirection == LayoutDirection.Rtl) extraStart else extraEnd
+
+            override fun calculateTopPadding(): Dp = maxOf(
+                innerPadding.calculateTopPadding(),
+                outerPadding.calculateTopPadding(),
+                pagePadding.calculateTopPadding(),
+            ) + extraTop
+
+            override fun calculateBottomPadding(): Dp = maxOf(
+                innerPadding.calculateBottomPadding(),
+                outerPadding.calculateBottomPadding(),
+                pagePadding.calculateBottomPadding(),
+            ) + extraBottom
+        }
     }
 }
 
@@ -208,12 +225,9 @@ val LocalMiuixBlurEnabled = staticCompositionLocalOf { true }
 fun rememberMiuixBlurBackdrop(withSurfaceBackground: Boolean = true): LayerBackdrop? {
     if (!LocalMiuixBlurEnabled.current || !isRuntimeShaderSupported()) return null
     val surfaceColor = MiuixTheme.colorScheme.surface
-    return rememberLayerBackdrop {
-        if (withSurfaceBackground) {
-            drawRect(surfaceColor)
-        }
-        drawContent()
-    }
+    return rememberLayerBackdrop(
+        backgroundColor = if (withSurfaceBackground) surfaceColor else Color.Unspecified,
+    )
 }
 
 fun Modifier.miuixBackdropModifier(backdrop: LayerBackdrop?): Modifier =
@@ -229,8 +243,6 @@ val LocalMiuixPageBackdrop = staticCompositionLocalOf<LayerBackdrop?> { null }
 fun MiuixBlurredBar(
     backdrop: LayerBackdrop?,
     blurEnabled: Boolean = true,
-    scrollBehavior: ScrollBehavior? = null,
-    alpha: Float? = null,
     content: @Composable () -> Unit,
 ) {
     val blurActive = blurEnabled && LocalMiuixBlurEnabled.current

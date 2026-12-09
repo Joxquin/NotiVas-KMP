@@ -30,14 +30,6 @@ import androidx.compose.material.icons.filled.SearchOff
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.School
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,9 +62,9 @@ import me.joxquin.notivas.ui.animation.staggeredEntrance
 import me.joxquin.notivas.ui.dashboard.AssignmentUiModel
 import me.joxquin.notivas.ui.dashboard.CourseStat
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
 import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.TextButton
@@ -81,6 +73,14 @@ import androidx.compose.ui.graphics.Color
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Folder
+import top.yukonga.miuix.kmp.icon.symbol.Link
 
 @Immutable
 data class SearchResultColors(
@@ -193,14 +193,14 @@ fun LazyListScope.searchLiveResultItems(
                 )
                 Text(
                     text = stringResource(Res.string.search_no_results, query),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MiuixTheme.textStyles.body2,
                     color = onVariantColor
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 TextButton(
                     text = stringResource(Res.string.search_ask_copilot_format, query),
                     onClick = { onAskCopilot(query) },
-                    colors = MiuixButtonDefaults.textButtonColorsPrimary()
+                    colors = ButtonDefaults.textButtonColorsPrimary()
                 )
             }
         }
@@ -220,11 +220,11 @@ fun LazyListScope.searchLiveResultItems(
         items(visibleCourses, key = { "search_course_${it.id}" }) { course ->
             val stat = courseStats.find { it.course.id == course.id }
             val avg = stat?.averageScore ?: 17.5
-            MiuixCard(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                colors = CardDefaults.defaultColors(color = containerColor),
                 insideMargin = PaddingValues(12.dp),
                 pressFeedbackType = PressFeedbackType.Sink,
                 onClick = { onCourseClick(course) }
@@ -253,11 +253,11 @@ fun LazyListScope.searchLiveResultItems(
 
         items(visibleAssignments, key = { "search_asgn_${it.assignment.id}" }) { uiModel ->
             val isCompleted = uiModel.assignment.isCompleted || uiModel.assignment.status == "completed"
-            MiuixCard(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                colors = CardDefaults.defaultColors(color = containerColor),
                 insideMargin = PaddingValues(12.dp),
                 pressFeedbackType = PressFeedbackType.Sink,
                 onClick = { onAssignmentClick(uiModel) }
@@ -284,11 +284,11 @@ fun LazyListScope.searchLiveResultItems(
         }
 
         items(visibleDiscussions, key = { "search_forum_${it.id}" }) { topic ->
-            MiuixCard(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                colors = CardDefaults.defaultColors(color = containerColor),
                 insideMargin = PaddingValues(12.dp),
                 pressFeedbackType = PressFeedbackType.Sink,
                 onClick = { onForumClick(topic) }
@@ -328,11 +328,11 @@ fun LazyListScope.searchLiveResultItems(
                 }
             }
 
-            MiuixCard(
+            Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 4.dp),
-                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                colors = CardDefaults.defaultColors(color = containerColor),
                 insideMargin = PaddingValues(12.dp),
                 pressFeedbackType = PressFeedbackType.Sink,
                 onClick = onRowClick
@@ -363,7 +363,7 @@ fun LazyListScope.searchLiveResultItems(
                 }
                 Text(
                     text = if (loadingMore) "Cargando más resultados…" else "Desliza para ver más resultados",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MiuixTheme.textStyles.footnote1,
                     color = onVariantColor
                 )
             }
@@ -399,7 +399,7 @@ fun LazyListScope.searchLiveResultItems(
                     )
                     Text(
                         text = stringResource(Res.string.search_ask_copilot_format, query),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                         color = onSurfaceColor,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -535,7 +535,7 @@ private fun CourseResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = course.name,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                 color = onSurfaceColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -546,7 +546,7 @@ private fun CourseResultRow(
             ) {
                 Text(
                     text = course.courseCode ?: "CS-${course.id % 1000}",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MiuixTheme.textStyles.footnote2,
                     color = onVariantColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -561,7 +561,7 @@ private fun CourseResultRow(
                     )
                     Text(
                         text = "$pendingCount pendientes",
-                        style = MaterialTheme.typography.labelSmall,
+                        style = MiuixTheme.textStyles.footnote2,
                         color = MiuixTheme.colorScheme.secondary,
                         maxLines = 1,
                         softWrap = false
@@ -573,12 +573,12 @@ private fun CourseResultRow(
         Row(verticalAlignment = Alignment.Bottom) {
             Text(
                 text = (avg * 10).toInt().toDouble().div(10).toString(),
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                 color = primaryColor
             )
             Text(
                 text = "/20",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 9.sp),
                 color = onVariantColor
             )
         }
@@ -615,14 +615,14 @@ private fun AssignmentResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = uiModel.assignment.name,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                 color = onSurfaceColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = uiModel.courseName,
-                style = MaterialTheme.typography.bodySmall,
+                style = MiuixTheme.textStyles.footnote1,
                 color = onVariantColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -671,7 +671,7 @@ private fun ForumResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = topic.title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                 color = onSurfaceColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -682,7 +682,7 @@ private fun ForumResultRow(
             ) {
                 Text(
                     text = topic.courseName ?: "Canvas",
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MiuixTheme.textStyles.footnote1,
                     color = onVariantColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -691,7 +691,7 @@ private fun ForumResultRow(
                 if (hasPoints) {
                     Text(
                         text = "• ${points?.toInt()} pts",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp, fontWeight = FontWeight.SemiBold),
                         color = primaryColor,
                         maxLines = 1,
                         softWrap = false
@@ -718,10 +718,10 @@ private fun SearchMaterialResultRow(
 ) {
     val icon = when (material.item.type.lowercase()) {
         "file" -> Icons.Outlined.Description
-        "externalurl", "url" -> Icons.Default.Link
+        "externalurl", "url" -> MiuixIcons.Symbol.Link.toImageVector()
         "discussion" -> Icons.Default.Forum
         "assignment" -> Icons.AutoMirrored.Outlined.Assignment
-        else -> Icons.Outlined.Folder
+        else -> MiuixIcons.Symbol.Folder.toImageVector()
     }
 
     Row(
@@ -752,14 +752,14 @@ private fun SearchMaterialResultRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = material.item.title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                 color = onSurfaceColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = "${material.courseName} • ${material.moduleName}",
-                style = MaterialTheme.typography.bodySmall,
+                style = MiuixTheme.textStyles.footnote1,
                 color = onVariantColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

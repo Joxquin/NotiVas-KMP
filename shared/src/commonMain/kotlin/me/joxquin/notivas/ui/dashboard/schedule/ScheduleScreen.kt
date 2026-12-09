@@ -34,17 +34,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -72,8 +61,8 @@ import me.joxquin.notivas.ui.dashboard.DaySchedule
 import me.joxquin.notivas.util.DateComponents
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
 import top.yukonga.miuix.kmp.basic.VerticalScrollBar
 import top.yukonga.miuix.kmp.basic.rememberScrollBarAdapter
@@ -89,6 +78,13 @@ import me.joxquin.notivas.ui.components.miuix.miuixPageContentPadding
 import me.joxquin.notivas.ui.components.miuix.miuixPageScrollModifiers
 import me.joxquin.notivas.ui.components.miuix.rememberMiuixBlurBackdrop
 import androidx.compose.foundation.layout.fillMaxHeight
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.IconButton
+import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 
 @Composable
 fun ScheduleScreen(
@@ -142,7 +138,6 @@ fun ScheduleScreen(
         topBar = {
             MiuixBlurredBar(
                 backdrop = backdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = stringResource(Res.string.schedule_screen_title),
@@ -155,7 +150,12 @@ fun ScheduleScreen(
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
-        val contentPadding = miuixPageContentPadding(innerPadding)
+        val contentPadding = miuixPageContentPadding(
+            innerPadding,
+            extraStart = 16.dp,
+            extraEnd = 16.dp,
+            extraBottom = 16.dp,
+        )
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -172,9 +172,9 @@ fun ScheduleScreen(
             ) {
                 // ─── 1. Selector de Mes y Días Semanales (Estilo Stitch) ────────────
                 item {
-                    MiuixCard(
+                    Card(
                         modifier = Modifier.fillMaxWidth(),
-                        colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                        colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
                         insideMargin = PaddingValues(16.dp),
                         pressFeedbackType = PressFeedbackType.None
                     ) {
@@ -186,7 +186,7 @@ fun ScheduleScreen(
                             ) {
                                 Text(
                                     text = monthYearText,
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
                                     color = MiuixTheme.colorScheme.onSurface
                                 )
                             }
@@ -213,9 +213,9 @@ fun ScheduleScreen(
                 // ─── 2. Lista de Tareas y Cronograma de Horas del Día ───────────────
                 if (dayAssignments.isEmpty()) {
                     item {
-                        MiuixCard(
+                        Card(
                             modifier = Modifier.fillMaxWidth(),
-                            colors = MiuixCardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
+                            colors = CardDefaults.defaultColors(color = MiuixTheme.colorScheme.surfaceContainer),
                             insideMargin = PaddingValues(32.dp),
                             pressFeedbackType = PressFeedbackType.None
                         ) {
@@ -232,7 +232,7 @@ fun ScheduleScreen(
                                 )
                                 Text(
                                     text = stringResource(Res.string.no_tasks_for_selected_day),
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = MiuixTheme.textStyles.body2,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
                             }
@@ -340,7 +340,7 @@ private fun ScheduleAssignmentTimelineCard(
         ) {
             Text(
                 text = timeFormatted,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Bold),
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
             )
         }
@@ -371,7 +371,7 @@ private fun ScheduleAssignmentTimelineCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = item.assignment.name,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                         color = MiuixTheme.colorScheme.onSurface,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
@@ -384,7 +384,7 @@ private fun ScheduleAssignmentTimelineCard(
                     ) {
                         Text(
                             text = item.courseName,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MiuixTheme.textStyles.footnote1,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -398,7 +398,7 @@ private fun ScheduleAssignmentTimelineCard(
                         )
                         Text(
                             text = statusLabel,
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                            style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.Medium),
                             color = accentColor,
                             maxLines = 1,
                             softWrap = false

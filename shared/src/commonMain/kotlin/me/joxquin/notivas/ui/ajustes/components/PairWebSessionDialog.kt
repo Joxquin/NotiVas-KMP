@@ -14,15 +14,6 @@ import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator as M3CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -49,14 +40,19 @@ import me.joxquin.notivas.shared.resources.pair_web_input_placeholder
 import me.joxquin.notivas.shared.resources.pair_web_success
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as MiuixCircularProgressIndicator
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator as CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.glass.GlassTextField
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.basic.TextButton
 
 @Composable
 fun PairWebSessionDialog(
@@ -127,7 +123,7 @@ fun PairWebSessionDialog(
                         tint = MiuixTheme.colorScheme.primary,
                         modifier = Modifier.size(24.dp)
                     )
-                    MiuixText(
+                    Text(
                         text = stringResource(Res.string.pair_web_success),
                         style = MiuixTheme.textStyles.main,
                         color = MiuixTheme.colorScheme.onSurface
@@ -139,7 +135,7 @@ fun PairWebSessionDialog(
                         modifier = Modifier.weight(1f),
                         role = GlassDialogButtonRole.Primary,
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.cancel),
                             style = MiuixTheme.textStyles.button,
                         )
@@ -157,7 +153,7 @@ fun PairWebSessionDialog(
                 )
 
                 if (errorMessage != null) {
-                    MiuixText(
+                    Text(
                         text = errorMessage ?: stringResource(Res.string.pair_web_error_invalid_pin),
                         style = MiuixTheme.textStyles.body2,
                         color = MiuixTheme.colorScheme.error
@@ -169,8 +165,8 @@ fun PairWebSessionDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        MiuixCircularProgressIndicator(modifier = Modifier.size(16.dp), size = 16.dp)
-                        MiuixText(
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), size = 16.dp)
+                        Text(
                             text = stringResource(Res.string.pair_web_authorizing),
                             style = MiuixTheme.textStyles.body2,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -183,7 +179,7 @@ fun PairWebSessionDialog(
                         onClick = handleDismiss,
                         modifier = Modifier.weight(1f),
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.cancel),
                             style = MiuixTheme.textStyles.button,
                         )
@@ -194,7 +190,7 @@ fun PairWebSessionDialog(
                         enabled = pin.length == 6 && !isLoading,
                         role = GlassDialogButtonRole.Primary,
                     ) {
-                        MiuixText(
+                        Text(
                             text = stringResource(Res.string.pair_web_action_authorize),
                             style = MiuixTheme.textStyles.button,
                         )

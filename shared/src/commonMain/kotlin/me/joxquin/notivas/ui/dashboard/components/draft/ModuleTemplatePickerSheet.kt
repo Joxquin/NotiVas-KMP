@@ -13,8 +13,6 @@ import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.FindInPage
 import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material3.*
-import androidx.compose.material3.CardDefaults as MaterialCardDefaults
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,6 +29,11 @@ import me.joxquin.notivas.data.model.TemplateSourceType
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.miuix.GlassSheetHeaderAction
 import org.jetbrains.compose.resources.stringResource
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.CardDefaults
 import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
@@ -47,7 +50,6 @@ import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 import top.yukonga.miuix.kmp.window.WindowBottomSheet
 import androidx.compose.foundation.layout.navigationBarsPadding
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModuleTemplatePickerSheet(
     show: Boolean,
@@ -135,8 +137,7 @@ fun ModuleTemplatePickerSheet(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(28.dp),
                                 strokeWidth = 2.5.dp,
-                                color = MiuixTheme.colorScheme.primary
-                            )
+                                colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = MiuixTheme.colorScheme.primary))
                             MiuixText(
                                 text = stringResource(Res.string.template_picker_loading),
                                 fontSize = 13.sp,
@@ -283,7 +284,7 @@ private fun TemplateCandidateItemMiuix(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {

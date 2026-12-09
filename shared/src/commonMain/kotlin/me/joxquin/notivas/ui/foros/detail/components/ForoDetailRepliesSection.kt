@@ -24,13 +24,6 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.ThumbUp
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import me.joxquin.notivas.data.model.CanvasDiscussionEntry
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import me.joxquin.notivas.ui.copilot.components.formatMarkdown
 
@@ -66,6 +60,15 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import me.joxquin.notivas.shared.resources.foro_author_you
 import me.joxquin.notivas.shared.resources.foro_author_you_role
+import top.yukonga.miuix.kmp.basic.Card
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.ExpandLess
 
 @Composable
 fun ForoDetailRepliesSection(
@@ -111,7 +114,7 @@ fun ForoDetailRepliesSection(
                 )
                 Text(
                     text = stringResource(Res.string.foro_replies_recent_header, if (totalRepliesCount > 0) totalRepliesCount else replies.size),
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                    style = MiuixTheme.textStyles.body2.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                     color = onSurfaceVariant
                 )
             }
@@ -131,14 +134,14 @@ fun ForoDetailRepliesSection(
                     ) {
                         Text(
                             text = if (isAllRepliesExpanded) stringResource(Res.string.foro_show_less) else stringResource(Res.string.foro_view_all_replies, replies.size),
-                            style = MaterialTheme.typography.labelSmall.copy(
+                            style = MiuixTheme.textStyles.footnote2.copy(
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold
                             ),
                             color = primaryColor
                         )
                         Icon(
-                            imageVector = if (isAllRepliesExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = if (isAllRepliesExpanded) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                             contentDescription = null,
                             tint = primaryColor,
                             modifier = Modifier.size(14.dp)
@@ -159,10 +162,13 @@ fun ForoDetailRepliesSection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), color = primaryColor)
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = primaryColor)
+                    )
                     Text(
                         text = stringResource(Res.string.foro_loading_replies),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MiuixTheme.textStyles.footnote1,
                         color = onSurfaceVariant
                     )
                 }
@@ -182,13 +188,13 @@ fun ForoDetailRepliesSection(
                 ) {
                     Text(
                         text = stringResource(Res.string.foro_no_replies_yet),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
+                        style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Medium),
                         color = onSurface,
                         textAlign = TextAlign.Center
                     )
                     Text(
                         text = stringResource(Res.string.foro_no_replies_subtitle),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MiuixTheme.textStyles.footnote1,
                         color = onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
@@ -230,7 +236,7 @@ fun ForoDetailRepliesSection(
                     ) {
                         Text(
                             text = if (isAllRepliesExpanded) stringResource(Res.string.foro_show_less) else stringResource(Res.string.foro_show_more_replies, replies.size - initialRepliesCount),
-                            style = MaterialTheme.typography.bodySmall.copy(
+                            style = MiuixTheme.textStyles.footnote1.copy(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 12.sp
                             ),
@@ -238,7 +244,7 @@ fun ForoDetailRepliesSection(
                         )
                         Spacer(Modifier.size(4.dp))
                         Icon(
-                            imageVector = if (isAllRepliesExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                            imageVector = if (isAllRepliesExpanded) MiuixIcons.Symbol.ExpandLess.toImageVector() else Icons.Default.ExpandMore,
                             contentDescription = null,
                             tint = primaryColor,
                             modifier = Modifier.size(16.dp)
@@ -291,9 +297,7 @@ private fun ReplyCardItem(
     val cardShape = RoundedCornerShape(18.dp)
 
     Card(
-        shape = cardShape,
-        colors = CardDefaults.cardColors(containerColor = bg),
-        border = cardBorder,
+        colors = CardDefaults.defaultColors(color = bg),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -330,7 +334,7 @@ private fun ReplyCardItem(
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 text = initials,
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
                                 color = avatarTextColor
                             )
                         }
@@ -343,7 +347,7 @@ private fun ReplyCardItem(
                         ) {
                             Text(
                                 text = authorName,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+                                style = MiuixTheme.textStyles.body2.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
                                 color = if (isCurrentUser) primaryColor else onSurface
                             )
                             if (isCurrentUser) {
@@ -353,7 +357,7 @@ private fun ReplyCardItem(
                                 ) {
                                     Text(
                                         text = stringResource(Res.string.foro_author_you),
-                                        style = MaterialTheme.typography.labelSmall.copy(
+                                        style = MiuixTheme.textStyles.footnote2.copy(
                                             fontSize = 9.sp,
                                             fontWeight = FontWeight.Bold
                                         ),
@@ -369,7 +373,7 @@ private fun ReplyCardItem(
                             } else {
                                 stringResource(Res.string.foro_author_classmate_role)
                             },
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp),
+                            style = MiuixTheme.textStyles.footnote1.copy(fontSize = 10.sp),
                             color = onSurfaceVariant
                         )
                     }
@@ -395,7 +399,7 @@ private fun ReplyCardItem(
                             )
                             Text(
                                 text = rating.toString(),
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
                                 color = onSurface
                             )
                         }
@@ -415,7 +419,7 @@ private fun ReplyCardItem(
                     modifier = Modifier.fillMaxWidth(),
                     maxLinesCollapsed = 3,
                     isExpanded = isTextExpanded,
-                    textStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 19.sp),
+                    textStyle = MiuixTheme.textStyles.body2.copy(fontSize = 13.sp, lineHeight = 19.sp),
                     textColor = onSurfaceVariant
                 )
 
@@ -424,7 +428,7 @@ private fun ReplyCardItem(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = if (isTextExpanded) stringResource(Res.string.foro_show_less_action) else stringResource(Res.string.foro_show_more),
-                        style = MaterialTheme.typography.labelSmall.copy(
+                        style = MiuixTheme.textStyles.footnote2.copy(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold
                         ),

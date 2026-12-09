@@ -1,21 +1,13 @@
 package me.joxquin.notivas.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.remember
 import me.joxquin.notivas.ui.components.miuix.LocalMiuixBlurEnabled
-
-val AppShapes = Shapes(
-    extraSmall = RoundedCornerShape(4.dp),
-    small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(24.dp)
-)
+import top.yukonga.miuix.kmp.theme.ColorSchemeMode
+import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.theme.ThemeController
 
 @Composable
 fun AppTheme(
@@ -24,51 +16,25 @@ fun AppTheme(
     blurEnabled: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val dynamicColors = dynamicColorSchemeOrDefault(darkTheme, dynamicColor)
-    val colorScheme = dynamicColors ?: if (darkTheme) WarmDarkColorScheme else WarmLightColorScheme
-
     SystemAppearanceEffect(darkTheme = darkTheme)
 
     val miuixColorSchemeMode = when {
-        dynamicColor -> if (darkTheme) top.yukonga.miuix.kmp.theme.ColorSchemeMode.MonetDark else top.yukonga.miuix.kmp.theme.ColorSchemeMode.MonetLight
-        darkTheme -> top.yukonga.miuix.kmp.theme.ColorSchemeMode.Dark
-        else -> top.yukonga.miuix.kmp.theme.ColorSchemeMode.Light
+        dynamicColor -> if (darkTheme) ColorSchemeMode.MonetDark else ColorSchemeMode.MonetLight
+        darkTheme -> ColorSchemeMode.Dark
+        else -> ColorSchemeMode.Light
     }
-    val miuixThemeController = androidx.compose.runtime.remember(miuixColorSchemeMode, colorScheme.primary, darkTheme) {
-        top.yukonga.miuix.kmp.theme.ThemeController(
+    val miuixThemeController = remember(miuixColorSchemeMode, darkTheme) {
+        ThemeController(
             colorSchemeMode = miuixColorSchemeMode,
             lightColors = WarmMiuixLightColors,
             darkColors = WarmMiuixDarkColors,
-            keyColor = colorScheme.primary,
             isDark = darkTheme
         )
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        shapes = AppShapes
-    ) {
-        top.yukonga.miuix.kmp.theme.MiuixTheme(
-            controller = miuixThemeController
-        ) {
-            val miuixColors = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme
-            val alignedColors = androidx.compose.runtime.remember(miuixColors, colorScheme.surface) {
-                if (dynamicColor && dynamicColors != null) {
-                    miuixColors.copy(
-                        surface = colorScheme.surface,
-                        background = colorScheme.surface
-                    )
-                } else {
-                    miuixColors
-                }
-            }
-            top.yukonga.miuix.kmp.theme.MiuixTheme(
-                colors = alignedColors
-            ) {
-                CompositionLocalProvider(LocalMiuixBlurEnabled provides blurEnabled) {
-                    content()
-                }
-            }
+    MiuixTheme(controller = miuixThemeController) {
+        CompositionLocalProvider(LocalMiuixBlurEnabled provides blurEnabled) {
+            content()
         }
     }
 }

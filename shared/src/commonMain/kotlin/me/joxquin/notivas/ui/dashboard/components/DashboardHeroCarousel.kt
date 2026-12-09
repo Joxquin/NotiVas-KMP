@@ -34,15 +34,6 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Insights
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -60,12 +51,19 @@ import me.joxquin.notivas.shared.resources.Res
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.dashboard.CourseStat
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.ButtonDefaults as MiuixButtonDefaults
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
+import top.yukonga.miuix.kmp.basic.ButtonDefaults as ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.PressFeedbackType
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Tune
 
 /**
  * Carrusel interactivo que unifica "Ver mi rendimiento" y "Configuración de fórmulas"
@@ -125,9 +123,9 @@ fun DashboardHeroCarousel(
                 }
             }
 
-            MiuixCard(
+            Card(
                 modifier = Modifier.fillMaxWidth(),
-                colors = MiuixCardDefaults.defaultColors(color = containerColor),
+                colors = CardDefaults.defaultColors(color = containerColor),
                 insideMargin = PaddingValues(16.dp),
                 pressFeedbackType = PressFeedbackType.None
             ) {
@@ -222,7 +220,7 @@ private fun PerformanceSlideContent(
                 }
                 Text(
                     text = stringResource(Res.string.dashboard_see_performance),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
                     color = onSurfaceColor
                 )
             }
@@ -245,7 +243,7 @@ private fun PerformanceSlideContent(
                     )
                     Text(
                         text = stringResource(Res.string.dashboard_performance_status),
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold),
                         color = primaryColor
                     )
                 }
@@ -261,7 +259,7 @@ private fun PerformanceSlideContent(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = stringResource(Res.string.dashboard_weighted_average),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MiuixTheme.textStyles.footnote2,
                     color = onVariantColor
                 )
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -272,12 +270,12 @@ private fun PerformanceSlideContent(
                     } ?: "--"
                     Text(
                         text = averageDisplay,
-                        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold),
+                        style = MiuixTheme.textStyles.title1.copy(fontWeight = FontWeight.ExtraBold),
                         color = onSurfaceColor
                     )
                     Text(
                         text = " /20",
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MiuixTheme.textStyles.body2,
                         color = onVariantColor,
                         modifier = Modifier.padding(bottom = 4.dp, start = 2.dp)
                     )
@@ -298,7 +296,7 @@ private fun PerformanceSlideContent(
             text = stringResource(Res.string.dashboard_check_now),
             onClick = onCheckPerformance,
             modifier = Modifier.fillMaxWidth(),
-            colors = MiuixButtonDefaults.textButtonColorsPrimary()
+            colors = ButtonDefaults.textButtonColorsPrimary()
         )
     }
 }
@@ -363,7 +361,7 @@ private fun PerformanceDayBlocksRow(
 
                 Text(
                     text = block.dayLetter,
-                    style = MaterialTheme.typography.labelSmall.copy(
+                    style = MiuixTheme.textStyles.footnote2.copy(
                         fontSize = 9.sp,
                         fontWeight = if (block.isToday) FontWeight.Bold else FontWeight.Normal
                     ),
@@ -410,7 +408,7 @@ private fun FormulasSlideContent(
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = if (unconfiguredCount > 0) Icons.Outlined.Tune else Icons.Default.CheckCircle,
+                        imageVector = if (unconfiguredCount > 0) MiuixIcons.Symbol.Tune.toImageVector() else Icons.Default.CheckCircle,
                         contentDescription = null,
                         tint = primaryColor,
                         modifier = Modifier.size(18.dp)
@@ -418,7 +416,7 @@ private fun FormulasSlideContent(
                 }
                 Text(
                     text = stringResource(Res.string.unconfigured_banner_title),
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
                     color = onSurfaceColor
                 )
             }
@@ -434,14 +432,14 @@ private fun FormulasSlideContent(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        imageVector = if (unconfiguredCount > 0) Icons.Outlined.Tune else Icons.Default.CheckCircle,
+                        imageVector = if (unconfiguredCount > 0) MiuixIcons.Symbol.Tune.toImageVector() else Icons.Default.CheckCircle,
                         contentDescription = null,
                         tint = primaryColor,
                         modifier = Modifier.size(12.dp)
                     )
                     Text(
                         text = if (unconfiguredCount > 0) "Atención requerida" else "Al día",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontWeight = FontWeight.SemiBold),
                         color = primaryColor
                     )
                 }
@@ -462,7 +460,7 @@ private fun FormulasSlideContent(
 
             Text(
                 text = description,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                 color = onSurfaceColor
             )
             Text(
@@ -471,7 +469,7 @@ private fun FormulasSlideContent(
                 } else {
                     "Las proyecciones y notas ponderadas se actualizan en tiempo real."
                 },
-                style = MaterialTheme.typography.bodySmall,
+                style = MiuixTheme.textStyles.footnote1,
                 color = onVariantColor
             )
         }
@@ -481,7 +479,7 @@ private fun FormulasSlideContent(
             text = stringResource(Res.string.unconfigured_banner_btn),
             onClick = { onConfigureFormulas(firstUnconfiguredCourse) },
             modifier = Modifier.fillMaxWidth(),
-            colors = MiuixButtonDefaults.textButtonColorsPrimary()
+            colors = ButtonDefaults.textButtonColorsPrimary()
         )
     }
 }

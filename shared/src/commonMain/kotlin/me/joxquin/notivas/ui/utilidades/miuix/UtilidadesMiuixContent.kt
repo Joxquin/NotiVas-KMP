@@ -57,7 +57,6 @@ fun UtilidadesMiuixContent(
         topBar = {
             MiuixBlurredBar(
                 backdrop = backdrop,
-                scrollBehavior = scrollBehavior
             ) {
                 MiuixPageTopAppBar(
                     title = stringResource(Res.string.utilidades_title),
@@ -74,7 +73,7 @@ fun UtilidadesMiuixContent(
             extraTop = 8.dp,
             extraStart = 0.dp,
             extraEnd = 0.dp,
-            extraBottom = if (isWideScreen) 24.dp else 120.dp
+            extraBottom = if (isWideScreen) 24.dp else 120.dp,
         )
 
         Box(

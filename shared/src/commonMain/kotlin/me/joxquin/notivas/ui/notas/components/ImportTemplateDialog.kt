@@ -25,15 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.CloudDownload
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,16 +43,19 @@ import me.joxquin.notivas.domain.template.EvaluationTemplatesCatalog
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.ui.components.miuix.GlassDialogActions
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
-import top.yukonga.miuix.kmp.basic.CardDefaults as MiuixCardDefaults
-import top.yukonga.miuix.kmp.basic.Icon as MiuixIcon
+import top.yukonga.miuix.kmp.basic.Card as Card
+import top.yukonga.miuix.kmp.basic.CardDefaults as CardDefaults
+import top.yukonga.miuix.kmp.basic.Icon as Icon
 import top.yukonga.miuix.kmp.basic.Switch as MiuixSwitch
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.Text as Text
 import top.yukonga.miuix.kmp.blur.Backdrop
 import top.yukonga.miuix.kmp.glass.GlassDialog
 import top.yukonga.miuix.kmp.glass.GlassDialogButton
 import top.yukonga.miuix.kmp.glass.GlassDialogButtonRole
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.TextButton
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -107,7 +101,7 @@ fun ImportTemplateDialog(
             ) {
                 items(templates) { template ->
                     val isSelected = selectedTemplate?.id == template.id
-                    MiuixCard(
+                    Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .border(
@@ -117,7 +111,7 @@ fun ImportTemplateDialog(
                                 shape = RoundedCornerShape(16.dp),
                             )
                             .clickable { selectedTemplate = template },
-                        colors = MiuixCardDefaults.defaultColors(
+                        colors = CardDefaults.defaultColors(
                             color = if (isSelected) MiuixTheme.colorScheme.secondaryContainer
                             else MiuixTheme.colorScheme.surfaceContainerHigh,
                         ),
@@ -137,7 +131,7 @@ fun ImportTemplateDialog(
                                             .background(MiuixTheme.colorScheme.surfaceContainer),
                                         contentAlignment = Alignment.Center,
                                     ) {
-                                        MiuixIcon(
+                                        Icon(
                                             imageVector = Icons.Outlined.AccountBalance,
                                             contentDescription = null,
                                             tint = MiuixTheme.colorScheme.onSurface,
@@ -145,7 +139,7 @@ fun ImportTemplateDialog(
                                         )
                                     }
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    MiuixText(
+                                    Text(
                                         text = template.institution,
                                         style = MiuixTheme.textStyles.footnote1.copy(fontWeight = FontWeight.Bold),
                                         color = MiuixTheme.colorScheme.primary,
@@ -161,7 +155,7 @@ fun ImportTemplateDialog(
                                             .clip(CircleShape)
                                             .background(MiuixTheme.colorScheme.surfaceContainer),
                                     ) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(Res.string.import_template_weeks_format, template.totalWeeks),
                                             style = MiuixTheme.textStyles.footnote2,
                                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -169,7 +163,7 @@ fun ImportTemplateDialog(
                                         )
                                     }
                                     if (isSelected) {
-                                        MiuixIcon(
+                                        Icon(
                                             imageVector = Icons.Default.CheckCircle,
                                             contentDescription = stringResource(Res.string.selected),
                                             tint = MiuixTheme.colorScheme.primary,
@@ -181,7 +175,7 @@ fun ImportTemplateDialog(
 
                             Spacer(modifier = Modifier.height(6.dp))
 
-                            MiuixText(
+                            Text(
                                 text = template.name,
                                 style = MiuixTheme.textStyles.subtitle.copy(fontWeight = FontWeight.Bold),
                                 color = MiuixTheme.colorScheme.onSurface,
@@ -189,7 +183,7 @@ fun ImportTemplateDialog(
 
                             Spacer(modifier = Modifier.height(2.dp))
 
-                            MiuixText(
+                            Text(
                                 text = template.description,
                                 style = MiuixTheme.textStyles.footnote1,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -208,7 +202,7 @@ fun ImportTemplateDialog(
                                             .clip(RoundedCornerShape(8.dp))
                                             .background(MiuixTheme.colorScheme.surfaceContainer),
                                     ) {
-                                        MiuixText(
+                                        Text(
                                             text = stringResource(
                                                 Res.string.import_template_group_weight_format,
                                                 g.name,
@@ -243,11 +237,11 @@ fun ImportTemplateDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.import_template_apply_all_title),
                                 style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                             )
-                            MiuixText(
+                            Text(
                                 text = stringResource(Res.string.import_template_apply_all_desc),
                                 style = MiuixTheme.textStyles.footnote2,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -266,7 +260,7 @@ fun ImportTemplateDialog(
                 onClick = onDismiss,
                 modifier = Modifier.weight(1f),
             ) {
-                MiuixText(
+                Text(
                     text = stringResource(Res.string.cancel),
                     style = MiuixTheme.textStyles.button,
                 )
@@ -279,7 +273,7 @@ fun ImportTemplateDialog(
                 enabled = selectedTemplate != null,
                 role = GlassDialogButtonRole.Primary,
             ) {
-                MiuixText(
+                Text(
                     text = if (applyToAllCourses) {
                         stringResource(Res.string.import_template_apply_all_action)
                     } else {

@@ -3,11 +3,11 @@ package me.joxquin.notivas.ui.dashboard.components.draft
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,10 +26,20 @@ import me.joxquin.notivas.data.model.Assignment
 import me.joxquin.notivas.shared.resources.*
 import me.joxquin.notivas.util.DateTimeUtil
 import org.jetbrains.compose.resources.stringResource
-import top.yukonga.miuix.kmp.basic.Text as MiuixText
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.HorizontalDivider
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
 import top.yukonga.miuix.kmp.squircle.squircleBorder
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Send
 
 @Composable
 fun DraftStatusCard(
@@ -148,7 +158,7 @@ fun DraftStatusCard(
                         ) {
                             Text(
                                 text = rel,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
                                 color = primaryColor,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
@@ -163,7 +173,7 @@ fun DraftStatusCard(
                         ) {
                             Text(
                                 text = ptsFormatted,
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
+                                style = MiuixTheme.textStyles.footnote2.copy(fontSize = 10.sp, fontWeight = FontWeight.SemiBold),
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                             )
@@ -290,8 +300,7 @@ fun DraftStatusCard(
                             CircularProgressIndicator(
                                 modifier = Modifier.size(10.dp),
                                 strokeWidth = 2.dp,
-                                color = primaryColor
-                            )
+                                colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = primaryColor))
                             AdaptiveText(
                                 text = stringResource(Res.string.draft_syncing_cloud_status),
                                 size = 11.sp,
@@ -304,7 +313,7 @@ fun DraftStatusCard(
                     if (!isDocumentReady) {
                         Text(
                             text = stringResource(Res.string.draft_cancel_action),
-                            color = MaterialTheme.colorScheme.error,
+                            color = MiuixTheme.colorScheme.error,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier
@@ -332,7 +341,7 @@ fun DraftStatusCard(
                     )
                     ActionButton(
                         text = stringResource(Res.string.draft_btn_send_to_canvas),
-                        icon = Icons.Default.Send,
+                        icon = MiuixIcons.Symbol.Send.toImageVector(),
                         bgColor = MiuixTheme.colorScheme.surfaceContainerHigh,
                         textColor = MiuixTheme.colorScheme.onSurface,
                         enabled = isDocumentReady,
@@ -451,7 +460,7 @@ private fun InnerTemplateBox(
             ) {
                 Text(
                     text = badgeFormat,
-                    style = MaterialTheme.typography.labelSmall.copy(
+                    style = MiuixTheme.textStyles.footnote2.copy(
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold
                     ),
@@ -475,17 +484,23 @@ private fun ActionButton(
 ) {
     val effectiveBg = if (enabled) bgColor else bgColor.copy(alpha = 0.45f)
     val effectiveText = if (enabled) textColor else textColor.copy(alpha = 0.65f)
-    Row(
-        modifier = modifier
-            .squircleSurface(effectiveBg, 14.dp)
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(vertical = 12.dp, horizontal = 14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
+    Button(
+        onClick = onClick,
+        modifier = modifier,
+        enabled = enabled,
+        cornerRadius = 14.dp,
+        minWidth = 0.dp,
+        colors = ButtonDefaults.buttonColors(
+            color = bgColor,
+            contentColor = textColor,
+            disabledColor = bgColor.copy(alpha = 0.45f),
+            disabledContentColor = textColor.copy(alpha = 0.65f)
+        ),
+        insideMargin = PaddingValues(vertical = 12.dp, horizontal = 14.dp)
     ) {
         Icon(icon, contentDescription = null, tint = effectiveText, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(8.dp))
-        MiuixText(text = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = effectiveText)
+        Text(text = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = effectiveText)
     }
 }
 
@@ -497,7 +512,7 @@ private fun AdaptiveText(
     color: Color = Color.Unspecified,
     maxLines: Int = Int.MAX_VALUE
 ) {
-    MiuixText(
+    Text(
         text = text,
         fontSize = size,
         fontWeight = weight,

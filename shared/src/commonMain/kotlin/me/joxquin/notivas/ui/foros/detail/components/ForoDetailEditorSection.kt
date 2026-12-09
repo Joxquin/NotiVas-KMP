@@ -31,15 +31,6 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Spellcheck
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -61,8 +52,21 @@ import me.joxquin.notivas.data.model.CanvasDiscussionTopic
 import androidx.compose.material.icons.filled.Lock
 import org.jetbrains.compose.resources.stringResource
 import me.joxquin.notivas.shared.resources.*
-import top.yukonga.miuix.kmp.basic.Card as MiuixCard
+import top.yukonga.miuix.kmp.basic.ProgressIndicatorDefaults
+import top.yukonga.miuix.kmp.basic.Card as Card
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.basic.Button
+import top.yukonga.miuix.kmp.basic.ButtonDefaults
+import top.yukonga.miuix.kmp.basic.CardDefaults
+import top.yukonga.miuix.kmp.basic.CircularProgressIndicator
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.Surface
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.symbol.toImageVector
+import top.yukonga.miuix.kmp.icon.symbol.Bookmark
+import top.yukonga.miuix.kmp.icon.symbol.Lock
+import top.yukonga.miuix.kmp.icon.symbol.Send
 
 @Composable
 fun ForoDetailEditorSection(
@@ -105,7 +109,7 @@ fun ForoDetailEditorSection(
         ) {
             Text(
                 text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_your_reply_header),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                style = MiuixTheme.textStyles.body1.copy(fontWeight = FontWeight.Bold),
                 color = onSurface
             )
 
@@ -119,7 +123,7 @@ fun ForoDetailEditorSection(
                     } else {
                         org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_draft_local)
                     },
-                    style = MaterialTheme.typography.labelSmall.copy(
+                    style = MiuixTheme.textStyles.footnote2.copy(
                         fontSize = 11.sp,
                         fontWeight = if (isDraftSaved) FontWeight.Bold else FontWeight.Normal
                     ),
@@ -167,12 +171,12 @@ fun ForoDetailEditorSection(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_copilot_banner_title),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                                 color = onSurface
                             )
                             Text(
                                 text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_copilot_banner_desc),
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                                style = MiuixTheme.textStyles.footnote1.copy(fontSize = 12.sp, lineHeight = 16.sp),
                                 color = onSurfaceVariant
                             )
                         }
@@ -203,7 +207,7 @@ fun ForoDetailEditorSection(
                                 )
                                 Text(
                                     text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_copilot_btn_structure),
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                                     color = MiuixTheme.colorScheme.onPrimary
                                 )
                             }
@@ -253,7 +257,7 @@ fun ForoDetailEditorSection(
                         )
                         Text(
                             text = "AUTO",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                            style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                             color = onSurfaceVariant
                         )
                     }
@@ -292,7 +296,7 @@ fun ForoDetailEditorSection(
                             if (draftText.isEmpty()) {
                                 Text(
                                     text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_reply_placeholder),
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 19.sp),
+                                    style = MiuixTheme.textStyles.body2.copy(fontSize = 13.sp, lineHeight = 19.sp),
                                     color = onSurfaceVariant.copy(alpha = 0.7f)
                                 )
                             }
@@ -319,7 +323,7 @@ fun ForoDetailEditorSection(
                         )
                         Text(
                             text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_words_chars_count, wordCount, charCount),
-                            style = MaterialTheme.typography.bodySmall.copy(
+                            style = MiuixTheme.textStyles.footnote1.copy(
                                 fontSize = 11.sp,
                                 fontWeight = if (isWordCountMet) FontWeight.Bold else FontWeight.Normal
                             ),
@@ -329,7 +333,7 @@ fun ForoDetailEditorSection(
 
                     Text(
                         text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_min_suggested_words),
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        style = MiuixTheme.textStyles.footnote2.copy(fontSize = 11.sp),
                         color = onSurfaceVariant
                     )
                 }
@@ -357,7 +361,7 @@ fun ForoDetailEditorSection(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
-                        imageVector = if (isDraftSaved) Icons.Default.Check else Icons.Default.Bookmark,
+                        imageVector = if (isDraftSaved) Icons.Default.Check else MiuixIcons.Symbol.Bookmark.toImageVector(),
                         contentDescription = null,
                         tint = onSurface,
                         modifier = Modifier.size(16.dp)
@@ -369,7 +373,7 @@ fun ForoDetailEditorSection(
                         } else {
                             org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_save_draft_btn)
                         },
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.SemiBold),
                         color = onSurface
                     )
                 }
@@ -405,14 +409,14 @@ fun ForoDetailEditorSection(
                 ) {
                     if (isPublishing) {
                         CircularProgressIndicator(
-                            color = publishBtnTextColor,
+                            colors = ProgressIndicatorDefaults.progressIndicatorColors(foregroundColor = publishBtnTextColor),
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.size(8.dp))
                         Text(
                             text = org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_publishing),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                             color = publishBtnTextColor
                         )
                     } else {
@@ -422,12 +426,12 @@ fun ForoDetailEditorSection(
                             } else {
                                 org.jetbrains.compose.resources.stringResource(me.joxquin.notivas.shared.resources.Res.string.foro_publish_btn)
                             },
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            style = MiuixTheme.textStyles.body2.copy(fontWeight = FontWeight.Bold),
                             color = publishBtnTextColor
                         )
                         Spacer(Modifier.size(6.dp))
                         Icon(
-                            imageVector = if (isExpired) Icons.Default.Lock else Icons.Default.Send,
+                            imageVector = if (isExpired) MiuixIcons.Symbol.Lock.toImageVector() else MiuixIcons.Symbol.Send.toImageVector(),
                             contentDescription = null,
                             tint = publishBtnTextColor,
                             modifier = Modifier.size(16.dp)
